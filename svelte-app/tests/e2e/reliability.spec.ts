@@ -325,3 +325,21 @@ test('a tile that fails after the map has loaded leaves the map visible', async 
 	await expect(page.locator('.map-status')).toHaveCount(0);
 	await expect(canvas).toBeVisible();
 });
+
+test('an unknown record URL shows the 404 page online, and the Memoir reloads offline', async ({
+	page,
+	context,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Service worker regression is covered in Chromium.');
+	await page.goto('/');
+	await workerReady(page);
+	await page.goto('/artworks/not-a-real-record/');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await expect(page.getByText('not available offline', { exact: false })).toHaveCount(0);
+	await page.goto('/memoir/');
+	await expect(page.locator('#memoir-heading')).toBeVisible();
+	await context.setOffline(true);
+	await page.reload();
+	await expect(page.locator('#memoir-heading')).toBeVisible();
+});

@@ -84,7 +84,9 @@ registerRoute(
 			);
 			if (response.ok && documentMatchesVersion(await response.clone().text(), version))
 				await cache.put(key, response.clone());
-			if (response.ok) return response;
+			// A 404 is the server's answer, not a connection problem: show its page
+			// rather than the offline explanation.
+			if (response.ok || response.status === 404) return response;
 		} catch {
 			/* Cached canonical document or an honest offline explanation. */
 		}
