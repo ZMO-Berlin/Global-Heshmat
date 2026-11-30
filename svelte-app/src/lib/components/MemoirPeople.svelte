@@ -85,7 +85,7 @@
 				<div class="tally">
 					<span class="bar" style:inline-size="{(entity.mentions / mostNamed) * 100}%"></span>
 					<span
-						>{countLabel(entity.mentions, 'mention')}{#if entity.pages.length}
+						>{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
 							· <MemoirPages {entity} {onopen} />{/if}</span
 					>
 				</div>

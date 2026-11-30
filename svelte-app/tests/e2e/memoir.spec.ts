@@ -175,3 +175,41 @@ test('the memoir tab is within thumb reach on phones', async ({ page }) => {
 	expect(box.height).toBeGreaterThanOrEqual(44);
 	await accessible(page);
 });
+
+test('a name with passages but no printed page still opens them', async ({ page }) => {
+	// Names from the front and back matter: passages, no page numbers.
+	const pageless = (type: string) =>
+		ofType(type).filter((e) => !e.pages.length && passages.entities[e.id]?.length);
+	const control = (name: string) =>
+		// The places table is in a closed <details>: count its buttons too.
+		page.getByRole('button', { name: `Passage naming ${name}`, exact: true, includeHidden: true });
+	await page.goto('/memoir/');
+	const pager = page.getByRole('navigation', { name: 'Pages of people' });
+	await expect(pager).toBeVisible();
+	for (const entity of [...pageless('place'), ...pageless('exhibition')])
+		await expect(control(entity.name), entity.name).not.toHaveCount(0);
+	// People come in pages of 20: visit each page and collect the controls.
+	const people = new Set(pageless('person').map((e) => e.name));
+	const pages = Math.ceil(ofType('person').length / 20);
+	for (let n = 1; n <= pages; n++) {
+		await pager.getByRole('button', { name: `Page ${n}`, exact: true }).click();
+		for (const name of [...people])
+			if (
+				await page
+					.locator('#people')
+					.getByRole('button', { name: `Passage naming ${name}`, exact: true })
+					.count()
+			)
+				people.delete(name);
+	}
+	expect([...people]).toEqual([]);
+	const exhibition = pageless('exhibition')[0];
+	if (!exhibition) return;
+	await page
+		.locator('#exhibitions')
+		.getByRole('button', { name: `Passage naming ${exhibition.name}`, exact: true })
+		.click();
+	const dialog = page.getByRole('dialog', { name: exhibition.name });
+	await expect(dialog).toContainText('No printed page number');
+	await expect(dialog.locator('blockquote mark').first()).toBeVisible();
+});

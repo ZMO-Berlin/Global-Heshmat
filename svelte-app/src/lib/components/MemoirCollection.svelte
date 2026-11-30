@@ -45,7 +45,7 @@
 			<li>
 				<a href={profileHref(entity.record!)} dir="auto">{entity.name}</a>
 				<span class="as"
-					>{countLabel(entity.mentions, 'mention')}{#if entity.pages.length}
+					>{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
 						· <MemoirPages {entity} {onopen} />{/if}</span
 				>
 			</li>{/each}
