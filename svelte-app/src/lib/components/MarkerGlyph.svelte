@@ -6,11 +6,10 @@
 	 * MARKER_SPECS, so the legend and the collection list cannot drift from the
 	 * markers they describe.
 	 *
-	 * Decorative by default: these always sit beside their own text label, so
-	 * announcing them again would just be noise. Pass `label` to give the glyph
-	 * an accessible name where it stands alone.
+	 * Decorative: these always sit beside their own text label, so announcing
+	 * them again would just be noise.
 	 */
-	let { kind, size = 12, label }: { kind: MarkerKind; size?: number; label?: string } = $props();
+	let { kind, size = 12 }: { kind: MarkerKind; size?: number } = $props();
 
 	const spec = $derived(MARKER_SPECS[kind]);
 	const color = $derived(`var(${spec.colorToken})`);
@@ -23,9 +22,8 @@
 	viewBox="0 0 24 24"
 	width={size}
 	height={size}
-	role={label ? 'img' : 'presentation'}
-	aria-label={label}
-	aria-hidden={label ? undefined : 'true'}
+	role="presentation"
+	aria-hidden="true"
 >
 	{#if spec.shape === 'disc'}
 		<circle cx={C} cy={C} r="9" fill={color} />

@@ -16,7 +16,7 @@ import {
 const artwork = { kind: 'artwork', slug: 'two-fishermen' } as Entry;
 const residence = { kind: 'residence', slug: 'dresden-1955' } as Entry;
 const ctx = (query: string, routeId: string | null = '/collection', selected = false) =>
-	browseContext(new URLSearchParams(query), routeId, selected);
+	browseContext(new URLSearchParams(query), routeId, () => selected);
 const query = (href: string) => Object.fromEntries(new URL(href, 'http://x').searchParams);
 const path = (href: string) => new URL(href, 'http://x').pathname;
 

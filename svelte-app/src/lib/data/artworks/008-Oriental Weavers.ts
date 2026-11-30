@@ -6,6 +6,7 @@ const artwork: Artwork = {
 	
 	id: 8,
 	name: 'Oriental Weavers',
+	slug: 'oriental-weavers',
 	lat: 30.258483341658906,
 	lng: 31.7499185135218,
 	country: 'Egypt',

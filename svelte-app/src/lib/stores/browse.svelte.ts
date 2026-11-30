@@ -47,15 +47,8 @@ export function createBrowseStore() {
 	$effect.pre(() => {
 		if (view() !== 'map') browseOpen = false;
 	});
-	// The view getter is lazy so links that never read it do not depend on page.data.
-	const context = (): hrefs.BrowseContext => ({
-		params: params(),
-		routeId: page.route.id,
-		filters,
-		get view() {
-			return view();
-		}
-	});
+	const context = (): hrefs.BrowseContext =>
+		hrefs.browseContext(params(), page.route.id, () => selection() !== null, filters);
 	function patch(patch: Record<string, string | null>, push = false, extra: App.PageState = {}) {
 		const next = new SvelteURLSearchParams(params());
 		for (const [key, value] of Object.entries(patch)) {

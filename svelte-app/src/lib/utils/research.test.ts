@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from './collection';
 import { coverImage, matchesMediaId } from './collection';
 import { leadImage } from './image';
-import { citation, bibtex, ris, csv, csvCell, exportRecords } from './exports';
+import { citation, bibtex, ris, csv, csvCell, exportRecords, shortRevision } from './exports';
 import { entryStructuredData } from './structured-data';
 import { hasEvidence, locationZoom } from './evidence';
 import {
@@ -53,6 +53,12 @@ describe('research exports and structured data', () => {
 		expect(ris({ ...fixture, name: 'Title\nUR  - forged' }, '2026-09-29')).toContain(
 			'TI  - Title UR  - forged\r\n'
 		);
+	});
+	it('gives the same short revision in the citation, BibTeX and RIS', () => {
+		const version = `ersion ${shortRevision(__REVISION__)}`;
+		expect(citation(fixture, '2026-09-29')).toContain(version);
+		expect(bibtex(fixture, '2026-09-29')).toContain(`${version};`);
+		expect(ris(fixture, '2026-09-29')).toContain(`${version};`);
 	});
 	it('keeps editorial and media rights separate', () => {
 		const result = exportRecords([artworks[0]], '2026-09-29');
