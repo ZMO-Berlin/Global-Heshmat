@@ -28,14 +28,16 @@
 
 <aside class="legend" class:collapsed={!open} aria-labelledby={titleId}>
 	<button class="legend-toggle" aria-expanded={open} onclick={toggle}>
-		<!-- Was an <h4> directly under the page <h1>, skipping two levels. -->
+		<!-- An <h2>: the legend sits directly under the site's <h1>, so a lower
+		     level would skip one. -->
 		<h2 id={titleId}>Legend</h2>
 		<ChevronDown class="legend-chevron" size={15} strokeWidth={2.5} aria-hidden="true" />
 	</button>
 	{#if open}
 		<div class="legend-items">
-			<!-- Swatches come from MARKER_SPECS, the same source the map draws
-			     from, so the legend cannot describe a shape the map isn't using. -->
+			<!-- Swatches come from MARKER_SPECS (marker-icons.ts), the same source
+			     the map draws from, so the legend cannot describe a shape the map
+			     isn't using. -->
 			<div class="legend-item">
 				<MarkerGlyph kind="located" />
 				{MARKER_SPECS.located.label}

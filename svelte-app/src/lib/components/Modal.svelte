@@ -4,8 +4,9 @@
 	import { trapFocus } from '#lib/utils/focus-trap.js';
 
 	// Generic modal chrome: backdrop, centered card, title bar + close button,
-	// and a scrollable body slot. Open state lives in the caller (e.g. the map
-	// store) so it stays URL-syncable; this component is purely presentational.
+	// and a scrollable body slot. Open state lives in the caller (the browse
+	// store's URL-synced `aboutOpen` for About, local state for a Memoir
+	// passage); this component is purely presentational.
 	let {
 		open,
 		title,
@@ -28,7 +29,8 @@
 
 {#if open}
 	<!-- Backdrop click-to-close is a pointer convenience; the keyboard path is
-	     the close button (focused on open) and the global Escape handler. -->
+	     the close button (focused on open) and the caller's Escape handler
+	     (the layout's for About, MemoirPassage's own for a passage). -->
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="modal-overlay" onclick={handleOverlayClick}>
@@ -48,10 +50,10 @@
 
 <style>
 	/* Shared modal chrome. The body rules are :global() because the content is
-	   a snippet, compiled in the caller's scope (AboutModal / MissingWorksModal)
+	   a snippet, compiled in the caller's scope (AboutModal / MemoirPassage)
 	   rather than this component's. */
 	/* ═══════════════════════════════════════════
-	   Modal (shared chrome: About, Missing works, …)
+	   Modal (shared chrome: About, Memoir passages)
 	   ═══════════════════════════════════════════ */
 	.modal-overlay {
 		position: fixed;

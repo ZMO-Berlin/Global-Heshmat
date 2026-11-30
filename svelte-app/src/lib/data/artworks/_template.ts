@@ -45,12 +45,37 @@
  *  Optional documentary fields: displayTitle, aliases, coverImage (filename),
  *  siteName, district, entryKind, locationPrecision, sources and creationPlace.
  *  Only add verified information. Keep an explicit slug stable after publication.
- *  Media may also specify id, alt, credit, date and documentType.
+ *
+ *  sources       Array of the documents the record relies on, listed under
+ *                "Sources" in the record's evidence panel. Each entry has:
+ *                  - label:      citation or short title       (REQUIRED)
+ *                  - url:        link to the source            (optional)
+ *                  - checkedOn:  date the source was last checked,
+ *                                'YYYY-MM-DD'                   (optional)
+ *                >>> No tracking parameters (utm_…, fbclid) in the URL; a check
+ *                    older than two years shows in the editorial report.
+ *
+ *  dossierPosition  Only for status "search". Set to 'middle' to show the work
+ *                in the middle of the "Works still to be found" list (/missing/)
+ *                instead of in id order. Leave it out otherwise.
  *
  *  images        Array of multiple images (use this instead of image/imageCaption
  *                when there are several photos). Each entry has:
  *                  - src:      filename in originals/       (REQUIRED)
  *                  - caption:  description or credit          (optional)
+ *                and may also have (all optional, shown under the image):
+ *                  - credit:        photographer or provider
+ *                  - date:          'YYYY', 'YYYY-MM' or 'YYYY-MM-DD'
+ *                  - sourceUrl:     the page the image was taken from, shown
+ *                                   as an "Image source" link
+ *                  - rightsHolder:  who holds the rights to the image
+ *                  - rights:        rights statement, e.g. "Reproduced with
+ *                                   permission". Also given for the image in
+ *                                   the JSON exports (/collection.json and
+ *                                   the fieldbook), which otherwise carry
+ *                                   the site's general media-rights notice
+ *                  - id, alt, documentType ('photograph',
+ *                    'archival-document' or 'drawing')
  *                >>> Each image file listed in src must exist in the originals/ folder.
  *                >>> Use descriptive file names (e.g. "024-mermaid-front-view.jpg"),
  *                    NOT generic names like "photo1.jpg".
@@ -151,7 +176,7 @@ const artwork: Artwork = {
 
 	// ── Single image (use this OR images[], not both) ────
 	image: '031-sphinx-avenue.jpg', // place this file in originals/
-	imageCaption: 'Photo: Sonja Hegasy, 2019',
+	imageCaption: 'Photo: Sonja Hegasy, 2019'
 
 	// ── Multiple images (use this OR image, not both) ────
 	// images: [
@@ -166,16 +191,17 @@ const artwork: Artwork = {
 	// ],
 
 	// ── External links ───────────────────────────────────
-	links: [
-		{
-			label: 'Museum catalogue entry',
-			url: 'https://example.com/catalogue/sphinx-avenue'
-		},
-		{
-			label: 'Wikimedia Commons',
-			url: 'https://commons.wikimedia.org/wiki/File:Sphinx_Avenue.jpg'
-		}
-	],
+	// links: [
+	// 	{
+	// 		label: 'Museum catalogue entry',
+	// 		url: 'https://example.com/catalogue/sphinx-avenue'
+	// 	}
+	// ],
+
+	// ── Sources (see "sources" above) ────────────────────
+	// sources: [
+	// 	{ label: 'Museum catalogue, 1976, p. 12', url: 'https://example.com', checkedOn: '2026-11-30' }
+	// ],
 
 	// ── YouTube video ────────────────────────────────────
 	// video: "https://www.youtube.com/watch?v=XXXXXXXXXXX",
@@ -185,12 +211,15 @@ const artwork: Artwork = {
 	// videoCaption: "Video: Jane Doe, 2026",
 
 	// ── Relocation info (only if the artwork was moved) ──
-	movement: {
-		fromLat: 30.05,
-		fromLng: 31.24,
-		fromName: 'Original location, Heliopolis',
-		year: 2010
-	}
+	// movement: {
+	// 	fromLat: 30.05,
+	// 	fromLng: 31.24,
+	// 	fromName: 'Original location, Heliopolis',
+	// 	year: 2010
+	// },
+
+	// ── Placement in /missing/ (status "search" only) ────
+	// dossierPosition: 'middle',
 };
 
 export default artwork;

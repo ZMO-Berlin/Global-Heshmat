@@ -9,8 +9,11 @@
  *  "Places of residence" category shown in the map legend and filter.
  *
  *  ── HOW TO ADD ONE ─────────────────────────────────────────
- *  1. Copy this file and rename it:  NNN-short-name.ts
- *     (e.g. 002-selb.ts). Use the next free id/number.
+ *  1. Copy this file and rename it:  Residence NNN- Short Name.ts
+ *     (e.g. "Residence 005- Cairo.ts"), following the existing files.
+ *     Use the next free id/number. Keep the "Residence" prefix: it is
+ *     what exempts the file from Prettier (see .prettierignore), so a
+ *     file named otherwise fails the formatting check in CI.
  *  2. Fill in the fields below.
  *  3. (Optional) Drop a photo into  originals/  and regenerate the
  *     WebP derivatives — same process as artworks (see the repo README).
@@ -21,8 +24,10 @@
  *  Residences are plotted as blue diamonds. Nearby entries cluster
  *  together; a cluster containing a residence shows a diamond on its rim
  *  (so a diamond never hides a cluster count). They show on the default "all"
- *  view and under the "Places of residence" filter; the country and
- *  "to be found" filters are artwork-only, so residences hide there.
+ *  view, under the "Places of residence" filter and under their country's
+ *  filter (country chips count artworks and residences alike, see
+ *  countries.ts). The "located" and "to be found" status filters are
+ *  artwork-only, so residences hide there.
  *  Each one also gets its own prerendered page at /residences/<slug>/.
  *
  *  ── FIELD REFERENCE ────────────────────────────────────────
@@ -35,8 +40,19 @@
  *  years     Period of residence, e.g. "1957–1959" or "from 1948".
  *  desc      Short note — what the place was, or what he did there.
  *            HTML is allowed (<em>, <a href="">, …).
+ *  slug          (optional) URL slug, e.g. 'hotel-schmidt-selb' for
+ *                /residences/hotel-schmidt-selb/. Derived from `name` if
+ *                omitted; set it to keep the URL stable when the name is
+ *                corrected. Once published, never change it. The build
+ *                fails if two residences resolve to the same slug.
  *  image         (optional) photo filename placed in originals/.
  *  imageCaption  (optional) credit line for that photo.
+ *  images        (optional) several photos, each { src, caption? }, with
+ *                `src` the filename in originals/. Preferred over `image`
+ *                when present; the same gallery and lightbox as artworks.
+ *                Images take the same optional fields as artwork images
+ *                (alt, credit, date, sourceUrl, rights, …): see
+ *                artworks/_template.ts and ArtworkImage in ../types.ts.
  *  trails        (optional) themed trails that include this place, as ids
  *                from src/lib/data/trail-themes.ts, e.g. ['east-west'].
  *
@@ -57,9 +73,16 @@ const residence: Residence = {
 	years: '1957',
 	desc: 'Heshmat studied porcelain manufacturing here on a DAAD scholarship. Example entry — replace with a real residence.'
 
-	// ── Optional photo ──────────────────────────────────
-	// image: '002-selb-fachschule.jpg',
+	// ── Optional stable URL ─────────────────────────────
+	// slug: 'fachschule-selb',
+
+	// ── Optional photos (either one image, or several) ──
+	// image: 'Fachschule Selb.jpg',
 	// imageCaption: 'Photo: …'
+	// images: [
+	// 	{ src: 'Fachschule Selb.jpg', caption: 'Photo: …' },
+	// 	{ src: 'Fachschule Selb II.jpg' }
+	// ]
 };
 
 export default residence;

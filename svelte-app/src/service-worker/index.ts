@@ -70,7 +70,9 @@ self.addEventListener('activate', (event) => {
 	);
 });
 
-// Runtime HTML and precached application assets always belong to one build.
+// Runtime HTML belongs to one build: a page is cached, under its canonical path,
+// in this build's document cache only when it was rendered by this build, and
+// that cache is retired when a different build activates.
 registerRoute(
 	({ request, url, sameOrigin }) =>
 		sameOrigin &&
@@ -96,7 +98,8 @@ registerRoute(
 );
 
 // A ?v= URL names one exact version of the file, so it never needs revalidating.
-// Every image URL the app emits is versioned (scripts/verify-build.mjs checks).
+// Every image URL the app emits is versioned (scripts/verify-build.mjs checks
+// those on the collection page); an unversioned one goes to the network.
 const versionedImages = new CacheFirst({
 	cacheName: IMAGE_CACHE,
 	plugins: [
