@@ -97,6 +97,22 @@ describe('research exports and structured data', () => {
 describe('editorial validation', () => {
 	it('reports research gaps as warnings while allowing an existing record to build', () =>
 		expect(validateEntry(fixture).filter((issue) => issue.severity === 'error')).toEqual([]));
+	it('counts missing image metadata once per record and field', () => {
+		const messages = validateEntry({
+			...fixture,
+			images: [{ src: 'a.jpg', credit: 'Photo: A' }, { src: 'b.jpg' }, { src: 'c.jpg', alt: 'C' }]
+		})
+			.filter((issue) => issue.severity === 'warning')
+			.map((issue) => issue.message);
+		const images = messages.filter((message) => /image/i.test(message));
+		expect(images).toEqual([
+			'2 of 3 images without alt',
+			'2 of 3 images without credit',
+			'All 3 images have no date',
+			'All 3 images have no rights'
+		]);
+		expect(messages.some((message) => /\bid\b/.test(message))).toBe(false);
+	});
 	it.each(['2025-02-29', '2024-13', '2024-00-01', '2024-02-31'])(
 		'rejects invalid date %s',
 		(date) => expect(validDate(date)).toBe(false)

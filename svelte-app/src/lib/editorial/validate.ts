@@ -11,6 +11,8 @@ import {
 import type { Person, SourceReference } from '#lib/data/types.js';
 import { typographyIssues } from '#lib/utils/typography.js';
 import { isoToday } from '#lib/utils/date.js';
+/** Image metadata the editorial report counts per record when it is missing. */
+const IMAGE_FIELDS = ['alt', 'credit', 'date', 'rights'] as const;
 export interface DataIssue {
 	record: string;
 	severity: 'error' | 'warning';
@@ -139,9 +141,20 @@ export function validateEntry(item: Entry, today = isoToday()): DataIssue[] {
 		if (image.date && !validDate(image.date)) issue(`Invalid structured image date: ${image.date}`);
 		if (image.sourceUrl && !safeUrl(image.sourceUrl))
 			issue(`Unsafe image source URL: ${image.sourceUrl}`);
-		for (const field of ['id', 'alt', 'credit', 'date', 'rights'] as const)
-			if (!image[field]) issue(`Image ${index + 1}: ${field} missing`, 'warning');
 	});
+	// One warning per field, not per image, so the research backlog is not buried
+	// under image metadata no record fills yet. No `id` warning: mediaId() falls
+	// back to the filename.
+	for (const field of IMAGE_FIELDS) {
+		const missing = images.filter((image) => !image[field]).length;
+		if (missing)
+			issue(
+				missing === images.length
+					? `${missing === 1 ? 'The image has' : `All ${missing} images have`} no ${field}`
+					: `${missing} of ${images.length} images without ${field}`,
+				'warning'
+			);
+	}
 	if (
 		item.coverImage &&
 		!images.some(
