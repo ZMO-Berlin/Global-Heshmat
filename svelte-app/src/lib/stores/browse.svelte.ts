@@ -42,6 +42,11 @@ export function createBrowseStore() {
 	const filterKey = $derived(JSON.stringify(hrefs.routeFilters(params(), page.route.id)));
 	const filters: CollectionFilters = $derived(JSON.parse(filterKey));
 	const view = () => hrefs.browseView(params(), page.route.id, selection() !== null);
+	// The Browse panel lives on the map only. Leaving the map closes it, so an
+	// unmounted panel neither swallows the next Escape nor reopens on return.
+	$effect.pre(() => {
+		if (view() !== 'map') browseOpen = false;
+	});
 	// The view getter is lazy so links that never read it do not depend on page.data.
 	const context = (): hrefs.BrowseContext => ({
 		params: params(),

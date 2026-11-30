@@ -321,3 +321,18 @@ test('a failed basemap leaves working gallery navigation and retry', async ({ pa
 	await expect(page.locator('.card')).toHaveCount(germanyCount);
 	await expect(page.locator('.map-status')).toBeHidden();
 });
+
+test('leaving the map closes Browse, so Escape closes the open entry', async ({ page }) => {
+	await page.goto('/');
+	const browse = page.getByRole('button', { name: 'Browse entries', exact: true });
+	await expect(browse).toBeEnabled();
+	await browse.click();
+	await expect(browse).toHaveAttribute('aria-expanded', 'true');
+	await page.getByRole('link', { name: 'Gallery view', exact: true }).click();
+	await page.locator('[data-entry-key="artwork:3"]').click();
+	await expect(page.locator('.entry-detail h2')).toHaveText('The Hassan Heshmat Museum');
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.entry-detail')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Map view', exact: true }).click();
+	await expect(browse).toHaveAttribute('aria-expanded', 'false');
+});
