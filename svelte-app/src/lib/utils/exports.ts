@@ -94,8 +94,9 @@ export function exportRecords(items: Entry[], accessed?: string) {
 }
 export function csvCell(value: unknown): string {
 	// Spreadsheet formula injection applies even to trusted records copied into a spreadsheet.
+	// Numbers cannot carry a formula, so a negative coordinate stays a number.
 	let text = value == null ? '' : String(value);
-	if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
+	if (typeof value !== 'number' && /^[\s]*[=+@-]/.test(text)) text = `'${text}`;
 	return `"${text.replace(/"/g, '""')}"`;
 }
 export function csv(items: Entry[], accessed: string): string {

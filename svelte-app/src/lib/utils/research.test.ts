@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from './collection';
 import { coverImage, matchesMediaId } from './collection';
 import { leadImage } from './image';
-import { citation, bibtex, ris, csvCell, exportRecords } from './exports';
+import { citation, bibtex, ris, csv, csvCell, exportRecords } from './exports';
 import { entryStructuredData } from './structured-data';
 import { locationZoom } from './evidence';
 import {
@@ -64,6 +64,13 @@ describe('research exports and structured data', () => {
 		'neutralizes spreadsheet formula %s',
 		(value) => expect(csvCell(value)).toMatch(/^"'/)
 	);
+	it('writes a western-hemisphere longitude as a plain negative number', () => {
+		const record = artworks.find((item) => item.id === 32);
+		expect(record?.lng).toBeLessThan(0);
+		const row = csv([record!], '2026-09-29').split('\r\n')[1];
+		expect(row).toContain(`,"${record!.lng}",`);
+		expect(row).not.toContain(`"'-`);
+	});
 	it('escapes quoted CSV fields', () =>
 		expect(csvCell('A "quoted", title')).toBe('"A ""quoted"", title"'));
 	it('emits creation evidence only when provided, and does not credit an institution building to the artist', () => {
