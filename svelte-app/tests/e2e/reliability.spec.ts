@@ -144,6 +144,18 @@ test('saved albums serve reading images offline and report eviction accurately',
 	await expect(page.getByText('Album saved on this device.', { exact: true })).toBeVisible({
 		timeout: 30000
 	});
+	// Each saved image is stored once: in the saved albums, not also in the image cache.
+	const doubled = await page.evaluate(async () => {
+		const saved = await caches.open('saved-albums-v1');
+		const paths = (await saved.keys())
+			.map((request) => new URL(request.url))
+			.filter((url) => url.pathname.startsWith('/images/'));
+		const images = await caches.open('artwork-images-v3');
+		const copies = await Promise.all(paths.map((url) => images.match(url.href)));
+		return { saved: paths.length, doubled: copies.filter(Boolean).length };
+	});
+	expect(doubled.saved).toBeGreaterThan(0);
+	expect(doubled.doubled).toBe(0);
 	await workerReady(page);
 	await context.setOffline(true);
 	await page.reload();
@@ -158,6 +170,8 @@ test('saved albums serve reading images offline and report eviction accurately',
 	await page.keyboard.press('Escape');
 	await page.getByRole('link', { name: 'Open fieldbook' }).click();
 	await expect(page.locator('.fieldbook-list')).toContainText('Available offline');
+	// The fieldbook says whether the browser may evict saved albums.
+	await expect(page.locator('.storage')).toContainText('saved albums');
 	// Simulate the browser evicting saved albums.
 	await page.evaluate(async () => {
 		for (const name of await caches.keys())

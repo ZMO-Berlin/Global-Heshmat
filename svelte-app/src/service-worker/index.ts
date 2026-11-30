@@ -13,6 +13,7 @@ import {
 	isAlbumMarker,
 	IMAGE_CACHE,
 	IMMUTABLE_CACHE,
+	SAVE_REQUEST_HEADER,
 	SAVED_ALBUMS,
 	type AlbumRecord
 } from '#lib/offline/keys.js';
@@ -106,6 +107,9 @@ const versionedImages = new CacheFirst({
 registerRoute(
 	({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/images/'),
 	async ({ request, event, url }) => {
+		// Saving an album: the page stores the response itself, so keep it out
+		// of the image cache rather than store the image twice.
+		if (request.headers.has(SAVE_REQUEST_HEADER)) return fetch(request);
 		// Explicitly saved albums first; offline, a larger or intermediate
 		// variant falls back to the saved reading-size copy of the same image.
 		if (await caches.has(SAVED_ALBUMS)) {

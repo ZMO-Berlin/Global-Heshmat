@@ -5,7 +5,13 @@
 	import { getFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import { entryKey, entryTitle, type Entry } from '#lib/utils/collection.js';
-	import { albumBytes, albumAvailable, saveAlbum, removeAlbum } from '#lib/offline/client.js';
+	import {
+		albumBytes,
+		albumAvailable,
+		saveAlbum,
+		removeAlbum,
+		storagePersisted
+	} from '#lib/offline/client.js';
 	import { downloadRecordsCsv, downloadRecordsJson } from '#lib/utils/exports.js';
 	import { countLabel, megabytes } from '#lib/utils/text.js';
 	import Seo from '#lib/components/Seo.svelte';
@@ -16,6 +22,8 @@
 	const bytes = $derived(items.reduce((sum, item) => sum + albumBytes(item), 0));
 	let availability = $state<Record<string, boolean>>({});
 	let busy = $state(false);
+	/** Whether the browser keeps saved albums when it clears storage (undefined: cannot tell). */
+	let persisted = $state<boolean>();
 	let message = $state('');
 	let cancelled = false;
 	async function refresh(list = items) {
@@ -29,6 +37,7 @@
 		void refresh(items).catch(() => {});
 	});
 	onMount(() => {
+		void storagePersisted().then((value) => (persisted = value));
 		const check = () => void refresh().catch(() => {});
 		window.addEventListener('online', check);
 		return () => {
@@ -51,6 +60,8 @@
 				saved++;
 			}
 			message = `${saved} albums saved.${cancelled ? ' Download stopped.' : ''}`;
+			// saveAlbum asks for persistent storage on the first save.
+			persisted = await storagePersisted();
 		} catch (error) {
 			message =
 				error instanceof Error ? error.message : 'Download failed. Try again when connected.';
@@ -120,6 +131,11 @@
 					</div>
 				</div>
 			</div>
+			{#if persisted !== undefined}<p class="storage" role="status">
+					{persisted
+						? 'This browser keeps saved albums until you remove them.'
+						: 'This browser may remove saved albums when it needs space. Check availability before travelling.'}
+				</p>{/if}
 			<ul class="fieldbook-list">
 				{#each items as item (entryKey(item))}<FieldbookEntry
 						{item}

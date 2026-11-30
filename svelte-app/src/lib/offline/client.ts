@@ -3,7 +3,9 @@ import {
 	canonicalEntryPath,
 	documentMatchesVersion,
 	entryCacheName,
+	IMAGE_CACHE,
 	isAlbumMarker,
+	SAVE_REQUEST_HEADER,
 	SAVED_ALBUMS,
 	type AlbumRecord
 } from './keys';
@@ -40,6 +42,28 @@ export async function cacheEntryDocument(path: string): Promise<boolean> {
 		return false;
 	await (await caches.open(name)).put(canonical, response);
 	return true;
+}
+/**
+ * Ask the browser to keep saved albums when it clears storage, the first time an
+ * album is saved. Resolves to whether storage is persistent, or undefined when
+ * the browser cannot say.
+ */
+export async function requestPersistence(): Promise<boolean | undefined> {
+	if (typeof navigator === 'undefined' || !navigator.storage?.persist) return undefined;
+	try {
+		return (await navigator.storage.persisted()) || (await navigator.storage.persist());
+	} catch {
+		return undefined;
+	}
+}
+/** Whether the browser keeps saved albums when it clears storage, without asking. */
+export async function storagePersisted(): Promise<boolean | undefined> {
+	if (typeof navigator === 'undefined' || !navigator.storage?.persisted) return undefined;
+	try {
+		return await navigator.storage.persisted();
+	} catch {
+		return undefined;
+	}
 }
 /** Every image URL some other saved album still needs. */
 async function assetsInUse(saved: Cache, except: string): Promise<Set<string>> {
@@ -98,7 +122,11 @@ export async function saveAlbum(
 
 	if (!(await cacheEntryDocument(entryPath(entry))))
 		throw new Error('This collection has been updated. Reload before saving.');
+	await requestPersistence();
 	const cache = await caches.open(SAVED_ALBUMS);
+	// An image already viewed is moved from the evictable image cache, not
+	// downloaded again; the worker reads saved albums first.
+	const viewed = (await caches.has(IMAGE_CACHE)) ? await caches.open(IMAGE_CACHE) : undefined;
 	const marker = albumMarker(entryKey(entry));
 	const assets = albumAssets(entry);
 	let completed = 0;
@@ -109,11 +137,18 @@ export async function saveAlbum(
 		Array.from({ length: Math.min(3, queue.length) }, async () => {
 			for (let path = queue.shift(); path; path = queue.shift()) {
 				if (!(await cache.match(path))) {
-					const response = await fetch(path, { signal: AbortSignal.timeout(20000) });
+					const response =
+						(await viewed?.match(path)) ??
+						(await fetch(path, {
+							headers: { [SAVE_REQUEST_HEADER]: '1' },
+							signal: AbortSignal.timeout(20000)
+						}));
 					if (!response.ok || !response.headers.get('content-type')?.startsWith('image/'))
 						throw new Error('An image could not be saved. Reconnect and try again.');
 					await cache.put(path, response);
 				}
+				// Stored once: drop any copy the image cache still holds.
+				await viewed?.delete(path);
 				onProgress(++completed, assets.length);
 			}
 		})
