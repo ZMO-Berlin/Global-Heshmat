@@ -343,3 +343,16 @@ test('the page heading is named by its title, and List is current on the phone t
 		'page'
 	);
 });
+
+test('YouTube videos use the privacy-enhanced embed, titled by their entry', async ({ page }) => {
+	const withVideo = corpus.find((item) => item.video);
+	test.skip(!withVideo, 'No entry embeds a YouTube video');
+	await page.route('https://www.youtube-nocookie.com/**', (route) => route.abort());
+	await page.goto(recordPath(withVideo!));
+	const frame = page.locator('.entry-video iframe');
+	await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+	await expect(frame).toHaveAttribute(
+		'title',
+		`Video: ${withVideo!.displayTitle || withVideo!.name}`
+	);
+});

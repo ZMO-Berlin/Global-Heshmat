@@ -137,11 +137,13 @@
 						{@const videoId = youTubeId(artwork.video)}
 						{#if videoId}
 							<div class="entry-video">
+								<!-- The privacy-enhanced host sets no cookies until the visitor plays. -->
 								<iframe
-									src="https://www.youtube.com/embed/{videoId}"
+									src="https://www.youtube-nocookie.com/embed/{videoId}"
 									allowfullscreen
 									loading="lazy"
-									title="Video"
+									referrerpolicy="strict-origin-when-cross-origin"
+									title="Video: {entryTitle(item)}"
 								></iframe>
 							</div>
 						{/if}

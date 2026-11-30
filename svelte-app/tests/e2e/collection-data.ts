@@ -13,7 +13,9 @@ export interface ExportRecord {
 	status?: string;
 	slug: string;
 	name: string;
+	displayTitle?: string;
 	url: string;
+	video?: string;
 	updatedOn?: string;
 	images: { caption?: string }[];
 }
