@@ -44,23 +44,14 @@ export async function cacheEntryDocument(path: string): Promise<boolean> {
 	return true;
 }
 /**
- * Ask the browser to keep saved albums when it clears storage, the first time an
- * album is saved. Resolves to whether storage is persistent, or undefined when
- * the browser cannot say.
+ * Whether the browser keeps saved albums when it clears storage; undefined when
+ * it cannot say. With `ask`, request persistence if it is not granted yet (the
+ * first album save does).
  */
-export async function requestPersistence(): Promise<boolean | undefined> {
-	if (typeof navigator === 'undefined' || !navigator.storage?.persist) return undefined;
+export async function storagePersisted(ask = false): Promise<boolean | undefined> {
 	try {
-		return (await navigator.storage.persisted()) || (await navigator.storage.persist());
-	} catch {
-		return undefined;
-	}
-}
-/** Whether the browser keeps saved albums when it clears storage, without asking. */
-export async function storagePersisted(): Promise<boolean | undefined> {
-	if (typeof navigator === 'undefined' || !navigator.storage?.persisted) return undefined;
-	try {
-		return await navigator.storage.persisted();
+		const storage = navigator.storage;
+		return (await storage.persisted()) || (ask && (await storage.persist()));
 	} catch {
 		return undefined;
 	}
@@ -122,7 +113,7 @@ export async function saveAlbum(
 
 	if (!(await cacheEntryDocument(entryPath(entry))))
 		throw new Error('This collection has been updated. Reload before saving.');
-	await requestPersistence();
+	await storagePersisted(true);
 	const cache = await caches.open(SAVED_ALBUMS);
 	// An image already viewed is moved from the evictable image cache, not
 	// downloaded again; the worker reads saved albums first.

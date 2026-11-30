@@ -9,7 +9,6 @@
 		BookMarked
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import { getFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import { navItems, type NavItem } from '#lib/utils/navigation.js';
@@ -33,9 +32,9 @@
 	const listCurrent = $derived(items.some((item) => item.id === 'list' && item.current));
 	// The same breakpoint as the stylesheet: below it, the Gallery tab stands
 	// for List and carries aria-current; above it, the List pill does.
-	const tabBar = new MediaQuery('not (min-width: 1024px)', false);
+	let width = $state(Infinity);
 	const current = (item: NavItem) =>
-		item.current || (item.id === 'gallery' && listCurrent && tabBar.current);
+		item.current || (item.id === 'gallery' && listCurrent && width < 1024);
 	const name = (item: NavItem) =>
 		item.id === 'fieldbook' && fieldbook.keys.length
 			? `${item.name}, ${fieldbook.keys.length} saved`
@@ -45,6 +44,7 @@
 <!-- One menu, two presentations: pill groups in the header from 1024px, and
      below that a tab bar fixed to the bottom edge, within thumb reach. Being
      one element keeps the two in step and hydrates once. -->
+<svelte:window bind:innerWidth={width} />
 <nav class="site-nav" aria-label="Main">
 	{#each groups as group, index (index)}<ul class:views={index === 0}>
 			{#each group as item (item.id)}{@const Icon = icons[item.id]}
