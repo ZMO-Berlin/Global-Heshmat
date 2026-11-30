@@ -9,6 +9,7 @@
 		BookMarked
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import { getFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import { navItems, type NavItem } from '#lib/utils/navigation.js';
@@ -30,6 +31,11 @@
 	// The tab bar has no List tab (it is a mode inside the gallery), so there
 	// Gallery also reads as current while the list is open.
 	const listCurrent = $derived(items.some((item) => item.id === 'list' && item.current));
+	// The same breakpoint as the stylesheet: below it, the Gallery tab stands
+	// for List and carries aria-current; above it, the List pill does.
+	const tabBar = new MediaQuery('not (min-width: 1024px)', false);
+	const current = (item: NavItem) =>
+		item.current || (item.id === 'gallery' && listCurrent && tabBar.current);
 	const name = (item: NavItem) =>
 		item.id === 'fieldbook' && fieldbook.keys.length
 			? `${item.name}, ${fieldbook.keys.length} saved`
@@ -47,7 +53,7 @@
 						href={item.href}
 						class:current={item.current}
 						class:tab-current={item.id === 'gallery' && listCurrent}
-						aria-current={item.current ? 'page' : undefined}
+						aria-current={current(item) ? 'page' : undefined}
 						aria-label={name(item)}
 						title={index === 0 ? item.label : undefined}
 						><span class="icon"

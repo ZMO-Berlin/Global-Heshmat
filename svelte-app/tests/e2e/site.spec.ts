@@ -321,3 +321,25 @@ test('leaving the map closes Browse, so Escape closes the open entry', async ({ 
 	await page.getByRole('link', { name: 'Map view', exact: true }).click();
 	await expect(browse).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('the page heading is named by its title, and List is current on the phone tab bar', async ({
+	page
+}) => {
+	await page.goto('/collection/?mode=list');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Global\sHeshmat/);
+	const nav = page.getByRole('navigation', { name: 'Main' });
+	// Desktop: the List pill is the current page, Gallery is not.
+	await expect(nav.getByRole('link', { name: 'List view', exact: true })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	await expect(nav.getByRole('link', { name: 'Gallery view', exact: true })).not.toHaveAttribute(
+		'aria-current'
+	);
+	// Phone: the tab bar has no List tab, so Gallery stands for it.
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(nav.getByRole('link', { name: 'Gallery view', exact: true })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+});

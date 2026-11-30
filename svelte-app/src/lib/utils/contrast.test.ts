@@ -105,6 +105,19 @@ describe('brand colours used as text meet WCAG AA', () => {
 	});
 });
 
+describe('the focus ring stands out from light surfaces', () => {
+	// A visible focus indicator needs 3:1 against what surrounds it.
+	const ring = tripletToken('color-primary-rgb');
+	it('declares the ring as the solid primary', () => {
+		expect(TOKENS).toMatch(/--focus-ring-color:\s*rgb\(var\(--color-primary-rgb\)\);/);
+	});
+	for (const [label, bg] of [
+		['on white', WHITE],
+		['on surface-warm', surfaceWarm]
+	] as [string, Rgb][])
+		it(label, () => expect(contrastRatio(ring, bg)).toBeGreaterThanOrEqual(3));
+});
+
 describe('text on the dark chrome meets WCAG AA', () => {
 	it('--color-header-text on the navy header', () => {
 		expect(contrastRatio(tripletToken('color-header-text-rgb'), headerBg)).toBeGreaterThanOrEqual(

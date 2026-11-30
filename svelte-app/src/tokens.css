@@ -72,7 +72,9 @@
 	/* ───── Selection / focus ───── */
 	--color-selection-bg: rgb(var(--color-accent-rgb) / 0.22);
 	--color-selection-text: var(--color-ink);
-	--focus-ring-color: rgb(var(--color-primary-rgb) / 0.35);
+	/* Solid: a focus indicator needs 3:1 against the surface (WCAG 2.4.13 / 1.4.11);
+	   the primary is 4.22:1 on white, where the former 35% tint was 1.57:1. */
+	--focus-ring-color: rgb(var(--color-primary-rgb));
 	--focus-ring-color-on-dark: rgb(var(--color-on-dark-rgb) / 0.45);
 	--focus-ring-width: 3px;
 	--focus-ring-offset: 2px;
