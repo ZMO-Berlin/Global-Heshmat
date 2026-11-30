@@ -4,7 +4,7 @@ import { coverImage, matchesMediaId } from './collection';
 import { leadImage } from './image';
 import { citation, bibtex, ris, csv, csvCell, exportRecords } from './exports';
 import { entryStructuredData } from './structured-data';
-import { locationZoom } from './evidence';
+import { hasEvidence, locationZoom } from './evidence';
 import {
 	trackingParameter,
 	validateEntry,
@@ -81,6 +81,13 @@ describe('research exports and structured data', () => {
 		const institution = entryStructuredData({ ...fixture, entryKind: 'institution' });
 		expect(institution['@type']).toBe('Place');
 		expect(institution).not.toHaveProperty('creator');
+	});
+	it('shows the evidence heading only when something is documented', () => {
+		expect(hasEvidence(fixture)).toBe(false);
+		expect(hasEvidence({ ...fixture, locationPrecision: 'city' })).toBe(true);
+		expect(hasEvidence({ ...fixture, status: 'search' })).toBe(true);
+		expect(hasEvidence({ ...fixture, updatedOn: '2026-11-01' })).toBe(true);
+		expect(hasEvidence({ ...fixture, sources: [{ label: 'A source' }] })).toBe(true);
 	});
 	it('frames undocumented and city-level locations more broadly than exact locations', () => {
 		expect(locationZoom({})).toBeLessThan(locationZoom({ locationPrecision: 'exact' }));

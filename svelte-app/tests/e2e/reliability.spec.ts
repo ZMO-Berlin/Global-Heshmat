@@ -110,6 +110,8 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 	await page.getByText('Compare two images', { exact: true }).click();
 	await page.getByLabel('Second image', { exact: true }).selectOption('2');
 	await expect(page.locator('.comparison-image img')).toHaveCount(2);
+	// Images without a structured date say nothing about it.
+	await expect(page.locator('.comparison')).not.toContainText('Date not documented');
 	await expect
 		.poll(() =>
 			page

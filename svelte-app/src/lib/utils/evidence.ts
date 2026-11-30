@@ -1,4 +1,5 @@
 import type { DocumentaryMetadata } from '#lib/data/types.js';
+import { isToBeFound, type Entry } from './collection.js';
 export function locationZoom(item: DocumentaryMetadata): number {
 	return item.locationPrecision === 'exact'
 		? 14
@@ -17,4 +18,11 @@ export function precisionLabel(item: DocumentaryMetadata): string | undefined {
 		'last-known': 'Last known location'
 	};
 	return item.locationPrecision && labels[item.locationPrecision];
+}
+/**
+ * Whether the evidence panel has anything to show under its heading. Most
+ * records document nothing yet; then only the correction link is shown.
+ */
+export function hasEvidence(item: Entry): boolean {
+	return !!precisionLabel(item) || isToBeFound(item) || !!item.updatedOn || !!item.sources?.length;
 }
