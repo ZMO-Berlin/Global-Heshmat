@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const museum = '/artworks/the-hassan-heshmat-museum/';
+import { haude, museum, museumRecord, recordPath } from './collection-data';
 async function workerReady(page: Page) {
 	await page.evaluate(async () => {
 		await navigator.serviceWorker.ready;
@@ -37,10 +37,10 @@ test('ordinary card navigation before activation saves a canonical offline docum
 	await documentSaved(page, museum);
 	await context.setOffline(true);
 	await page.goto(museum);
-	await expect(page.locator('.entry-detail h2')).toHaveText('The Hassan Heshmat Museum');
+	await expect(page.locator('.entry-detail h2')).toHaveText(museumRecord.name);
 	await expect(page.getByRole('button', { name: 'View image full screen' })).toBeEnabled();
 	await page.reload();
-	await expect(page.locator('.gallery-counter')).toHaveText('1 / 17');
+	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${museumRecord.images.length}`);
 });
 test('closing app-created modal history returns to the album and Back reaches the collection', async ({
 	page
@@ -54,7 +54,7 @@ test('closing app-created modal history returns to the album and Back reaches th
 	await page.goBack();
 	await expect(page).toHaveURL(/\/collection\//);
 	await page.goForward();
-	await expect(page).toHaveURL(/the-hassan-heshmat-museum/);
+	await expect(page).toHaveURL(new RegExp(museum));
 	await page.goForward();
 	await expect(page.getByRole('dialog', { name: /Image viewer/ })).toBeVisible();
 });
@@ -103,7 +103,7 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 	await page.goto(museum);
 	await page.getByText('Cite and export this entry', { exact: true }).click();
 	await expect(page.locator('.citation')).toContainText('Record artwork:3');
-	await expect(page.locator('.citation')).toContainText('n.d.');
+	await expect(page.locator('.citation')).toContainText(`${museumRecord.updatedOn ?? 'n.d'}.`);
 	const downloadPromise = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'BibTeX', exact: true }).click();
 	expect((await downloadPromise).suggestedFilename()).toBe('artwork-3.bib');
@@ -125,7 +125,7 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 	await page.reload();
 	await expect(page.locator('.fieldbook-list li')).toHaveCount(1);
 	await expect(page.locator('.fieldbook-list')).toContainText('Download needed');
-	await expect(page.locator('.fieldbook-list')).toContainText('The Hassan Heshmat Museum');
+	await expect(page.locator('.fieldbook-list')).toContainText(museumRecord.name);
 	await page.locator('.fieldbook-list a').click();
 	await page.getByRole('link', { name: 'Back to fieldbook', exact: true }).click();
 	await expect(page).toHaveURL(/\/fieldbook\//);
@@ -234,7 +234,7 @@ test('healthy local map supports marker selection and preserves a panned camera 
 	);
 	const workers: string[] = [];
 	page.on('worker', (worker) => workers.push(worker.url()));
-	await page.goto('/?q=Haude');
+	await page.goto(`/?q=${encodeURIComponent(haude.name)}`);
 	await expect(page.locator('.map-status')).toHaveCount(0, { timeout: 20000 });
 	const canvas = page.locator('.maplibregl-canvas');
 	await expect(canvas).toBeVisible();
@@ -258,8 +258,8 @@ test('healthy local map supports marker selection and preserves a panned camera 
 		})
 		.toBe(true);
 	await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
-	await expect(page).toHaveURL(/residences\/haus-der-familie-haude/);
-	await expect(page.locator('.entry-detail h2')).toContainText('Haude');
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
+	await expect(page.locator('.entry-detail h2')).toContainText(haude.name);
 	await page.getByRole('link', { name: 'Back to collection', exact: true }).click();
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 	await page.mouse.down();

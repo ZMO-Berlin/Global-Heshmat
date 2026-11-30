@@ -16,3 +16,7 @@ jobs:
           node-version: 24
       - name: Check live pages and assets
         run: node svelte-app/scripts/smoke-live.mjs
+        env:
+          # The live collection.json must carry main's revision: a red CI run
+          # on main leaves the previous deploy live.
+          EXPECTED_REVISION: ${{ github.sha }}
