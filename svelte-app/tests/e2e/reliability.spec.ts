@@ -282,3 +282,46 @@ test('healthy local map supports marker selection and preserves a panned camera 
 		.poll(async () => Buffer.compare(await canvas.screenshot({ animations: 'disabled' }), before))
 		.toBe(0);
 });
+
+test('a tile that fails after the map has loaded leaves the map visible', async ({
+	page,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Deterministic WebGL worker coverage runs in Chromium.');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const { default: sharp } = await import('sharp');
+	const tile = await sharp({
+		create: { width: 1, height: 1, channels: 3, background: '#dddddd' }
+	})
+		.png()
+		.toBuffer();
+	let failTiles = false;
+	let failed = 0;
+	await page.route('https://tiles.test/**', (route) => {
+		if (!failTiles) return route.fulfill({ body: tile, contentType: 'image/png' });
+		failed++;
+		return route.abort('internetdisconnected');
+	});
+	await page.route('**/voyager-gl-style/style.json', (route) =>
+		route.fulfill({
+			json: {
+				version: 8,
+				sources: {
+					tiles: { type: 'raster', tiles: ['https://tiles.test/{z}/{x}/{y}.png'], tileSize: 256 }
+				},
+				layers: [{ id: 'tiles', type: 'raster', source: 'tiles' }]
+			}
+		})
+	);
+	await page.goto('/');
+	await expect(page.locator('.map-status')).toHaveCount(0, { timeout: 20000 });
+	failTiles = true;
+	const canvas = page.locator('.maplibregl-canvas');
+	const box = (await canvas.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await page.mouse.wheel(0, -1200);
+	await expect.poll(() => failed).toBeGreaterThan(0);
+	await page.waitForTimeout(500);
+	await expect(page.locator('.map-status')).toHaveCount(0);
+	await expect(canvas).toBeVisible();
+});
