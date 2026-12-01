@@ -45,6 +45,27 @@ test('gallery is map-free, exposes albums and is accessible', async ({ page }) =
 	expect(requests.some((url) => new URL(url).pathname === '/' + albumChunk!.file)).toBe(false);
 	await accessible(page);
 });
+test('the collection at a glance has one mark per work, by country, each linking to its record', async ({
+	page
+}) => {
+	const works = corpus.filter((item) => item.kind === 'artwork');
+	const located = works.filter((item) => item.status === 'located').length;
+	const countries = new Set(works.map((item) => item.country));
+	await page.goto('/collection/');
+	const glance = page.getByRole('figure', { name: /The collection at a glance/ });
+	await expect(glance).toContainText(
+		`${works.length} works in ${countries.size} countries: ${located} located, ${works.length - located} still to be found.`
+	);
+	await expect(glance.locator('dd a')).toHaveCount(works.length);
+	await expect(glance.locator('dt')).toHaveCount(countries.size);
+	// The overview ignores the filters: it always shows the whole collection.
+	await page.getByRole('combobox', { name: 'Country', exact: true }).selectOption('Germany');
+	await expect(page.locator('.card')).toHaveCount(germanyCount);
+	await expect(glance.locator('dd a')).toHaveCount(works.length);
+	const name = museumRecord.displayTitle || museumRecord.name;
+	await glance.getByRole('link', { name: `${name}, ` }).click();
+	await expect(page).toHaveURL(new RegExp(museum));
+});
 test('filters combine and follow Gallery, List and browser history', async ({ page }) => {
 	await page.goto('/collection/');
 	await page.getByRole('combobox', { name: 'Country', exact: true }).selectOption('Egypt');

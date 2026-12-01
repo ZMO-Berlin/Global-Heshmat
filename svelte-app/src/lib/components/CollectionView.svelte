@@ -19,6 +19,7 @@
 	import { imageDimensions } from '#lib/utils/image.js';
 	import CollectionTools from './CollectionTools.svelte';
 	import CollectionCard from './CollectionCard.svelte';
+	import CollectionGlance from './CollectionGlance.svelte';
 	import MediaImage from './MediaImage.svelte';
 	import { Images, MapPin } from '@lucide/svelte';
 	const store = getBrowseStore();
@@ -80,6 +81,7 @@
 			</div>
 			<div class="head-tools"><CollectionTools {items} /></div>
 		</header>
+		<CollectionGlance />
 		{#if peopleMatches.length}<section class="people-results" aria-label="People results">
 				<h3>People</h3>
 				<PeopleList items={peopleMatches} />
