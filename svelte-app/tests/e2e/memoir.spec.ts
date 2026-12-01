@@ -278,3 +278,42 @@ test('works the book names without a record are listed, and /missing/ leads to t
 		/^mailto:/
 	);
 });
+
+test('choosing a place lists who and what the book names in the same passages', async ({
+	page
+}) => {
+	const kinds = ['person', 'exhibition', 'artwork'];
+	// The place sharing passages with the most people, exhibitions and works.
+	const companions = (placeId: string) => {
+		const own = new Set((passages.entities[placeId] ?? []).map((p) => p.p));
+		return memoir.entities.filter(
+			(e) => kinds.includes(e.type) && (passages.entities[e.id] ?? []).some((p) => own.has(p.p))
+		);
+	};
+	const place = ofType('place')
+		.map((p) => ({ place: p, with: companions(p.id) }))
+		.sort((a, b) => b.with.length - a.with.length)[0];
+	const person = place.with.find((e) => e.type === 'person');
+
+	await page.goto('/memoir/');
+	await expect(page.getByRole('navigation', { name: 'Pages of people' })).toBeVisible();
+	await page.getByRole('combobox', { name: 'Place', exact: true }).selectOption(place.place.id);
+	const section = page.locator('#places .named-with');
+	await expect(section).toContainText(
+		`${place.with.length} names in the same passages as ${place.place.name}`
+	);
+	await expect(section.locator('li')).toHaveCount(place.with.length);
+	await expect(
+		page.locator('#places').getByRole('status').filter({ hasText: 'in the same passages' })
+	).toHaveText(`${place.with.length} names in the same passages as ${place.place.name}.`);
+	if (person) {
+		await section
+			.locator('li', { hasText: person.name })
+			.getByRole('button', { name: new RegExp(`passage naming ${person.name}`, 'i') })
+			.first()
+			.click();
+		await expect(page.getByRole('dialog', { name: person.name })).toBeVisible();
+		await page.keyboard.press('Escape');
+	}
+	await accessible(page);
+});

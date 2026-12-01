@@ -10,6 +10,31 @@
 	}: { onopen: (entity: MemoirEntity, page: number, opener: HTMLButtonElement) => void } = $props();
 
 	const { places, mapped, wider } = splitPlaces(ofType('place'));
+	const byName = [...places].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+	// The place whose companions are listed below the map: chosen on the map or
+	// in the menu, which stay in step.
+	let chosen = $state<MemoirEntity>();
+	let status = $state('');
+	const choiceId = $props.id();
+	let map = $state<{ show: (id: string | undefined) => void }>();
+	// The list and its code load on the first choice, like the passages it reads.
+	type NamedWith = (typeof import('./MemoirNamedWith.svelte'))['default'];
+	let MemoirNamedWith = $state<NamedWith>();
+	let listFailed = $state(false);
+	function loadList() {
+		listFailed = false;
+		import('./MemoirNamedWith.svelte')
+			.then((module) => (MemoirNamedWith = module.default))
+			.catch(() => (listFailed = true));
+	}
+	$effect(() => {
+		if (chosen && !MemoirNamedWith && !listFailed) loadList();
+	});
+	function choose(id: string) {
+		chosen = places.find((place) => place.id === id);
+		map?.show(chosen?.id);
+	}
 
 	// MapLibre is a large optional renderer (about 1 MB of script): it loads only
 	// once the map scrolls into view. On phones the map starts just below the fold,
@@ -57,10 +82,46 @@
 		and approximate.
 	</p>
 	<div class="map-frame" bind:this={mapFrame}>
-		{#if MemoirMap}<MemoirMap places={mapped} />{:else if mapFailed}<p class="map-note">
+		{#if MemoirMap}<MemoirMap
+				bind:this={map}
+				places={mapped}
+				onselect={(place) => (chosen = place)}
+			/>{:else if mapFailed}<p class="map-note">
 				The map could not be loaded. Every place is also listed below.
 			</p>{/if}
 	</div>
+	<h4 id="named-with-heading">Named in the same passages</h4>
+	<p>
+		Choose a place, on the map or here, to list the people, exhibitions and works the book names in
+		the same paragraphs. Being named together says where the text brings them together, not that
+		they were related.
+	</p>
+	<p class="choose">
+		<label for={choiceId}>Place</label>
+		<select
+			id={choiceId}
+			value={chosen?.id ?? ''}
+			onchange={(event) => choose(event.currentTarget.value)}
+		>
+			<option value="">Choose a place</option>
+			{#each byName as place (place.id)}<option value={place.id}>{place.name}</option>{/each}
+		</select>
+	</p>
+	<!-- Only the one-line summary is announced, not the whole list. -->
+	<p class="sr-only" role="status">{chosen ? status : ''}</p>
+	{#if chosen && MemoirNamedWith}{#key chosen.id}<MemoirNamedWith
+				place={chosen}
+				{onopen}
+				bind:status
+			/>{/key}{:else if chosen && listFailed}<p>
+			The list could not be loaded. Check the connection and <button
+				type="button"
+				class="inline"
+				onclick={loadList}
+			>
+				try again
+			</button>.
+		</p>{:else if chosen}<p>Loading the passages&hellip;</p>{/if}
 	<h4>Countries and regions</h4>
 	<ul class="chips">
 		{#each wider as place (place.id)}<li>
@@ -100,6 +161,34 @@
 </section>
 
 <style>
+	.inline {
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-primary-text);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.choose {
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-2);
+		color: var(--color-text-secondary);
+	}
+	.choose select {
+		min-height: 44px;
+		max-width: 100%;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+	}
 	h4 {
 		margin: var(--space-6) 0 var(--space-3);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
