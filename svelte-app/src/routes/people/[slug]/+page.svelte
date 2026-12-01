@@ -3,6 +3,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import SourceParagraph from '#lib/components/SourceParagraph.svelte';
 	import SourceLink from '#lib/components/SourceLink.svelte';
+	import MemoirMentions from '#lib/components/MemoirMentions.svelte';
 	import { getPersonBySlug } from '#lib/data/people.js';
 	import { entries } from '#lib/data/entries.js';
 	import { entryKey, entryTitle } from '#lib/utils/collection.js';
@@ -74,6 +75,7 @@
 						</ul>
 					</section>{/if}
 			</div>
+			<MemoirMentions record={`person:${person.slug}`} subject="this person" />
 			{#if related.length}<section class="related">
 					<h3>Related collection entries</h3>
 					<ul class="related-links">

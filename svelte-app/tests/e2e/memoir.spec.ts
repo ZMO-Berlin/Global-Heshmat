@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import { corpus, recordPath } from './collection-data';
 
 // Counts and names come from the generated data, so a new extraction run (or an
 // editor's validation) does not break these tests.
@@ -212,4 +213,36 @@ test('a name with passages but no printed page still opens them', async ({ page 
 	const dialog = page.getByRole('dialog', { name: exhibition.name });
 	await expect(dialog).toContainText('No printed page number');
 	await expect(dialog.locator('blockquote mark').first()).toBeVisible();
+});
+
+test('a record the book names shows its names and opens their passages', async ({ page }) => {
+	// The record whose names the book uses most, among those with a printed page.
+	const named = memoir.entities.filter((e) => e.record?.startsWith('artwork:') && e.pages.length);
+	const name = named.sort((a, b) => b.mentions - a.mentions)[0];
+	const target = corpus.find((item) => item.key === name.record)!;
+	const unnamed = corpus.find((item) => !memoir.entities.some((e) => e.record === item.key));
+	const first = name.pages[0];
+
+	await page.goto(recordPath(target));
+	const section = page.locator('section', {
+		has: page.getByRole('heading', { name: 'In the memoir', exact: true })
+	});
+	await expect(section).toContainText(name.name);
+	await expect(section).toContainText('not yet');
+	const button = section.getByRole('button', {
+		name: `Page ${first}: passage naming ${name.name}`,
+		exact: true
+	});
+	await button.click();
+	const dialog = page.getByRole('dialog', { name: name.name });
+	await expect(dialog.locator('blockquote mark').first()).toBeVisible();
+	await accessible(page);
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(button).toBeFocused();
+
+	if (!unnamed) return;
+	await page.goto(recordPath(unnamed));
+	await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'In the memoir', exact: true })).toHaveCount(0);
 });

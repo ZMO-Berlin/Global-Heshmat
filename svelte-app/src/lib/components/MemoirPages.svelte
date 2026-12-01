@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { MemoirEntity } from '#lib/data/memoir.js';
+	import type { MemoirName, OpenPassage } from '#lib/data/memoir-text.js';
 
 	// A name's book pages, each a button that opens the passage on that page
 	// (the dialog's previous / next buttons reach the pages not shown). A name
@@ -10,9 +10,9 @@
 		shown = 5,
 		onopen
 	}: {
-		entity: MemoirEntity;
+		entity: MemoirName;
 		shown?: number;
-		onopen: (entity: MemoirEntity, page: number, opener: HTMLButtonElement) => void;
+		onopen: OpenPassage;
 	} = $props();
 
 	const head = $derived(entity.pages.slice(0, shown));

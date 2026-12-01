@@ -4,6 +4,7 @@
 	import { entryImages, entryKey, entryTitle } from '#lib/utils/collection.js';
 	import EntryTools from './EntryTools.svelte';
 	import EvidencePanel from './EvidencePanel.svelte';
+	import MemoirMentions from './MemoirMentions.svelte';
 	import { relatedPeople as peopleFor } from '#lib/data/people-relations.js';
 	import Gallery from './Gallery.svelte';
 	import VideoPlayer from './VideoPlayer.svelte';
@@ -192,6 +193,10 @@
 								</li>{/each}
 						</ul>
 					</section>{/if}
+				{#key entryKey(item)}<MemoirMentions
+						record={entryKey(item)}
+						subject={artwork ? 'this work or its site' : 'this place'}
+					/>{/key}
 				<EvidencePanel {item} />
 				{#key entryKey(item)}<EntryTools {item} />{/key}
 			</div>
