@@ -292,3 +292,33 @@ test('a profile lists its cited sources as links', async ({ page }) => {
 		page.locator('.sources').getByRole('link', { name: source.label, exact: true })
 	).toHaveAttribute('href', source.url!);
 });
+
+test('the groups overview shows every group, its members and the works they are linked to', async ({
+	page
+}) => {
+	const { people, groups } = peopleData();
+	const populated = groups.filter((g) => people.some((p) => p.groups.includes(g.id)));
+	const links = people.reduce((sum, p) => sum + (p.relatedEntries?.length ?? 0), 0);
+	const memberships = people.reduce((sum, p) => sum + p.groups.length, 0);
+	await page.goto('/people/');
+	await page.getByText('Show the groups and the works they are linked to').click();
+	const figure = page.getByRole('figure');
+	await expect(figure.locator('.group-name')).toHaveText(
+		populated.map((g) => new RegExp(`^${escapeRegExp(g.name)}`))
+	);
+	await expect(figure.locator('.member')).toHaveCount(memberships);
+	// A profile in two groups shows its works in both.
+	const shown = people.reduce(
+		(sum, p) => sum + (p.relatedEntries?.length ?? 0) * p.groups.length,
+		0
+	);
+	await expect(figure.locator('.works a')).toHaveCount(shown);
+	await expect(figure).toContainText(`(${links} ${links === 1 ? 'link' : 'links'})`);
+	const linked = people.find((p) => p.relatedEntries?.length)!;
+	await figure
+		.locator('li', { has: page.getByRole('link', { name: linked.name, exact: true }) })
+		.locator('.works a')
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/(artworks|residences)\//);
+});

@@ -3,6 +3,7 @@
 	import { countLabel } from '#lib/utils/text.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import PeopleList from '#lib/components/PeopleList.svelte';
+	import PeopleGroups from '#lib/components/PeopleGroups.svelte';
 	import { people } from '#lib/data/people.js';
 	import { filterPeople, groupPeople, sortPeople } from '#lib/utils/people.js';
 	import type { PeopleSort } from '#lib/utils/url-facets.js';
@@ -42,6 +43,7 @@
 				<p>{@render rest()}</p>
 			</details>
 		</div>
+		<PeopleGroups {people} />
 		<div class="people-toolbar">
 			<p role="status">{countLabel(matches.length, 'profile')}</p>
 			<label>

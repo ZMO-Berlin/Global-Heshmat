@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Person } from '#lib/data/types.js';
-import { excerptParts, filterPeople, groupPeople, personExcerpt, sortPeople } from './people';
+import {
+	circleCounts,
+	excerptParts,
+	filterPeople,
+	groupPeople,
+	personExcerpt,
+	sortPeople
+} from './people';
 import { DEFAULT_FILTERS } from './collection-filter';
 
 // Behaviour is tested on fixtures, not on the published profiles: editors
@@ -124,5 +131,21 @@ describe('People sorting and grouping', () => {
 			['selb', ['leo', 'haude']],
 			['peers', ['mounir', 'mamdouh']]
 		]);
+	});
+});
+
+describe('People groups overview', () => {
+	it('counts profiles, groups, linked profiles and their record links', () => {
+		const counts = circleCounts([
+			person({ slug: 'a', name: 'A', groups: ['selb', 'peers'], relatedEntries: ['artwork:1'] }),
+			person({
+				slug: 'b',
+				name: 'B',
+				groups: ['selb'],
+				relatedEntries: ['artwork:1', 'residence:2']
+			}),
+			person({ slug: 'c', name: 'C' })
+		]);
+		expect(counts).toEqual({ profiles: 3, groups: 2, linkedProfiles: 2, links: 3 });
 	});
 });
