@@ -181,9 +181,9 @@
 	>
 		{#if status === 'failed'}
 			<p class="map-status-text">
-				The map could not be loaded. You can still <a href={resolve('/collection')}
-					>browse the gallery</a
-				>.
+				The map could not be loaded. You can still <a href={resolve('/collection')}>
+					browse the gallery
+				</a>.
 			</p>
 			<button class="map-retry" type="button" onclick={() => void initialize()}>Retry map</button>
 		{:else}

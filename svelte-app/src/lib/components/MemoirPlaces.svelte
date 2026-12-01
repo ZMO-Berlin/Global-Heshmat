@@ -65,27 +65,30 @@
 	<ul class="chips">
 		{#each wider as place (place.id)}<li>
 				<span dir="auto">{place.name}</span>
-				<span class="count" aria-label={countLabel(place.mentions, 'mention')}
-					>{place.mentions}</span
-				>
+				<span class="count" aria-label={countLabel(place.mentions, 'mention')}>
+					{place.mentions}
+				</span>
 			</li>{/each}
 	</ul>
 	<details>
 		<summary>All {places.length} places, with their pages</summary>
 		<table>
-			<thead
-				><tr
-					><th scope="col">Place</th><th scope="col">Arabic</th><th scope="col">Kind</th><th
-						scope="col">Mentions</th
-					><th scope="col">Book pages</th></tr
-				></thead
-			>
+			<thead>
+				<tr>
+					<th scope="col">Place</th><th scope="col">Arabic</th><th scope="col">Kind</th><th
+						scope="col"
+					>
+						Mentions
+					</th><th scope="col">Book pages</th>
+				</tr>
+			</thead>
 			<tbody>
 				{#each places as place (place.id)}<tr>
-						<th scope="row" dir="auto"
-							>{#if place.osm}<a href={osmUrl(place.osm)} rel="external">{place.name}</a
-								>{:else}{place.name}{/if}</th
-						>
+						<th scope="row" dir="auto">
+							{#if place.osm}<a href={osmUrl(place.osm)} rel="external">
+									{place.name}
+								</a>{:else}{place.name}{/if}
+						</th>
 						<td lang="ar" dir="rtl">{place.nameAr}</td>
 						<td>{place.level ? levelLabel[place.level] : 'not located'}</td>
 						<td class="num">{place.mentions}</td>

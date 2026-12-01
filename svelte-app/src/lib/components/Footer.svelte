@@ -13,11 +13,11 @@
 		target="_blank"
 		rel="noopener noreferrer external"
 		aria-label="Zentrum Moderner Orient"
-		><img src={logo} alt="ZMO" width="30" height="30" /><span>Leibniz-Zentrum Moderner Orient</span
-		></a
-	><button disabled={!store.ready} onclick={() => (store.aboutOpen = true)}
-		>About &amp; credits</button
 	>
+		<img src={logo} alt="ZMO" width="30" height="30" /><span>Leibniz-Zentrum Moderner Orient</span>
+	</a><button disabled={!store.ready} onclick={() => (store.aboutOpen = true)}>
+		About &amp; credits
+	</button>
 </footer>
 
 <style>

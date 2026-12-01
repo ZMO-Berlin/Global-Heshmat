@@ -84,8 +84,9 @@
 			disabled={!browse.ready}
 			aria-pressed={fieldbook.has(item)}
 			onclick={() => fieldbook.toggle(item)}
-			>{fieldbook.has(item) ? 'Remove from fieldbook' : 'Add to fieldbook'}</button
 		>
+			{fieldbook.has(item) ? 'Remove from fieldbook' : 'Add to fieldbook'}
+		</button>
 		<a href={resolve('/fieldbook')}>Open fieldbook</a>
 	</div>
 	<details>
@@ -100,8 +101,9 @@
 			<button
 				disabled={!browse.ready}
 				onclick={() => download(bibtex(item, accessed), `${entryKey(item).replace(':', '-')}.bib`)}
-				>BibTeX</button
 			>
+				BibTeX
+			</button>
 			<button
 				disabled={!browse.ready}
 				onclick={() =>
@@ -109,16 +111,22 @@
 						ris(item, accessed),
 						`${entryKey(item).replace(':', '-')}.ris`,
 						'application/x-research-info-systems'
-					)}>RIS</button
+					)}
 			>
+				RIS
+			</button>
 			<button
 				disabled={!browse.ready}
-				onclick={() => downloadRecordsJson([item], `${item.slug}.json`, accessed)}>JSON</button
+				onclick={() => downloadRecordsJson([item], `${item.slug}.json`, accessed)}
 			>
+				JSON
+			</button>
 			<button
 				disabled={!browse.ready}
-				onclick={() => downloadRecordsCsv([item], `${item.slug}.csv`, accessed)}>CSV</button
+				onclick={() => downloadRecordsCsv([item], `${item.slug}.csv`, accessed)}
 			>
+				CSV
+			</button>
 		</div>
 	</details>
 	<details>
@@ -132,8 +140,10 @@
 			<button disabled={busy} onclick={() => void remove()}>Remove saved album</button>
 		{:else}<button
 				disabled={!browse.ready || busy || !offlineSupported()}
-				onclick={() => void save()}>{busy ? 'Saving…' : 'Save album offline'}</button
-			>{/if}
+				onclick={() => void save()}
+			>
+				{busy ? 'Saving…' : 'Save album offline'}
+			</button>{/if}
 	</details>
 	<p role="status" class="tool-message">{message || fieldbook.storageMessage}</p>
 </section>

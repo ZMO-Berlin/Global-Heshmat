@@ -5,10 +5,11 @@
 </script>
 
 <p dir="auto">
-	{#each parts as part, i (i)}{#if part === 'see above' && referenceHref}<a href={referenceHref}
-				>{part}</a
-			>{:else if /^https?:\/\//.test(part)}<a href={part} rel="external noreferrer">{part}</a
-			>{:else}{part}{/if}{/each}
+	{#each parts as part, i (i)}{#if part === 'see above' && referenceHref}<a href={referenceHref}>
+				{part}
+			</a>{:else if /^https?:\/\//.test(part)}<a href={part} rel="external noreferrer">
+				{part}
+			</a>{:else}{part}{/if}{/each}
 </p>
 
 <style>

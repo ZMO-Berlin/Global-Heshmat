@@ -40,11 +40,11 @@
 		<h3>Documented events</h3>
 		<ol>
 			{#each item.events as event (event.id)}<li>
-					<strong
-						>{event.qualifier && event.qualifier !== 'exact'
+					<strong>
+						{event.qualifier && event.qualifier !== 'exact'
 							? event.qualifier + ' '
-							: ''}{event.date}{event.endDate ? '–' + event.endDate : ''}: {event.title}</strong
-					>
+							: ''}{event.date}{event.endDate ? '–' + event.endDate : ''}: {event.title}
+					</strong>
 					{#if event.description}<p>{event.description}</p>{/if}
 					<ul>
 						{#each event.sources as source, index (index)}<li>
@@ -54,9 +54,9 @@
 				</li>{/each}
 		</ol>
 	{/if}
-	<a class="contribute" href={contributionUrl} target="_blank" rel="noopener noreferrer"
-		>Suggest a correction or share evidence</a
-	>
+	<a class="contribute" href={contributionUrl} target="_blank" rel="noopener noreferrer">
+		Suggest a correction or share evidence
+	</a>
 </section>
 
 <style>

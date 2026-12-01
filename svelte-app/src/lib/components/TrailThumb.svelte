@@ -8,9 +8,9 @@
 </script>
 
 <span class="thumb">
-	{#if cover}<MediaImage src={cover.src} {sizes} low />{:else}<span class="placeholder"
-			><ImageOff size={20} aria-hidden="true" /><span>No photograph</span></span
-		>{/if}
+	{#if cover}<MediaImage src={cover.src} {sizes} low />{:else}<span class="placeholder">
+			<ImageOff size={20} aria-hidden="true" /><span>No photograph</span>
+		</span>{/if}
 </span>
 
 <style>

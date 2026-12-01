@@ -96,12 +96,12 @@
 				browser cleanup and site updates can remove saved copies.
 			</p>
 		</div>
-		<noscript
-			><p>
+		<noscript>
+			<p>
 				Fieldbook selection and downloads require JavaScript. All collection records remain readable
 				from the collection index.
-			</p></noscript
-		>
+			</p>
+		</noscript>
 		{#if items.length}
 			<div class="toolbar">
 				<p class="summary">
@@ -110,24 +110,26 @@
 				</p>
 				<div class="actions">
 					<div class="group" role="group" aria-label="Offline use">
-						<button class="primary" disabled={busy || !browse.ready} onclick={() => void save()}
-							>Save selected albums offline</button
-						>
+						<button class="primary" disabled={busy || !browse.ready} onclick={() => void save()}>
+							Save selected albums offline
+						</button>
 						{#if busy}<button
 								onclick={() => {
 									cancelled = true;
 									message = 'Stopping after the current album…';
-								}}>Stop after current album</button
-							>{/if}
+								}}
+							>
+								Stop after current album
+							</button>{/if}
 						<button disabled={busy} onclick={() => void refresh()}>Check availability</button>
 					</div>
 					<div class="group" role="group" aria-label="Export records">
-						<button onclick={() => downloadRecordsJson(items, 'global-heshmat-fieldbook.json')}
-							>Export JSON</button
-						>
-						<button onclick={() => downloadRecordsCsv(items, 'global-heshmat-fieldbook.csv')}
-							>Export CSV</button
-						>
+						<button onclick={() => downloadRecordsJson(items, 'global-heshmat-fieldbook.json')}>
+							Export JSON
+						</button>
+						<button onclick={() => downloadRecordsCsv(items, 'global-heshmat-fieldbook.csv')}>
+							Export CSV
+						</button>
 					</div>
 				</div>
 			</div>

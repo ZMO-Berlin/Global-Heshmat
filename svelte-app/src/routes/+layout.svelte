@@ -132,8 +132,8 @@
 	}
 </script>
 
-<svelte:head
-	><meta name="collection-build" content={__BUILD_ID__} /><link
+<svelte:head>
+	<meta name="collection-build" content={__BUILD_ID__} /><link
 		rel="preload"
 		href={cormorantLatin}
 		as="font"
@@ -145,14 +145,8 @@
 		as="font"
 		type="font/woff2"
 		crossorigin="anonymous"
-	/><link
-		rel="preload"
-		href={outfitLatin}
-		as="font"
-		type="font/woff2"
-		crossorigin="anonymous"
-	/></svelte:head
->
+	/><link rel="preload" href={outfitLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
 <svelte:window
 	onkeydown={(event) => {
 		if (event.key !== 'Escape') return;
@@ -177,9 +171,9 @@
 		</div>{/if}
 	{#if isMap && mapFailed}<div class="map-import-error" role="status">
 			<p>The map could not be loaded.</p>
-			<button onclick={loadMap}>Retry map</button><a href={resolve('/collection')}
-				>Browse the gallery</a
-			>
+			<button onclick={loadMap}>Retry map</button><a href={resolve('/collection')}>
+				Browse the gallery
+			</a>
 		</div>{/if}
 	{#if isMap}<CollectionPanel />{/if}
 </main>

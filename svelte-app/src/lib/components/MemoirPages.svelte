@@ -19,26 +19,31 @@
 	const rest = $derived(entity.pages.length - head.length);
 </script>
 
-{#if entity.pages.length}<span class="page-refs"
-		>{entity.pages.length === 1 ? 'p.' : 'pp.'}
+{#if entity.pages.length}<span class="page-refs">
+		{entity.pages.length === 1 ? 'p.' : 'pp.'}
 		{#each head as page (page)}<button
 				type="button"
 				class="page-ref"
 				aria-label="Page {page}: passage naming {entity.name}"
-				onclick={(event) => onopen(entity, page, event.currentTarget)}>{page}</button
-			>{/each}{#if rest > 0}<button
+				onclick={(event) => onopen(entity, page, event.currentTarget)}
+			>
+				{page}
+			</button>{/each}{#if rest > 0}<button
 				type="button"
 				class="page-ref more"
 				aria-label="{rest} more pages: passage naming {entity.name} on page {entity.pages[shown]}"
 				onclick={(event) => onopen(entity, entity.pages[shown], event.currentTarget)}
-				>{rest} more</button
-			>{/if}</span
-	>{:else if entity.mentions}<button
+			>
+				{rest} more
+			</button>{/if}
+	</span>{:else if entity.mentions}<button
 		type="button"
 		class="page-ref"
 		aria-label="Passage naming {entity.name}"
-		onclick={(event) => onopen(entity, 0, event.currentTarget)}>passage</button
-	>{/if}
+		onclick={(event) => onopen(entity, 0, event.currentTarget)}
+	>
+		passage
+	</button>{/if}
 
 <style>
 	.page-refs {

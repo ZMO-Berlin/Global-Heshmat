@@ -104,17 +104,19 @@
 						aria-selected={index === activeIndex}
 						class:active={index === activeIndex}
 						onclick={() => select(item)}
-						><span dir="auto">{item.kind === 'person' ? item.name : entryTitle(item)}</span><small
+					>
+						<span dir="auto">{item.kind === 'person' ? item.name : entryTitle(item)}</span><small
 							dir="auto"
-							>{item.kind === 'person' ? 'People' : `${item.city}, ${item.country}`}</small
-						></button
-					>{/each}
+						>
+							{item.kind === 'person' ? 'People' : `${item.city}, ${item.country}`}
+						</small>
+					</button>{/each}
 			</div>
 			{#if !all.length}<p role="status">
 					{lazyPeople.current ? 'No entries found. Try clearing another filter.' : 'Searching…'}
-				</p>{:else}<a href={store.searchHref()} onclick={() => (searchOpen = false)}
-					>View all {all.length} results</a
-				>{/if}
+				</p>{:else}<a href={store.searchHref()} onclick={() => (searchOpen = false)}>
+					View all {all.length} results
+				</a>{/if}
 		</div>
 	{/if}
 </div>

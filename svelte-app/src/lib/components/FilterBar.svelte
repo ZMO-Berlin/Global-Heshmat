@@ -77,8 +77,9 @@
 			onclick={() => (store.browseOpen = !store.browseOpen)}
 			aria-label="Browse entries"
 			aria-expanded={store.browseOpen}
-			><PanelLeftOpen size={18} aria-hidden="true" /><span class="button-text">Browse</span></button
-		>{/if}
+		>
+			<PanelLeftOpen size={18} aria-hidden="true" /><span class="button-text">Browse</span>
+		</button>{/if}
 	{#if facets}
 		<button
 			bind:this={toggle}
@@ -88,52 +89,59 @@
 			aria-expanded={facetsOpen}
 			aria-controls="facet-panel"
 			onclick={() => (facetsOpen = !facetsOpen)}
-			><SlidersHorizontal size={17} aria-hidden="true" />Filters{#if active}<span
-					class="active-count"
-					aria-hidden="true">{active}</span
-				><span class="sr-only">, {active} active</span>{/if}</button
 		>
+			<SlidersHorizontal size={17} aria-hidden="true" />Filters{#if active}<span
+					class="active-count"
+					aria-hidden="true"
+				>
+					{active}
+				</span><span class="sr-only">, {active} active</span>{/if}
+		</button>
 		<div class="facet-controls" class:open={facetsOpen} id="facet-panel" bind:this={panel}>
 			{#if store.peopleView}
-				<label
-					><span class="sr-only">Group</span><select
+				<label>
+					<span class="sr-only">Group</span><select
 						aria-label="Group"
 						disabled={!store.ready}
 						value={store.filters.group ?? ''}
 						onchange={(event) => peopleFacet({ group: event.currentTarget.value })}
 					>
 						<option value="">Group</option>
-						{#each peopleGroups as group (group.id)}<option value={group.id}>{group.name}</option
-							>{/each}
-					</select></label
-				>
-				<label
-					><span class="sr-only">Place mentioned</span><select
+						{#each peopleGroups as group (group.id)}<option value={group.id}>
+								{group.name}
+							</option>{/each}
+					</select>
+				</label>
+				<label>
+					<span class="sr-only">Place mentioned</span><select
 						aria-label="Place mentioned"
 						disabled={!store.ready}
 						value={store.filters.place ?? ''}
 						onchange={(event) => peopleFacet({ place: event.currentTarget.value })}
 					>
 						<option value="">Place</option>
-						{#each page.data.peoplePlaces ?? [] as place (place)}<option value={place}
-								>{place}</option
-							>{/each}
-					</select></label
-				>
+						{#each page.data.peoplePlaces ?? [] as place (place)}<option value={place}>
+								{place}
+							</option>{/each}
+					</select>
+				</label>
 			{:else}
-				<label
-					><span class="sr-only">Country</span><select
+				<label>
+					<span class="sr-only">Country</span><select
 						aria-label="Country"
 						disabled={!store.ready}
 						value={store.filters.country}
 						onchange={(event) => store.setFilters({ country: event.currentTarget.value })}
-						><option value="">Country</option>{#each countries as country (country.name)}<option
-								value={country.name}>{country.name}</option
-							>{/each}</select
-					></label
-				>
-				<label
-					><span class="sr-only">Status</span><select
+					>
+						<option value="">Country</option>{#each countries as country (country.name)}<option
+								value={country.name}
+							>
+								{country.name}
+							</option>{/each}
+					</select>
+				</label>
+				<label>
+					<span class="sr-only">Status</span><select
 						aria-label="Status"
 						disabled={!store.ready || page.route.id === '/missing'}
 						value={store.filters.status}
@@ -141,30 +149,37 @@
 							store.setFilters({
 								status: event.currentTarget.value as 'all' | 'located' | 'search'
 							})}
-						><option value="all">Status</option><option value="located">Located</option><option
-							value="search">To be found</option
-						></select
-					></label
-				>
+					>
+						<option value="all">Status</option><option value="located">Located</option><option
+							value="search"
+						>
+							To be found
+						</option>
+					</select>
+				</label>
 			{/if}
-			<label
-				><span class="sr-only">Entry type</span><select
+			<label>
+				<span class="sr-only">Entry type</span><select
 					aria-label="Entry type"
 					disabled={!store.ready}
 					value={store.filters.type}
 					onchange={(event) => changeType(event.currentTarget.value as CollectionFilters['type'])}
-					><option value="all">Type</option><option value="artwork">Artworks / sites</option><option
-						value="residence">Residences</option
-					><option value="person">People</option></select
-				></label
-			>
+				>
+					<option value="all">Type</option><option value="artwork">Artworks / sites</option><option
+						value="residence"
+					>
+						Residences
+					</option><option value="person">People</option>
+				</select>
+			</label>
 			<button
 				disabled={!store.ready}
 				class="clear"
 				onclick={() => store.resetFilters()}
 				aria-label="Clear all filters"
-				><FunnelX size={18} aria-hidden="true" /><span class="button-text">Clear</span></button
 			>
+				<FunnelX size={18} aria-hidden="true" /><span class="button-text">Clear</span>
+			</button>
 		</div>
 	{/if}
 </div>

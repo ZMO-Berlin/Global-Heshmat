@@ -23,9 +23,9 @@
 
 	<p>
 		More information:<br />
-		<a href={about.publicationUrl} target="_blank" rel="noopener noreferrer external"
-			>{about.publicationLabel}</a
-		>
+		<a href={about.publicationUrl} target="_blank" rel="noopener noreferrer external">
+			{about.publicationLabel}
+		</a>
 		{#each about.moreInfo as link (link.url)}
 			<br />
 			<a href={link.url} target="_blank" rel="noopener noreferrer external">{link.label}</a>
@@ -35,9 +35,9 @@
 	<h3>Videos</h3>
 	<div class="videos">
 		{#each about.videos as video (video.url)}
-			<a href={video.url} target="_blank" rel="noopener noreferrer external"
-				>&#9654; {video.label}</a
-			>
+			<a href={video.url} target="_blank" rel="noopener noreferrer external">
+				&#9654; {video.label}
+			</a>
 		{/each}
 	</div>
 
@@ -49,19 +49,20 @@
 			href={about.impressum.website}
 			target="_blank"
 			rel="noopener noreferrer external"
-			><img
+		>
+			<img
 				src={zmoLogo}
 				alt="Leibniz-Zentrum Moderner Orient (ZMO)"
 				width="80"
 				height="74"
 				loading="lazy"
-			/></a
-		>
+			/>
+		</a>
 		<strong>Impressum</strong><br />
 		Idea &amp; Research:
-		<a href={about.impressum.ideaResearch.url} target="_blank" rel="noopener noreferrer external"
-			>{about.impressum.ideaResearch.name}</a
-		>, {about.impressum.ideaResearch.affiliation}<br />
+		<a href={about.impressum.ideaResearch.url} target="_blank" rel="noopener noreferrer external">
+			{about.impressum.ideaResearch.name}
+		</a>, {about.impressum.ideaResearch.affiliation}<br />
 		Configuration:
 		{#each about.impressum.configuration as person, i (person.name)}
 			{#if i},
@@ -74,13 +75,13 @@
 		{/each}
 		<br />
 		Development:
-		<a href={about.impressum.development.url} target="_blank" rel="noopener noreferrer external"
-			>{about.impressum.development.name}</a
-		>, {about.impressum.development.affiliation}<br />
+		<a href={about.impressum.development.url} target="_blank" rel="noopener noreferrer external">
+			{about.impressum.development.name}
+		</a>, {about.impressum.development.affiliation}<br />
 		With contributions from {about.impressum.contributions}<br />
-		<a href={about.impressum.website} target="_blank" rel="noopener noreferrer external"
-			>www.zmo.de</a
-		><br /><br />
+		<a href={about.impressum.website} target="_blank" rel="noopener noreferrer external">
+			www.zmo.de
+		</a><br /><br />
 		{about.impressum.thanks}
 	</div>
 </Modal>

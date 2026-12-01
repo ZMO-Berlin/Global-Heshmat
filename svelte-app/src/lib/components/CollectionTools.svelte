@@ -33,24 +33,28 @@
 <div class="collection-tools">
 	<!-- A disclosure, not a link: it acts on the entries currently shown. -->
 	<details class="save" bind:this={menu}>
-		<summary bind:this={summary}
-			>Save or export {scope}<ChevronDown class="chevron" size={16} aria-hidden="true" /></summary
-		>
+		<summary bind:this={summary}>
+			Save or export {scope}<ChevronDown class="chevron" size={16} aria-hidden="true" />
+		</summary>
 		<div class="actions">
 			<button
 				disabled={!browse.ready || !items.length}
-				onclick={() => run(() => fieldbook.add(items))}>Add to fieldbook</button
+				onclick={() => run(() => fieldbook.add(items))}
 			>
+				Add to fieldbook
+			</button>
 			<button
 				disabled={!browse.ready || !items.length}
 				onclick={() => run(() => downloadRecordsJson(items, 'global-heshmat-selection.json'))}
-				>Download JSON</button
 			>
+				Download JSON
+			</button>
 			<button
 				disabled={!browse.ready || !items.length}
 				onclick={() => run(() => downloadRecordsCsv(items, 'global-heshmat-selection.csv'))}
-				>Download CSV</button
 			>
+				Download CSV
+			</button>
 		</div>
 	</details>
 </div>

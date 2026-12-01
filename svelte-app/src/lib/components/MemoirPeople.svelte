@@ -74,20 +74,20 @@
 	<ol class="people" start={firstShown + 1} bind:this={list}>
 		{#each shownPeople as entity (entity.id)}<li>
 				<div class="who">
-					<span class="name" dir="auto"
-						>{#if entity.record?.startsWith('person:')}<a href={profileHref(entity.record)}
-								>{entity.name}</a
-							>{:else}{entity.name}{/if}</span
-					>
+					<span class="name" dir="auto">
+						{#if entity.record?.startsWith('person:')}<a href={profileHref(entity.record)}>
+								{entity.name}
+							</a>{:else}{entity.name}{/if}
+					</span>
 					<span class="ar" lang="ar" dir="rtl">{entity.nameAr}</span>
 				</div>
 				<p class="desc">{entity.description}</p>
 				<div class="tally">
 					<span class="bar" style:inline-size="{(entity.mentions / mostNamed) * 100}%"></span>
-					<span
-						>{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
-							· <MemoirPages {entity} {onopen} />{/if}</span
-					>
+					<span>
+						{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
+							· <MemoirPages {entity} {onopen} />{/if}
+					</span>
 				</div>
 			</li>{/each}
 	</ol>
@@ -96,8 +96,9 @@
 				type="button"
 				disabled={peoplePage === 1}
 				onclick={() => showPeoplePage(peoplePage - 1)}
-				><ChevronLeft size={18} aria-hidden="true" />Previous</button
 			>
+				<ChevronLeft size={18} aria-hidden="true" />Previous
+			</button>
 			<ol>
 				{#each { length: peoplePages }, index (index)}{@const page = index + 1}
 					<li>
@@ -106,16 +107,19 @@
 							class="page"
 							aria-current={page === peoplePage ? 'page' : undefined}
 							aria-label="Page {page}"
-							onclick={() => showPeoplePage(page)}>{page}</button
+							onclick={() => showPeoplePage(page)}
 						>
+							{page}
+						</button>
 					</li>{/each}
 			</ol>
 			<button
 				type="button"
 				disabled={peoplePage === peoplePages}
 				onclick={() => showPeoplePage(peoplePage + 1)}
-				>Next<ChevronRight size={18} aria-hidden="true" /></button
 			>
+				Next<ChevronRight size={18} aria-hidden="true" />
+			</button>
 		</nav>{/if}
 </section>
 

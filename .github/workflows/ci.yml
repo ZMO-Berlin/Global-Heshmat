@@ -122,7 +122,7 @@ jobs:
       # Defined once and reused by the other browser jobs (`env` is not
       # available in container.image). tests/tooling/playwright-image.test.mjs
       # checks the tag against package-lock.json.
-      image: &playwright-image mcr.microsoft.com/playwright:v1.64.1-noble
+      image: &playwright-image mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
     steps:
       - name: Checkout

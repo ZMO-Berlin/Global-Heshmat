@@ -38,8 +38,10 @@
 					href={mailtoHref(
 						aboutContent.contactEmail,
 						'Global Heshmat — works or documents by Hassan Heshmat'
-					)}>{aboutContent.contactEmail}</a
-				>.
+					)}
+				>
+					{aboutContent.contactEmail}
+				</a>.
 			</p>
 			<p class="missing-count" role="status">{missing.length} of {total} entries shown</p>
 		</header>
@@ -56,13 +58,14 @@
 							href={store.entryHref(artwork, { view: 'gallery', origin: 'missing' })}
 							aria-label="Open album: {artwork.name}"
 							onclick={() => (store.returnKey = entryKey(artwork))}
-							><MediaImage
+						>
+							<MediaImage
 								src={image.src}
 								alt={image.alt || image.caption || artwork.name}
 								sizes={`(max-width:768px) min(90vw, ${Math.ceil(320 * ratio)}px), min(380px, ${Math.ceil(360 * ratio)}px)`}
 								priority={i === 0}
-							/></a
-						>{#if image.caption}<p class="caption">{image.caption}</p>{/if}
+							/>
+						</a>{#if image.caption}<p class="caption">{image.caption}</p>{/if}
 					{:else}<p class="no-image">No photograph available in this entry.</p>{/if}
 				</div>
 				<div class="record">
@@ -75,12 +78,13 @@
 						<a
 							href={store.entryHref(artwork, { view: 'gallery', origin: 'missing' })}
 							onclick={() => (store.returnKey = entryKey(artwork))}
-							>View entry{entryImages(artwork).length
-								? ` · ${countLabel(entryImages(artwork).length, 'photo')}`
-								: ''}</a
-						><a href={store.entryHref(artwork, { view: 'map', origin: 'missing' })}
-							>Recorded place on map</a
 						>
+							View entry{entryImages(artwork).length
+								? ` · ${countLabel(entryImages(artwork).length, 'photo')}`
+								: ''}
+						</a><a href={store.entryHref(artwork, { view: 'map', origin: 'missing' })}>
+							Recorded place on map
+						</a>
 					</div>
 					<div class="contribute">
 						<h4>Do you have information?</h4>
@@ -93,8 +97,10 @@
 								aboutContent.contactEmail,
 								artworkInfoSubject(artwork),
 								`Entry: ${artwork.name}\nReference: artwork ${artwork.id}\n\nPlace and date:\n\nInformation and source:\n`
-							)}>Contact the research team</a
+							)}
 						>
+							Contact the research team
+						</a>
 					</div>
 				</div>
 			</article>

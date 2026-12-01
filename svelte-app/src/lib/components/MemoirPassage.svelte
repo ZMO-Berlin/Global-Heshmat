@@ -79,8 +79,10 @@
 				The passage could not be loaded. Check the connection and <button
 					type="button"
 					class="inline"
-					onclick={load}>try again</button
-				>.
+					onclick={load}
+				>
+					try again
+				</button>.
 			</p>
 		{:else if !data}
 			<p role="status">Loading the passage…</p>
@@ -92,45 +94,45 @@
 				<span class="section" lang="ar" dir="rtl">{data.sections[paragraph.section]}</span>
 			</p>
 			<blockquote lang="ar" dir="rtl" cite={book.doi}>
-				{#each ranges as range (range[0])}{#if range[0] > 0}<span class="gap" aria-hidden="true"
-							>…
-						</span>{/if}{#each segments(text, passage.marks, range) as segment, i (i)}{#if segment.mark}<mark
-								>{segment.text}</mark
-							>{:else}{segment.text}{/if}{/each}{/each}{#if ranges.at(-1)![1] < text.length}<span
+				{#each ranges as range (range[0])}{#if range[0] > 0}<span class="gap" aria-hidden="true">
+							…
+						</span>{/if}{#each segments(text, passage.marks, range) as segment, i (i)}{#if segment.mark}<mark>
+								{segment.text}
+							</mark>{:else}{segment.text}{/if}{/each}{/each}{#if ranges.at(-1)![1] < text.length}<span
 						class="gap"
 						aria-hidden="true"
 					>
-						…</span
-					>{/if}
+						…
+					</span>{/if}
 			</blockquote>
 			{#if shortened}
-				<button type="button" class="inline" onclick={() => (whole = !whole)}
-					>{whole
-						? `Show only the sentences naming ${entity.name}`
-						: 'Show the whole paragraph'}</button
-				>
+				<button type="button" class="inline" onclick={() => (whole = !whole)}>
+					{whole ? `Show only the sentences naming ${entity.name}` : 'Show the whole paragraph'}
+				</button>
 			{/if}
 			{#each passage.missing as form (form)}
 				<p class="warning">
 					<TriangleAlert size={18} aria-hidden="true" />
-					<span
-						>The extraction quoted <q><span lang="ar" dir="rtl">{form}</span></q> from this paragraph,
-						but the form is not in its text. Check the scan.</span
-					>
+					<span>
+						The extraction quoted <q><span lang="ar" dir="rtl">{form}</span></q> from this paragraph,
+						but the form is not in its text. Check the scan.
+					</span>
 				</p>
 			{/each}
 			{#if list.length > 1}
 				<nav class="steps" aria-label="Passages naming {entity.name}">
-					<button type="button" bind:this={previous} disabled={index === 0} onclick={() => go(-1)}
-						><ChevronLeft size={18} aria-hidden="true" />Previous</button
-					>
+					<button type="button" bind:this={previous} disabled={index === 0} onclick={() => go(-1)}>
+						<ChevronLeft size={18} aria-hidden="true" />Previous
+					</button>
 					<span role="status">Passage {index + 1} of {list.length}</span>
 					<button
 						type="button"
 						bind:this={next}
 						disabled={index === list.length - 1}
-						onclick={() => go(1)}>Next<ChevronRight size={18} aria-hidden="true" /></button
+						onclick={() => go(1)}
 					>
+						Next<ChevronRight size={18} aria-hidden="true" />
+					</button>
 				</nav>
 			{/if}
 		{/if}

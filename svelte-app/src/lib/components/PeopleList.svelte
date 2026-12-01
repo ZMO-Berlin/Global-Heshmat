@@ -15,9 +15,9 @@
 			<!-- Readers took a bare ellipsis for a sentence that breaks off: point to the full text.
 			     The hidden name keeps the link text descriptive (Lighthouse ignores aria-label). -->
 			<p class="excerpt">
-				{excerpt.text}{#if excerpt.truncated}…&nbsp;<a class="more" href={store.personHref(person)}
-						>Read more<span class="sr-only">&nbsp;about {person.name}</span></a
-					>{/if}
+				{excerpt.text}{#if excerpt.truncated}…&nbsp;<a class="more" href={store.personHref(person)}>
+						Read more<span class="sr-only">&nbsp;about {person.name}</span>
+					</a>{/if}
 			</p>
 		</li>
 	{/each}

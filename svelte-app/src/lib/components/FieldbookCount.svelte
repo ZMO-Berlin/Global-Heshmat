@@ -11,8 +11,10 @@
 {#if count}{#key fieldbook.pulse}<span
 			class="count"
 			class:bump={fieldbook.pulse > 0}
-			aria-hidden="true">{count > 99 ? '99+' : count}</span
-		>{/key}{/if}
+			aria-hidden="true"
+		>
+			{count > 99 ? '99+' : count}
+		</span>{/key}{/if}
 
 <style>
 	.count {

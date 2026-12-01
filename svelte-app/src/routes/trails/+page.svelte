@@ -27,9 +27,11 @@
 		<h2>Trails</h2>
 		<p class="lead">
 			Follow a reading sequence through the collection, then add its records to your <a
-				href={resolve('/fieldbook')}>fieldbook</a
-			>. Thematic trails follow one theme across many places; place trails gather the records of one
-			place. They are not verified walking routes or promises of public access.
+				href={resolve('/fieldbook')}
+			>
+				fieldbook
+			</a>. Thematic trails follow one theme across many places; place trails gather the records of
+			one place. They are not verified walking routes or promises of public access.
 		</p>
 		<nav class="trail-index" aria-label="Trails on this page">
 			{#each groups as group (group.id)}<div>
@@ -60,8 +62,10 @@
 								onclick={() => {
 									fieldbook.add(trail.entries);
 									message = `${trail.entries.length} entries added to your fieldbook.`;
-								}}>Add this trail to fieldbook</button
+								}}
 							>
+								Add this trail to fieldbook
+							</button>
 						</div>
 						<ol class="stops">
 							{#each trail.entries as item, i (entryKey(item))}<TrailStop

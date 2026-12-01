@@ -34,18 +34,18 @@
 				social and institutional constituencies. <span class="intro-wide">{@render rest()}</span>
 			</p>
 			<details class="intro-more">
-				<summary
-					><span class="closed">Read the full introduction</span><span class="opened"
-						>Show less</span
-					><ChevronDown class="chevron" size={16} aria-hidden="true" /></summary
-				>
+				<summary>
+					<span class="closed">Read the full introduction</span><span class="opened">
+						Show less
+					</span><ChevronDown class="chevron" size={16} aria-hidden="true" />
+				</summary>
 				<p>{@render rest()}</p>
 			</details>
 		</div>
 		<div class="people-toolbar">
 			<p role="status">{countLabel(matches.length, 'profile')}</p>
-			<label
-				>Sort by
+			<label>
+				Sort by
 				<select
 					disabled={!store.ready}
 					value={store.peopleSort}

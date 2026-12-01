@@ -46,9 +46,9 @@
 				/>{/each}
 		</svg>
 		<div class="axis" aria-hidden="true">
-			{#each decades as decade (decade)}<span style:left="{((decade - firstDecade) / span) * 100}%"
-					>{decade}</span
-				>{/each}
+			{#each decades as decade (decade)}<span style:left="{((decade - firstDecade) / span) * 100}%">
+					{decade}
+				</span>{/each}
 		</div>
 	</figure>
 	<ol class="timeline">

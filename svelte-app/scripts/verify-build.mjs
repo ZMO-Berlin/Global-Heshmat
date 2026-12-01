@@ -108,7 +108,9 @@ function pages(directory = BUILD_DIR) {
 }
 // SvelteKit 3's client router is about 4 KB gzipped larger than 2.x's; the shell
 // budget absorbs that once, leaving the same headroom for the app's own code.
-const JS_BUDGET_KB = { shell: 115, record: 130 };
+// Svelte 5.58.1's batch rewrite (sveltejs/svelte#19030) adds about 3.5 KB more
+// runtime to every page, absorbed the same way.
+const JS_BUDGET_KB = { shell: 120, record: 135 };
 const overBudget = [];
 const measured = pages();
 for (const path of measured) {

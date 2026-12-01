@@ -44,14 +44,14 @@
 				sizes={`(max-width: 600px) min(90vw, ${coverWidth}px), (max-width: 1000px) min(45vw, ${coverWidth}px), min(290px, ${coverWidth}px)`}
 				{priority}
 			/>
-		{:else}<span class="placeholder"
-				><ImageOff size={28} aria-hidden="true" />No photograph available</span
-			>{/if}
-		{#if images.length > 0}<span class="photo-count"
-				><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-					><use href="#collection-images" /></svg
-				>{countLabel(images.length, 'photo')}</span
-			>{/if}
+		{:else}<span class="placeholder">
+				<ImageOff size={28} aria-hidden="true" />No photograph available
+			</span>{/if}
+		{#if images.length > 0}<span class="photo-count">
+				<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<use href="#collection-images" />
+				</svg>{countLabel(images.length, 'photo')}
+			</span>{/if}
 	</a>
 	{#if images.length > 1}
 		<div class="card-previews" aria-label="Album preview">
@@ -60,8 +60,9 @@
 					href={store.entryHref(item, { view: 'gallery', photo: mediaId(image) })}
 					onclick={remember}
 					aria-label="Open photograph: {image.caption || `${item.name}, ${i + 2}`}"
-					><MediaImage src={image.src} alt="" sizes="100px" low /></a
 				>
+					<MediaImage src={image.src} alt="" sizes="100px" low />
+				</a>
 			{/each}
 		</div>
 	{/if}
@@ -74,11 +75,11 @@
 		</p>
 		{#if item.kind === 'residence' && item.years}<p class="card-meta">{item.years}</p>{/if}
 		{#if isToBeFound(item)}<p class="card-badge">To be found · location unconfirmed</p>{/if}
-		<a class="map-link" href={store.entryHref(item, { view: 'map' })} onclick={remember}
-			><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-				><use href="#collection-map-pin" /></svg
-			>View on map</a
-		>
+		<a class="map-link" href={store.entryHref(item, { view: 'map' })} onclick={remember}>
+			<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+				<use href="#collection-map-pin" />
+			</svg>View on map
+		</a>
 	</div>
 </article>
 

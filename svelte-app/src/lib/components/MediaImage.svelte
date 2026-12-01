@@ -50,9 +50,9 @@
 		onerror={() => (failed = true)}
 		onload={() => (failed = false)}
 	/>
-	{#if failed}<span class="media-error" role="img" aria-label={alt || 'Image unavailable'}
-			><ImageOff size={24} aria-hidden="true" /><span>Image unavailable</span></span
-		>{/if}
+	{#if failed}<span class="media-error" role="img" aria-label={alt || 'Image unavailable'}>
+			<ImageOff size={24} aria-hidden="true" /><span>Image unavailable</span>
+		</span>{/if}
 </span>
 
 <style>
