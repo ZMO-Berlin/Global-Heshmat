@@ -184,6 +184,19 @@ check('People index prerendered', existsSync(join(BUILD_DIR, 'people/index.html'
 		!!detailKey && samples.length > 0 && !leaked,
 		detailKey ? `profile text found: "${leaked}"` : 'EntryDetail chunk not found in the manifest'
 	);
+	// Likewise "In the memoir" reads memoir-records.json, not every extracted name:
+	// the descriptions of the people the book names are only in memoir.json.
+	const memoirSamples = JSON.parse(
+		readFileSync(new URL('../src/lib/data/memoir.json', import.meta.url), 'utf8')
+	)
+		.entities.map((entity) => entity.description?.match(/[\p{L} ,.]{24,}/u)?.[0])
+		.filter(Boolean);
+	const memoirLeak = memoirSamples.find((sample) => code.some((text) => text.includes(sample)));
+	check(
+		'entry detail chunk does not statically import the Memoir names',
+		!!detailKey && memoirSamples.length > 0 && !memoirLeak,
+		detailKey ? `memoir text found: "${memoirLeak}"` : 'EntryDetail chunk not found in the manifest'
+	);
 }
 function findClass(node, name) {
 	if (node.attrs?.some((attr) => attr.name === 'class' && attr.value.split(' ').includes(name)))

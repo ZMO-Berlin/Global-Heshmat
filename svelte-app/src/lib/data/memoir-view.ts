@@ -102,3 +102,18 @@ export function linkedRecords(
 			(a, b) => b.mentions - a.mentions || entryTitle(a.entry).localeCompare(entryTitle(b.entry))
 		);
 }
+
+/**
+ * Works the book names that have no record in the collection: leads for the
+ * search for missing works. Dated ones first, by their first year, then the
+ * undated ones; each group most mentioned first, then by name.
+ */
+export function unrecordedWorks(
+	entities: MemoirEntity[],
+	lookup: (key: string) => Entry | undefined
+): MemoirEntity[] {
+	const first = (e: MemoirEntity) => e.years?.[0] ?? Infinity;
+	return entities
+		.filter((e) => e.type === 'artwork' && !(e.record && lookup(e.record)))
+		.sort((a, b) => first(a) - first(b) || byMentions(a, b));
+}

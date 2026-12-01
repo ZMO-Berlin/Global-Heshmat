@@ -5,19 +5,17 @@
 	import MemoirExhibitions from '#lib/components/MemoirExhibitions.svelte';
 	import MemoirPeople from '#lib/components/MemoirPeople.svelte';
 	import MemoirCollection from '#lib/components/MemoirCollection.svelte';
+	import MemoirUnrecorded from '#lib/components/MemoirUnrecorded.svelte';
 	import MemoirMethod from '#lib/components/MemoirMethod.svelte';
 	import { tick } from 'svelte';
-	import {
-		memoirBook as book,
-		memoirCounts as counts,
-		type MemoirEntity
-	} from '#lib/data/memoir.js';
+	import { memoirBook as book, memoirCounts as counts } from '#lib/data/memoir.js';
+	import type { MemoirName } from '#lib/data/memoir-text.js';
 	import { bookStructuredData } from '#lib/utils/structured-data.js';
 
 	// The passage dialog for a page number; closing it returns focus to that button
 	// (Safari does not focus a clicked button, so the dialog cannot rely on it).
-	let reading = $state<{ entity: MemoirEntity; page: number; opener: HTMLButtonElement }>();
-	const openPassage = (entity: MemoirEntity, page: number, opener: HTMLButtonElement) =>
+	let reading = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
+	const openPassage = (entity: MemoirName, page: number, opener: HTMLButtonElement) =>
 		(reading = { entity, page, opener });
 	async function closePassage() {
 		const opener = reading?.opener;
@@ -55,6 +53,7 @@
 					<li><a href="#exhibitions">Exhibitions</a></li>
 					<li><a href="#people">People</a></li>
 					<li><a href="#collection">In the collection</a></li>
+					<li><a href="#unrecorded">Not yet in the collection</a></li>
 					<li><a href="#method">How this Memoir page was made</a></li>
 				</ul>
 			</nav>
@@ -64,12 +63,14 @@
 		<MemoirExhibitions onopen={openPassage} />
 		<MemoirPeople onopen={openPassage} />
 		<MemoirCollection onopen={openPassage} />
+		<MemoirUnrecorded onopen={openPassage} />
 		<MemoirMethod />
 	</article>
 </div>
 {#if reading}<MemoirPassage
 		entity={reading.entity}
 		page={reading.page}
+		doi={book.doi}
 		onclose={closePassage}
 	/>{/if}
 

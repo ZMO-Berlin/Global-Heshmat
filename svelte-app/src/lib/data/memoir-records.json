@@ -1,0 +1,501 @@
+{
+	"book": {
+		"title": "Tajārubī fī al-fann wa-al-ḥayāh",
+		"year": 1997,
+		"doi": "https://doi.org/10.58144/20240607-000"
+	},
+	"records": {
+		"artwork:1": [
+			{
+				"id": "e0397",
+				"type": "artwork",
+				"name": "Egypt, a Blooming Rose",
+				"nameAr": "مصر وردة متفتحة",
+				"mentions": 1,
+				"pages": [117]
+			},
+			{
+				"id": "e0277",
+				"type": "organisation",
+				"name": "Agricultural Museum",
+				"nameAr": "المتحف الزراعي",
+				"mentions": 1,
+				"pages": [117]
+			}
+		],
+		"artwork:10": [
+			{
+				"id": "e0407",
+				"type": "artwork",
+				"name": "Statue of Spinning",
+				"nameAr": "تمثال الغزل",
+				"mentions": 1,
+				"pages": [117]
+			},
+			{
+				"id": "e0272",
+				"type": "organisation",
+				"name": "Sheraton Gezirah Hotel",
+				"nameAr": "فندق شيراتون الجزيرة",
+				"mentions": 2,
+				"pages": [55, 117]
+			}
+		],
+		"artwork:11": [
+			{
+				"id": "e0389",
+				"type": "artwork",
+				"name": "Welcome",
+				"nameAr": "الترحيب",
+				"mentions": 2,
+				"pages": [117, 118]
+			},
+			{
+				"id": "e0243",
+				"type": "organisation",
+				"name": "Sheraton Heliopolis",
+				"nameAr": "فندق شيراتون هليوبوليس",
+				"mentions": 3,
+				"pages": [55, 117, 118]
+			}
+		],
+		"artwork:12": [
+			{
+				"id": "e0395",
+				"type": "artwork",
+				"name": "Daughter of the Nile",
+				"nameAr": "بنت النيل",
+				"mentions": 1,
+				"pages": [117]
+			},
+			{
+				"id": "e0263",
+				"type": "organisation",
+				"name": "Jollyville Mövenpick Hotel",
+				"nameAr": "فندق جولي فيل بالهرم",
+				"mentions": 2,
+				"pages": [55, 117]
+			}
+		],
+		"artwork:13": [
+			{
+				"id": "e0412",
+				"type": "artwork",
+				"name": "Stone panel on the Officers Club theatre, Zamalek",
+				"nameAr": "لوحة حجرية على مسرح نادي الضباط بالزمالك",
+				"mentions": 1,
+				"pages": [54]
+			},
+			{
+				"id": "e0248",
+				"type": "organisation",
+				"name": "Armed Forces Officers Club",
+				"nameAr": "نادي الضباط بالزمالك",
+				"mentions": 2,
+				"pages": [54]
+			}
+		],
+		"artwork:14": [
+			{
+				"id": "e0378",
+				"type": "artwork",
+				"name": "Agiba Statue",
+				"nameAr": "تمثال عجيبة",
+				"mentions": 5,
+				"pages": [10, 52, 53, 118]
+			}
+		],
+		"artwork:15": [
+			{
+				"id": "e0398",
+				"type": "artwork",
+				"name": "Horus Statue",
+				"nameAr": "تمثال حورس",
+				"mentions": 1,
+				"pages": [118]
+			},
+			{
+				"id": "e0264",
+				"type": "organisation",
+				"name": "Le Méridien Heliopolis",
+				"nameAr": "فندق ميريديان هليوبوليس",
+				"mentions": 2,
+				"pages": [55, 118]
+			}
+		],
+		"artwork:16": [
+			{
+				"id": "e0394",
+				"type": "artwork",
+				"name": "Crossing the Impossible",
+				"nameAr": "عبور المستحيل",
+				"mentions": 1,
+				"pages": [118]
+			},
+			{
+				"id": "e0356",
+				"type": "organisation",
+				"name": "Panorama October",
+				"nameAr": "بانوراما أكتوبر",
+				"mentions": 1,
+				"pages": [118]
+			}
+		],
+		"artwork:17": [
+			{
+				"id": "e0409",
+				"type": "artwork",
+				"name": "Statues of the creators of the Armenian script",
+				"nameAr": "تمثالان لمبدعي الخط الأرمني",
+				"mentions": 1,
+				"pages": [55]
+			},
+			{
+				"id": "e0367",
+				"type": "organisation",
+				"name": "St. Therese Armenian Catholic Church",
+				"nameAr": "كنيسة الأرمن بمصر الجديدة",
+				"mentions": 1,
+				"pages": [55]
+			}
+		],
+		"artwork:18": [
+			{
+				"id": "e0377",
+				"type": "artwork",
+				"name": "Memorial for a church in Belgium",
+				"nameAr": "النصب التذكارى لكنيسة بلجيكا",
+				"mentions": 6,
+				"pages": [40, 45, 117]
+			},
+			{
+				"id": "e0259",
+				"type": "organisation",
+				"name": "Heilig Kruiskerk",
+				"nameAr": "كنيسة بلجيكا",
+				"mentions": 2,
+				"pages": [45]
+			}
+		],
+		"artwork:19": [
+			{
+				"id": "e0392",
+				"type": "artwork",
+				"name": "Ceramic Panels at a Swimming Pool",
+				"nameAr": "لوحات خزفية على حائط حمام سباحة",
+				"mentions": 1,
+				"pages": [117]
+			}
+		],
+		"artwork:2": [
+			{
+				"id": "e0235",
+				"type": "organisation",
+				"name": "Museum of Egyptian Modern Art",
+				"nameAr": "متحف الفن الحديث بالقاهرة",
+				"mentions": 4,
+				"pages": [53]
+			}
+		],
+		"artwork:20": [
+			{
+				"id": "e0380",
+				"type": "artwork",
+				"name": "Female Peasants with Breadbasket",
+				"nameAr": "تمثال الفلاحتين",
+				"mentions": 3,
+				"pages": [51, 117]
+			}
+		],
+		"artwork:22": [
+			{
+				"id": "e0236",
+				"type": "organisation",
+				"name": "National Museum in Warsaw",
+				"nameAr": "المتحف الأهلي بوارسو",
+				"mentions": 4,
+				"pages": [26]
+			}
+		],
+		"artwork:24": [
+			{
+				"id": "e0274",
+				"type": "organisation",
+				"name": "State College of Porcelain, Selb",
+				"nameAr": "أكاديمية البورسلين",
+				"mentions": 2,
+				"pages": [30, 66]
+			}
+		],
+		"artwork:28": [
+			{
+				"id": "e0379",
+				"type": "artwork",
+				"name": "Mermaid with Wings",
+				"nameAr": "عروس البحر",
+				"mentions": 4,
+				"pages": [54, 117]
+			}
+		],
+		"artwork:3": [
+			{
+				"id": "e0224",
+				"type": "organisation",
+				"name": "Hassan Heshmat Museum",
+				"nameAr": "متحف حسن حشمت",
+				"mentions": 22,
+				"pages": [34, 35, 47, 48, 51, 56, 116, 117, 118]
+			}
+		],
+		"artwork:31": [
+			{
+				"id": "e0384",
+				"type": "artwork",
+				"name": "Mykerinos Triad",
+				"nameAr": "ثلاثي منقرع",
+				"mentions": 2,
+				"pages": [116]
+			},
+			{
+				"id": "e0410",
+				"type": "artwork",
+				"name": "Stone facade and statue at the airline's Paris office",
+				"nameAr": "واجهة حجرية وتمثال حجري لمكتب الشركة بباريس",
+				"mentions": 1,
+				"pages": [34]
+			}
+		],
+		"artwork:32": [
+			{
+				"id": "e0383",
+				"type": "artwork",
+				"name": "The Stable Family",
+				"nameAr": "الأسرة المستقرة",
+				"mentions": 3,
+				"pages": [55, 117]
+			}
+		],
+		"artwork:33": [
+			{
+				"id": "e0411",
+				"type": "artwork",
+				"name": "Stone panel at Nasser Military Academy entrance",
+				"nameAr": "لوحة حجرية بمدخل أكاديمية ناصر العسكرية",
+				"mentions": 1,
+				"pages": [54]
+			},
+			{
+				"id": "e0267",
+				"type": "organisation",
+				"name": "Nasser Military Academy",
+				"nameAr": "أكاديمية ناصر العسكرية",
+				"mentions": 2,
+				"pages": [54]
+			}
+		],
+		"artwork:34": [
+			{
+				"id": "e0417",
+				"type": "artwork",
+				"name": "The Gift of Motherhood",
+				"nameAr": "عطاء الأمومة",
+				"mentions": 1,
+				"pages": [117]
+			}
+		],
+		"artwork:36": [
+			{
+				"id": "e0266",
+				"type": "organisation",
+				"name": "Museum of Applied Arts, Budapest",
+				"nameAr": "متحف الفن التطبيقي في بودابست",
+				"mentions": 2,
+				"pages": []
+			}
+		],
+		"artwork:37": [
+			{
+				"id": "e0239",
+				"type": "organisation",
+				"name": "Musée de l'Homme",
+				"nameAr": "متحف الإنسان",
+				"mentions": 3,
+				"pages": [27]
+			}
+		],
+		"artwork:38": [
+			{
+				"id": "e0250",
+				"type": "organisation",
+				"name": "Beijing Museum",
+				"nameAr": "متحف بكين",
+				"mentions": 2,
+				"pages": []
+			}
+		],
+		"artwork:4": [
+			{
+				"id": "e0146",
+				"type": "place",
+				"name": "Ain Shams West Metro Station",
+				"nameAr": "محطة مترو أنفاق عين شمس الغربية",
+				"mentions": 2,
+				"pages": []
+			}
+		],
+		"artwork:40": [
+			{
+				"id": "e0158",
+				"type": "place",
+				"name": "Midan Galaa",
+				"nameAr": "ميدان الجلاء",
+				"mentions": 2,
+				"pages": [118]
+			}
+		],
+		"artwork:41": [
+			{
+				"id": "e0237",
+				"type": "organisation",
+				"name": "Cairo International Stadium",
+				"nameAr": "استاد القاهرة الدولي",
+				"mentions": 3,
+				"pages": [47, 48, 117]
+			}
+		],
+		"artwork:43": [
+			{
+				"id": "e0393",
+				"type": "artwork",
+				"name": "Ceramic panel, Dayton Ohio",
+				"nameAr": "لوحة خزفية في ديتون أوهايو",
+				"mentions": 1,
+				"pages": [55]
+			}
+		],
+		"artwork:5": [
+			{
+				"id": "e0381",
+				"type": "artwork",
+				"name": "The Dawn of Egypt",
+				"nameAr": "انطلاقة مصر",
+				"mentions": 3,
+				"pages": [55, 118]
+			}
+		],
+		"artwork:6": [
+			{
+				"id": "e0376",
+				"type": "artwork",
+				"name": "Launch of Industry in Egypt",
+				"nameAr": "انطلاق الصناعة بمصر",
+				"mentions": 6,
+				"pages": [52, 118]
+			}
+		],
+		"artwork:8": [
+			{
+				"id": "e0386",
+				"type": "artwork",
+				"name": "Obelisk Body of Egypt",
+				"nameAr": "المسلة جسم مصر",
+				"mentions": 2,
+				"pages": [56, 118]
+			},
+			{
+				"id": "e0418",
+				"type": "artwork",
+				"name": "The Lion",
+				"nameAr": "الأسد",
+				"mentions": 1,
+				"pages": [118]
+			}
+		],
+		"artwork:9": [
+			{
+				"id": "e0404",
+				"type": "artwork",
+				"name": "Open-air sculpture museum, 10th of Ramadan City",
+				"nameAr": "المتحف المفتوح بمدينة العاشر من رمضان",
+				"mentions": 1,
+				"pages": [55]
+			},
+			{
+				"id": "e0333",
+				"type": "organisation",
+				"name": "Kafraoui Park",
+				"nameAr": "حديقة الكفراوي",
+				"mentions": 1,
+				"pages": []
+			},
+			{
+				"id": "e0366",
+				"type": "organisation",
+				"name": "Small museum in the public park of 10th of Ramadan City",
+				"nameAr": "المتحف الصغير بالحديقة العامة بمدينة العاشر من رمضان",
+				"mentions": 1,
+				"pages": [10]
+			}
+		],
+		"person:gamal-as-sigini": [
+			{
+				"id": "e0014",
+				"type": "person",
+				"name": "Gamal as-Sigini",
+				"nameAr": "جمال السجيني",
+				"mentions": 2,
+				"pages": [21]
+			}
+		],
+		"person:hussein-bicar": [
+			{
+				"id": "e0058",
+				"type": "person",
+				"name": "Hussein Bicar",
+				"nameAr": "حسين بيكار",
+				"mentions": 1,
+				"pages": [21]
+			}
+		],
+		"person:sabry-ragheb": [
+			{
+				"id": "e0090",
+				"type": "person",
+				"name": "Sabry Ragheb",
+				"nameAr": "صبري راغب",
+				"mentions": 1,
+				"pages": [47, 48]
+			}
+		],
+		"person:saeed-sadr": [
+			{
+				"id": "e0003",
+				"type": "person",
+				"name": "Saeed Sadr",
+				"nameAr": "سعيد الصدر",
+				"mentions": 5,
+				"pages": [11, 13, 19, 20]
+			}
+		],
+		"person:tharwat-okasha": [
+			{
+				"id": "e0001",
+				"type": "person",
+				"name": "Tharwat Okasha",
+				"nameAr": "ثروت عكاشة",
+				"mentions": 13,
+				"pages": [8, 31, 32, 53, 54, 56, 60, 61, 66]
+			}
+		],
+		"residence:4": [
+			{
+				"id": "e0127",
+				"type": "place",
+				"name": "Ezbet El Nakhl",
+				"nameAr": "عزبة النخل",
+				"mentions": 5,
+				"pages": [11, 12, 13, 16, 58, 59, 60, 61]
+			}
+		]
+	}
+}

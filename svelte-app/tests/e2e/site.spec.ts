@@ -186,6 +186,35 @@ test('trails link leads to every thematic trail and stays reachable on phones', 
 	expect(box.y + box.height).toBeGreaterThan(844 - 70);
 	expect(box.height).toBeGreaterThanOrEqual(44);
 });
+test('a record names its trails, and each trail has a locator without the map library', async ({
+	page
+}) => {
+	const mapRequests: string[] = [];
+	page.on('request', (request) => {
+		if (/maplibre|basemap|tiles?\//i.test(request.url())) mapRequests.push(request.url());
+	});
+	await page.goto(museum);
+	const section = page.locator('section', {
+		has: page.getByRole('heading', { name: 'Trails', exact: true })
+	});
+	const link = section.getByRole('link').first();
+	const title = (await link.textContent())!.trim();
+	mapRequests.length = 0;
+	await link.click();
+	await expect(page).toHaveURL(/\/trails\/#[a-z0-9-]+$/);
+	const trail = page.locator('section.trail', {
+		has: page.getByRole('heading', { name: title, exact: true })
+	});
+	await expect(trail).toBeInViewport();
+	// One locator per trail, its stops named in its accessible name.
+	await expect(page.locator('section.trail')).toHaveCount(
+		await page.locator('figure.locator').count()
+	);
+	await expect(trail.getByRole('img')).toHaveAttribute('aria-label', /stops/);
+	await page.waitForLoadState('networkidle');
+	expect(mapRequests).toEqual([]);
+	await accessible(page);
+});
 test('the fieldbook is one tap away and counts additions on every screen size', async ({
 	page
 }) => {

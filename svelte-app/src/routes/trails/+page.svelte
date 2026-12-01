@@ -7,6 +7,7 @@
 	import { getFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import TrailStop from '#lib/components/TrailStop.svelte';
+	import TrailLocator from '#lib/components/TrailLocator.svelte';
 	const browse = getBrowseStore();
 	const fieldbook = getFieldbook();
 	let message = $state('');
@@ -66,6 +67,7 @@
 							>
 								Add this trail to fieldbook
 							</button>
+							<TrailLocator stops={trail.entries} />
 						</div>
 						<ol class="stops">
 							{#each trail.entries as item, i (entryKey(item))}<TrailStop

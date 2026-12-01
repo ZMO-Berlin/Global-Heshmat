@@ -5,6 +5,7 @@ import { artworks } from './artworks';
 import { residences } from './residences';
 import { entries as allItems } from './entries';
 import { themeTrails, placeTrails } from './trails';
+import { trailsOf } from './trail-membership';
 
 /**
  * Cross-checks the hand-edited data files against the files actually on
@@ -193,6 +194,15 @@ describe('trails', () => {
 		for (const trail of [...themeTrails, ...placeTrails]) {
 			expect(trail.entries.length, trail.id).toBeGreaterThan(0);
 		}
+	});
+
+	it('a record names exactly the trails that list it', () => {
+		const trails = [...themeTrails, ...placeTrails];
+		for (const item of allItems)
+			expect(
+				trailsOf(item).map((trail) => trail.id),
+				item.name
+			).toEqual(trails.filter((trail) => trail.entries.includes(item)).map((trail) => trail.id));
 	});
 
 	it('no entry lists the same theme twice', () => {
