@@ -49,6 +49,7 @@ test('the memoir view lists what the book names and explains its method', async 
 		'Exhibitions',
 		'People',
 		'In the collection',
+		'Not yet in the collection',
 		'How this Memoir page was made'
 	]) {
 		await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -245,4 +246,35 @@ test('a record the book names shows its names and opens their passages', async (
 	await page.goto(recordPath(unnamed));
 	await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'In the memoir', exact: true })).toHaveCount(0);
+});
+
+test('works the book names without a record are listed, and /missing/ leads to them', async ({
+	page
+}) => {
+	const recorded = new Set(corpus.map((item) => item.key));
+	const unrecorded = ofType('artwork').filter((e) => !(e.record && recorded.has(e.record)));
+	await page.goto('/missing/');
+	await page.getByRole('link', { name: 'works named in the memoir', exact: true }).click();
+	await expect(page).toHaveURL(/\/memoir\/#unrecorded$/);
+	const section = page.locator('#unrecorded');
+	await expect(
+		section.getByRole('heading', { name: 'Not yet in the collection' })
+	).toBeInViewport();
+	await expect(section.locator('.works > li')).toHaveCount(unrecorded.length);
+	await expect(section).toContainText(`names ${unrecorded.length} works`);
+	const dated = unrecorded.find((e) => e.years?.length && e.pages.length);
+	if (dated) {
+		const item = section.locator('.works > li', { hasText: dated.name });
+		await expect(item).toContainText(dated.years!.join(', '));
+		await item
+			.getByRole('button', { name: `Page ${dated.pages[0]}: passage naming ${dated.name}` })
+			.click();
+		await expect(
+			page.getByRole('dialog', { name: dated.name }).locator('blockquote mark').first()
+		).toBeVisible();
+	}
+	await expect(section.getByRole('link', { name: 'write to the research team' })).toHaveAttribute(
+		'href',
+		/^mailto:/
+	);
 });

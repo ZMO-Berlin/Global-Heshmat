@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { countLabel } from '#lib/utils/text.js';
 	import MediaImage from '#lib/components/MediaImage.svelte';
 	import { imageDimensions } from '#lib/utils/image.js';
@@ -42,6 +43,10 @@
 				>
 					{aboutContent.contactEmail}
 				</a>.
+			</p>
+			<p class="intro">
+				Heshmat’s autobiography also names works that have no record here yet: see the
+				<a href="{resolve('/memoir')}#unrecorded">works named in the memoir</a>.
 			</p>
 			<p class="missing-count" role="status">{missing.length} of {total} entries shown</p>
 		</header>

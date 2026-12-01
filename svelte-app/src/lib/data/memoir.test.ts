@@ -16,7 +16,8 @@ import {
 	pageStart,
 	profiledPeople,
 	rankPeople,
-	splitPlaces
+	splitPlaces,
+	unrecordedWorks
 } from './memoir-view.js';
 import type { Entry } from '#lib/utils/collection.js';
 
@@ -134,6 +135,39 @@ describe('linkedRecords', () => {
 			['residence:1', ['Studio'], 3]
 		]);
 		expect(records[0].entry).toBe(entries.get('artwork:2'));
+	});
+});
+
+describe('unrecordedWorks', () => {
+	const entries = new Map<string, Entry>([['artwork:1', { name: 'Mermaid' } as Entry]]);
+
+	it('keeps works without a known record, dated first, then by mentions', () => {
+		const works = unrecordedWorks(
+			[
+				entity({ type: 'artwork', name: 'Recorded', record: 'artwork:1' }),
+				entity({ type: 'artwork', name: 'Undated, once' }),
+				entity({ type: 'artwork', name: 'Undated, twice', mentions: 2 }),
+				entity({ type: 'artwork', name: 'Late', years: [1972] }),
+				entity({ type: 'artwork', name: 'Early', years: [1953, 1968] }),
+				entity({ type: 'artwork', name: 'Unknown record', record: 'artwork:9' }),
+				entity({ type: 'place', name: 'A place' })
+			],
+			(key) => entries.get(key)
+		);
+		expect(names(works)).toEqual([
+			'Early',
+			'Late',
+			'Undated, twice',
+			'Undated, once',
+			'Unknown record'
+		]);
+	});
+
+	it('with the linked works, accounts for every work the book names', () => {
+		const linked = ofType('artwork').filter((e) => e.record && entryByKey(e.record));
+		expect(unrecordedWorks(memoirEntities, entryByKey).length + linked.length).toBe(
+			memoirCounts.artwork
+		);
 	});
 });
 

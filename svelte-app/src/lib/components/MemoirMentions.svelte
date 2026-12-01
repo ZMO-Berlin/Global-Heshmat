@@ -15,7 +15,12 @@
 	// Names the extraction gave to the building or site a work stands in.
 	const siteName = (name: MemoirName) => record.startsWith('artwork:') && name.type !== 'artwork';
 
-	type PassageDialog = Component<{ entity: MemoirName; page: number; onclose: () => void }>;
+	type PassageDialog = Component<{
+		entity: MemoirName;
+		page: number;
+		doi: string;
+		onclose: () => void;
+	}>;
 	let Passage = $state<PassageDialog>();
 	let reading = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
 	async function open(entity: MemoirName, page: number, opener: HTMLButtonElement) {
@@ -52,7 +57,12 @@
 			checked. See the <a href={resolve('/memoir')}>Memoir page</a> for how it was done.
 		</p>
 	</section>{/if}
-{#if reading && Passage}<Passage entity={reading.entity} page={reading.page} onclose={close} />{/if}
+{#if reading && Passage}<Passage
+		entity={reading.entity}
+		page={reading.page}
+		doi={book.doi}
+		onclose={close}
+	/>{/if}
 
 <style>
 	.memoir-mentions {

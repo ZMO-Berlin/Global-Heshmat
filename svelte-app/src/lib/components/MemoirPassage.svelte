@@ -4,13 +4,22 @@
 	import Modal from '#lib/components/Modal.svelte';
 	// Not #lib/data/memoir: record pages open this dialog without loading every name.
 	import { loadPassages, type MemoirName, type MemoirPassages } from '#lib/data/memoir-text.js';
-	import { memoirBookRef as book } from '#lib/data/memoir-records.js';
 	import { excerptRanges, segments } from '#lib/utils/passage.js';
 
 	// The passages of the autobiography that name one entity, opened at the first
 	// one on the page the reader chose; previous / next walk through the rest.
-	let { entity, page, onclose }: { entity: MemoirName; page: number; onclose: () => void } =
-		$props();
+	let {
+		entity,
+		page,
+		doi,
+		onclose
+	}: {
+		entity: MemoirName;
+		page: number;
+		/** The book's open-access scan, cited by the passage. */
+		doi: string;
+		onclose: () => void;
+	} = $props();
 
 	let data = $state<MemoirPassages>();
 	let failed = $state(false);
@@ -90,7 +99,7 @@
 				<span>{pagesLabel(paragraph.pages)}</span>
 				<span class="section" lang="ar" dir="rtl">{data.sections[paragraph.section]}</span>
 			</p>
-			<blockquote lang="ar" dir="rtl" cite={book.doi}>
+			<blockquote lang="ar" dir="rtl" cite={doi}>
 				{#each ranges as range (range[0])}{#if range[0] > 0}<span class="gap" aria-hidden="true">
 							…
 						</span>{/if}{#each segments(text, passage.marks, range) as segment, i (i)}{#if segment.mark}<mark>
@@ -136,7 +145,7 @@
 		<p class="note">
 			The text is an uncorrected machine transcription of the book, not proofread, and the names
 			were found by an experimental method an editor has not yet checked. Compare with the
-			<a href={book.doi} rel="external">open-access scan</a>.
+			<a href={doi} rel="external">open-access scan</a>.
 		</p>
 	</div>
 </Modal>
