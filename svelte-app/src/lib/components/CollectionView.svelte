@@ -60,17 +60,23 @@
 				<button
 					disabled={!store.ready}
 					aria-pressed={store.mode === 'entries'}
-					onclick={() => store.setMode('entries')}>Entries</button
-				><button
+					onclick={() => store.setMode('entries')}
+				>
+					Entries
+				</button><button
 					disabled={!store.ready}
 					aria-pressed={store.mode === 'photos'}
-					onclick={() => store.setMode('photos')}>Photos</button
+					onclick={() => store.setMode('photos')}
 				>
+					Photos
+				</button>
 				<button
 					disabled={!store.ready}
 					aria-pressed={store.mode === 'list'}
-					onclick={() => store.setMode('list')}>List</button
+					onclick={() => store.setMode('list')}
 				>
+					List
+				</button>
 			</div>
 			<div class="head-tools"><CollectionTools {items} /></div>
 		</header>
@@ -96,12 +102,13 @@
 							href={store.entryHref(item, { view: 'gallery' })}
 							data-entry-key={entryKey(item)}
 							onclick={() => (store.returnKey = entryKey(item))}
-							><span class="list-title" dir="auto">{entryTitle(item)}</span><span dir="auto"
-								>{item.city}, {item.country}</span
-							><span>{countLabel(entryImages(item).length, 'photo')}</span><span
-								>{STATUS_LABELS[entryStatus(item)]}</span
-							></a
 						>
+							<span class="list-title" dir="auto">{entryTitle(item)}</span><span dir="auto">
+								{item.city}, {item.country}
+							</span><span>{countLabel(entryImages(item).length, 'photo')}</span><span>
+								{STATUS_LABELS[entryStatus(item)]}
+							</span>
+						</a>
 					</li>{/each}
 			</ul>
 		{:else}
@@ -113,8 +120,10 @@
 							href={store.entryHref(item, { view: 'gallery' })}
 							data-entry-key={entryKey(item)}
 							onclick={() => (store.returnKey = entryKey(item))}
-							dir="auto">{entryTitle(item)}</a
-						><span>{countLabel(entryImages(item).length, 'photo')}</span>
+							dir="auto"
+						>
+							{entryTitle(item)}
+						</a><span>{countLabel(entryImages(item).length, 'photo')}</span>
 					</h3>
 					{#if entryImages(item).length}<div class="photo-grid">
 							{#each entryImages(item) as photo (mediaId(photo))}
@@ -125,12 +134,13 @@
 										onclick={() => (store.returnKey = entryKey(item))}
 										aria-label="Open photograph: {photo.caption || item.name}"
 										style:aspect-ratio={`${size.width} / ${size.height}`}
-										><MediaImage
+									>
+										<MediaImage
 											src={photo.src}
 											alt={imageAlt(photo, item.name)}
 											sizes="(max-width:600px) 90vw, 320px"
-										/></a
-									>
+										/>
+									</a>
 									{#if photo.caption}<figcaption>{photo.caption}</figcaption>{/if}
 								</figure>
 							{/each}

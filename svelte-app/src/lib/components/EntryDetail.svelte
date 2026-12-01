@@ -114,8 +114,9 @@
 				<a
 					class="detail-map-link"
 					href={store.entryHref(item, { view: galleryView ? 'map' : 'gallery' })}
-					>{galleryView ? 'View on map' : 'View album'}</a
 				>
+					{galleryView ? 'View on map' : 'View album'}
+				</a>
 				{#if artwork}
 					<div class="entry-meta">
 						<span class="tag {tagClass}">{tagText}</span>
@@ -156,9 +157,9 @@
 					{#if artwork.links && artwork.links.length > 0}
 						<div class="entry-links">
 							{#each artwork.links as link (link.url)}
-								<a href={link.url} target="_blank" rel="noopener noreferrer external"
-									>{link.label} &rarr;</a
-								>
+								<a href={link.url} target="_blank" rel="noopener noreferrer external">
+									{link.label} &rarr;
+								</a>
 							{/each}
 						</div>
 					{/if}
@@ -167,9 +168,9 @@
 						<!-- The "location unconfirmed" statement lives in EvidencePanel below. -->
 						<div class="entry-contact">
 							Do you know where this artwork is? Please contact
-							<a href={mailtoHref(about.contactEmail, artworkInfoSubject(artwork))}
-								>{about.contactEmail}</a
-							>
+							<a href={mailtoHref(about.contactEmail, artworkInfoSubject(artwork))}>
+								{about.contactEmail}
+							</a>
 						</div>
 					{/if}
 				{:else if residence}

@@ -51,14 +51,18 @@
 				{#if images.length > 1}<button
 						disabled={!store.ready}
 						onclick={() => step(-1)}
-						aria-label="Previous image"><ChevronLeft size={20} /></button
-					>{/if}
+						aria-label="Previous image"
+					>
+						<ChevronLeft size={20} />
+					</button>{/if}
 				<span class="gallery-counter">{current + 1} / {images.length}</span>
 				{#if images.length > 1}<button
 						disabled={!store.ready}
 						onclick={() => step(1)}
-						aria-label="Next image"><ChevronRight size={20} /></button
-					>{/if}
+						aria-label="Next image"
+					>
+						<ChevronRight size={20} />
+					</button>{/if}
 			</div>
 		</div>
 		{#if images.length > 1}

@@ -19,19 +19,21 @@
 		<p>
 			<span class="place" dir="auto">{item.city}, {item.country}</span><span
 				class="sep"
-				aria-hidden="true">&nbsp;·</span
+				aria-hidden="true"
 			>
-			<span class="offline" class:available
-				>{#if available}<CloudCheck size={14} aria-hidden="true" />Available offline{:else}<CloudDownload
+				&nbsp;·
+			</span>
+			<span class="offline" class:available>
+				{#if available}<CloudCheck size={14} aria-hidden="true" />Available offline{:else}<CloudDownload
 						size={14}
 						aria-hidden="true"
-					/>Download needed{/if}</span
-			>
+					/>Download needed{/if}
+			</span>
 		</p>
 	</div>
-	<button {disabled} onclick={onremove}
-		>Remove <span class="sr-only">{entryTitle(item)}</span></button
-	>
+	<button {disabled} onclick={onremove}>
+		Remove <span class="sr-only">{entryTitle(item)}</span>
+	</button>
 </li>
 
 <style>

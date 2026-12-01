@@ -25,8 +25,10 @@
 		<button
 			disabled={!store.ready}
 			class="header-btn about-button"
-			onclick={() => (store.aboutOpen = true)}>About</button
+			onclick={() => (store.aboutOpen = true)}
 		>
+			About
+		</button>
 		<a class="header-btn header-btn-cta" href={resolve('/missing')}>
 			<span class="cta-full">Help us find missing works</span>
 			<!-- &nbsp; for the same reason as the wordmark: an ordinary leading space

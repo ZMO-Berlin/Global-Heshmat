@@ -32,11 +32,11 @@
 	<ul class="records">
 		{#each records as { key, entry, names, mentions } (key)}<li>
 				<a href={store.entryHref(entry, { view: 'gallery' })} dir="auto">{entryTitle(entry)}</a>
-				<span class="as"
-					>named as {#each names as name, i (name.id)}{i ? '; ' : ''}<span dir="auto"
-							>{name.name}</span
-						>{/each} · {countLabel(mentions, 'mention')}</span
-				>
+				<span class="as">
+					named as {#each names as name, i (name.id)}{i ? '; ' : ''}<span dir="auto">
+							{name.name}
+						</span>{/each} · {countLabel(mentions, 'mention')}
+				</span>
 			</li>{/each}
 	</ul>
 	<h4>People with a profile</h4>
@@ -44,10 +44,10 @@
 		{#each profiled as entity (entity.id)}
 			<li>
 				<a href={profileHref(entity.record!)} dir="auto">{entity.name}</a>
-				<span class="as"
-					>{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
-						· <MemoirPages {entity} {onopen} />{/if}</span
-				>
+				<span class="as">
+					{countLabel(entity.mentions, 'mention')}{#if entity.mentions}
+						· <MemoirPages {entity} {onopen} />{/if}
+				</span>
 			</li>{/each}
 	</ul>
 </section>

@@ -20,8 +20,8 @@
 			{@const other = column === 0 ? second : first}
 			{@const selected = images[index]}
 			<figure>
-				<label
-					>{label} image
+				<label>
+					{label} image
 					<select
 						aria-label={`${label} image`}
 						value={index}
@@ -31,9 +31,9 @@
 						}}
 					>
 						<!-- The photo shown on the other side is disabled: comparing a photo with itself shows nothing. -->
-						{#each images as image, i (mediaId(image))}<option value={i} disabled={i === other}
-								>{i + 1}: {image.caption || name}</option
-							>{/each}
+						{#each images as image, i (mediaId(image))}<option value={i} disabled={i === other}>
+								{i + 1}: {image.caption || name}
+							</option>{/each}
 					</select>
 				</label>
 				<div class="comparison-image">

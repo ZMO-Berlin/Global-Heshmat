@@ -56,11 +56,12 @@
 						aria-current={current(item) ? 'page' : undefined}
 						aria-label={name(item)}
 						title={index === 0 ? item.label : undefined}
-						><span class="icon"
-							><Icon size={22} aria-hidden="true" />{#if item.id === 'fieldbook'}<FieldbookCount
-								/>{/if}</span
-						><span class="label">{item.label}</span></a
 					>
+						<span class="icon">
+							<Icon size={22} aria-hidden="true" />{#if item.id === 'fieldbook'}<FieldbookCount
+								/>{/if}
+						</span><span class="label">{item.label}</span>
+					</a>
 				</li>{/each}
 		</ul>{/each}
 </nav>

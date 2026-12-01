@@ -35,8 +35,10 @@
 			<h2 id="person-heading">{person.name}</h2>
 			<nav class="group-links" aria-label="Groups">
 				{#each person.groups as group (group)}<a
-						href={store.peopleHref({ group, query: '', place: '' })}>{groupName(group)}</a
-					>{/each}
+						href={store.peopleHref({ group, query: '', place: '' })}
+					>
+						{groupName(group)}
+					</a>{/each}
 			</nav>
 			<div class="biography">
 				{#each person.paragraphs as text, i (i)}<SourceParagraph
