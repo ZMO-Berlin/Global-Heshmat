@@ -92,7 +92,7 @@
 	"overrides": {
 		"fast-uri": "^4.2.3",
 		"glob": "^14.0.7",
-		"minimatch": "^11.0.3"
+		"minimatch": "^11.0.10"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
