@@ -6,6 +6,8 @@
 	import EvidencePanel from './EvidencePanel.svelte';
 	import MemoirMentions from './MemoirMentions.svelte';
 	import { relatedPeople as peopleFor } from '#lib/data/people-relations.js';
+	import { trailsOf } from '#lib/data/trail-membership.js';
+	import { resolve } from '$app/paths';
 	import Gallery from './Gallery.svelte';
 	import VideoPlayer from './VideoPlayer.svelte';
 	import { aboutContent as about } from '#lib/data/about.js';
@@ -24,6 +26,7 @@
 	const residence = $derived(store.selectedResidence);
 	const item = $derived(artwork ?? residence);
 	const relatedPeople = $derived(item ? peopleFor(entryKey(item)) : []);
+	const trails = $derived(item ? trailsOf(item) : []);
 
 	const isSearch = $derived(artwork?.status === 'search');
 	const tagClass = $derived(
@@ -185,11 +188,23 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- content is from our own data files, not user input -->
 					<div class="entry-desc" dir="auto">{@html residence.desc}</div>
 				{/if}
-				{#if relatedPeople.length}<section class="related-people">
+				{#if relatedPeople.length}<section class="related related-people">
 						<h3>People</h3>
 						<ul>
 							{#each relatedPeople as person (person.slug)}<li>
 									<a href={store.personHref(person)}>{person.name}</a>
+								</li>{/each}
+						</ul>
+					</section>{/if}
+				{#if trails.length}<section
+						class="related related-trails"
+						aria-labelledby="entry-trails-heading"
+					>
+						<h3 id="entry-trails-heading">Trails</h3>
+						<p class="trails-intro">A stop on these reading sequences through the collection:</p>
+						<ul>
+							{#each trails as trail (trail.id)}<li>
+									<a href="{resolve('/trails')}#{trail.id}">{trail.title}</a>
 								</li>{/each}
 						</ul>
 					</section>{/if}
@@ -205,19 +220,24 @@
 </aside>
 
 <style>
-	.related-people {
+	.related {
 		border-top: 1px solid var(--color-border);
 		margin-top: var(--space-5);
 		padding-top: var(--space-4);
 	}
-	.related-people h3 {
+	.related h3 {
 		font: var(--weight-semibold) var(--text-2xl) var(--font-display);
 	}
-	.related-people ul {
+	.trails-intro {
+		margin-bottom: 0;
+		font-size: var(--text-sm);
+		color: var(--color-text-muted);
+	}
+	.related ul {
 		list-style: none;
 		padding: 0;
 	}
-	.related-people a {
+	.related a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
