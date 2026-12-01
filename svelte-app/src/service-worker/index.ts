@@ -13,6 +13,7 @@ import {
 	isAlbumMarker,
 	IMAGE_CACHE,
 	IMMUTABLE_CACHE,
+	SAVE_REQUEST_HEADER,
 	SAVED_ALBUMS,
 	type AlbumRecord
 } from '#lib/offline/keys.js';
@@ -69,7 +70,9 @@ self.addEventListener('activate', (event) => {
 	);
 });
 
-// Runtime HTML and precached application assets always belong to one build.
+// Runtime HTML belongs to one build: a page is cached, under its canonical path,
+// in this build's document cache only when it was rendered by this build, and
+// that cache is retired when a different build activates.
 registerRoute(
 	({ request, url, sameOrigin }) =>
 		sameOrigin &&
@@ -84,7 +87,9 @@ registerRoute(
 			);
 			if (response.ok && documentMatchesVersion(await response.clone().text(), version))
 				await cache.put(key, response.clone());
-			if (response.ok) return response;
+			// A 404 is the server's answer, not a connection problem: show its page
+			// rather than the offline explanation.
+			if (response.ok || response.status === 404) return response;
 		} catch {
 			/* Cached canonical document or an honest offline explanation. */
 		}
@@ -93,7 +98,8 @@ registerRoute(
 );
 
 // A ?v= URL names one exact version of the file, so it never needs revalidating.
-// Every image URL the app emits is versioned (scripts/verify-build.mjs checks).
+// Every image URL the app emits is versioned (scripts/verify-build.mjs checks
+// those on the collection page); an unversioned one goes to the network.
 const versionedImages = new CacheFirst({
 	cacheName: IMAGE_CACHE,
 	plugins: [
@@ -104,6 +110,9 @@ const versionedImages = new CacheFirst({
 registerRoute(
 	({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/images/'),
 	async ({ request, event, url }) => {
+		// Saving an album: the page stores the response itself, so keep it out
+		// of the image cache rather than store the image twice.
+		if (request.headers.has(SAVE_REQUEST_HEADER)) return fetch(request);
 		// Explicitly saved albums first; offline, a larger or intermediate
 		// variant falls back to the saved reading-size copy of the same image.
 		if (await caches.has(SAVED_ALBUMS)) {

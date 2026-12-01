@@ -4,9 +4,10 @@ import { readFilters, writeFilters, galleryMode, peopleSort, type GalleryMode } 
 import type { CollectionFilters } from './collection-filter';
 
 /**
- * Pages an entry can be opened from and should close back to. The route
- * that sets the origin, the close link's accessible name and its target
- * all come from this one table, so they cannot disagree.
+ * Pages an entry can be opened from and should close back to, with the close
+ * link's accessible name. The route that sets each origin is in ROUTE_ORIGINS
+ * below and the close link's target in closeHref(), so a new origin needs an
+ * entry in all three.
  */
 export const ORIGIN_LABELS = {
 	missing: 'Back to missing works',
@@ -56,16 +57,24 @@ export function browseView(
 	return routeId === '/' || (hasSelection && params.get('view') === 'map') ? 'map' : 'gallery';
 }
 
+/**
+ * The context the browse store hands to the href builders. `view` is read
+ * lazily, so links that never use it do not depend on the page's selection;
+ * the store passes its memoised `filters`.
+ */
 export function browseContext(
 	params: URLSearchParams,
 	routeId: string | null,
-	hasSelection: boolean
+	hasSelection: () => boolean,
+	filters: CollectionFilters = routeFilters(params, routeId)
 ): BrowseContext {
 	return {
 		params,
 		routeId,
-		filters: routeFilters(params, routeId),
-		view: browseView(params, routeId, hasSelection)
+		filters,
+		get view() {
+			return browseView(params, routeId, hasSelection());
+		}
 	};
 }
 

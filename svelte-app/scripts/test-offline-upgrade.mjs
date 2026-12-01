@@ -10,9 +10,11 @@ import { chromium, expect } from '@playwright/test';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = await mkdtemp(join(tmpdir(), 'heshmat-upgrade-'));
 const originalBuild = join(root, 'build');
-const originalVersion = JSON.parse(
-	await readFile(join(originalBuild, 'collection.json'), 'utf8')
-).build;
+const originalExport = JSON.parse(await readFile(join(originalBuild, 'collection.json'), 'utf8'));
+const originalVersion = originalExport.build;
+// The museum album, by its permanent key: editors change its slug, title and photos.
+const museum = originalExport.records.find((record) => record.key === 'artwork:3');
+if (!museum) throw new Error('artwork:3 is missing from the built collection.');
 let browser;
 let server;
 try {
@@ -98,7 +100,7 @@ try {
 	});
 	const context = await browser.newContext();
 	const page = await context.newPage();
-	const album = '/artworks/the-hassan-heshmat-museum/';
+	const album = new URL(museum.url).pathname;
 	await page.goto(origin + album);
 	await page.getByText('Use this album offline', { exact: true }).click();
 	await page.getByRole('button', { name: 'Save album offline', exact: true }).click();
@@ -109,11 +111,9 @@ try {
 	await expect
 		.poll(() =>
 			page.evaluate(
-				async (version) =>
-					!!(await (
-						await caches.open(`entry-pages-${version}`)
-					).match('/artworks/the-hassan-heshmat-museum/')),
-				versions[0]
+				async ([version, path]) =>
+					!!(await (await caches.open(`entry-pages-${version}`)).match(path)),
+				[versions[0], album]
 			)
 		)
 		.toBe(true);
@@ -145,11 +145,9 @@ try {
 	await expect
 		.poll(() =>
 			page.evaluate(
-				async (version) =>
-					!!(await (
-						await caches.open(`entry-pages-${version}`)
-					).match('/artworks/the-hassan-heshmat-museum/')),
-				versions[1]
+				async ([version, path]) =>
+					!!(await (await caches.open(`entry-pages-${version}`)).match(path)),
+				[versions[1], album]
 			)
 		)
 		.toBe(true);
@@ -162,7 +160,7 @@ try {
 	expect(savedImages).toBeGreaterThan(0);
 	// RegisterSW may reload automatically after activation. Use an unseen record to verify the fallback too.
 	await page.goto(origin + '/fieldbook/');
-	await expect(page.locator('.fieldbook-list')).toContainText('The Hassan Heshmat Museum');
+	await expect(page.locator('.fieldbook-list')).toContainText(museum.name);
 	await expect(page.locator('.fieldbook-list')).toContainText('Available offline');
 	await page.goto(origin + '/collection/');
 	await context.setOffline(true);
@@ -191,17 +189,15 @@ try {
 	await expect
 		.poll(() =>
 			page.evaluate(
-				async (version) =>
-					!!(await (
-						await caches.open(`entry-pages-${version}`)
-					).match('/artworks/the-hassan-heshmat-museum/')),
-				versions[1]
+				async ([version, path]) =>
+					!!(await (await caches.open(`entry-pages-${version}`)).match(path)),
+				[versions[1], album]
 			)
 		)
 		.toBe(true);
 	await context.setOffline(true);
 	await page.reload();
-	await expect(page.locator('.gallery-counter')).toHaveText('1 / 17');
+	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${museum.images.length}`);
 	await expect(
 		page.getByRole('button', { name: 'View image full screen', exact: true })
 	).toBeEnabled();

@@ -2,7 +2,9 @@
 	import type { MemoirEntity } from '#lib/data/memoir.js';
 
 	// A name's book pages, each a button that opens the passage on that page
-	// (the dialog's previous / next buttons reach the pages not shown).
+	// (the dialog's previous / next buttons reach the pages not shown). A name
+	// found only in the front or back matter has passages but no printed page:
+	// one "passage" button opens them.
 	let {
 		entity,
 		shown = 5,
@@ -31,6 +33,11 @@
 				onclick={(event) => onopen(entity, entity.pages[shown], event.currentTarget)}
 				>{rest} more</button
 			>{/if}</span
+	>{:else if entity.mentions}<button
+		type="button"
+		class="page-ref"
+		aria-label="Passage naming {entity.name}"
+		onclick={(event) => onopen(entity, 0, event.currentTarget)}>passage</button
 	>{/if}
 
 <style>

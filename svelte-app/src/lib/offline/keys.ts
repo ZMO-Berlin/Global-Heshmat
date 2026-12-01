@@ -25,6 +25,11 @@ export const IMAGE_CACHE = 'artwork-images-v3';
  * album listing its page and images. Separate from the evictable caches above.
  */
 export const SAVED_ALBUMS = 'saved-albums-v1';
+/**
+ * Marks the fetches that save an album: the worker passes them straight to the
+ * network, so the image is not also written to IMAGE_CACHE.
+ */
+export const SAVE_REQUEST_HEADER = 'X-Heshmat-Save';
 const ALBUM_MARKER = '/offline-album/';
 export const albumMarker = (key: string) => ALBUM_MARKER + key;
 export const isAlbumMarker = (url: string) => new URL(url).pathname.startsWith(ALBUM_MARKER);

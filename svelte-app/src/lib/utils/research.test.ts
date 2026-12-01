@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Entry } from './collection';
 import { coverImage, matchesMediaId } from './collection';
 import { leadImage } from './image';
-import { citation, bibtex, ris, csvCell, exportRecords } from './exports';
+import { citation, bibtex, ris, csv, csvCell, exportRecords, shortRevision } from './exports';
 import { entryStructuredData } from './structured-data';
-import { locationZoom } from './evidence';
+import { hasEvidence, locationZoom } from './evidence';
 import {
 	trackingParameter,
 	validateEntry,
@@ -54,6 +54,12 @@ describe('research exports and structured data', () => {
 			'TI  - Title UR  - forged\r\n'
 		);
 	});
+	it('gives the same short revision in the citation, BibTeX and RIS', () => {
+		const version = `ersion ${shortRevision(__REVISION__)}`;
+		expect(citation(fixture, '2026-09-29')).toContain(version);
+		expect(bibtex(fixture, '2026-09-29')).toContain(`${version};`);
+		expect(ris(fixture, '2026-09-29')).toContain(`${version};`);
+	});
 	it('keeps editorial and media rights separate', () => {
 		const result = exportRecords([artworks[0]], '2026-09-29');
 		expect(result.editorialLicense).toContain('creativecommons.org');
@@ -64,6 +70,13 @@ describe('research exports and structured data', () => {
 		'neutralizes spreadsheet formula %s',
 		(value) => expect(csvCell(value)).toMatch(/^"'/)
 	);
+	it('writes a western-hemisphere longitude as a plain negative number', () => {
+		const record = artworks.find((item) => item.id === 32);
+		expect(record?.lng).toBeLessThan(0);
+		const row = csv([record!], '2026-09-29').split('\r\n')[1];
+		expect(row).toContain(`,"${record!.lng}",`);
+		expect(row).not.toContain(`"'-`);
+	});
 	it('escapes quoted CSV fields', () =>
 		expect(csvCell('A "quoted", title')).toBe('"A ""quoted"", title"'));
 	it('emits creation evidence only when provided, and does not credit an institution building to the artist', () => {
@@ -75,6 +88,13 @@ describe('research exports and structured data', () => {
 		expect(institution['@type']).toBe('Place');
 		expect(institution).not.toHaveProperty('creator');
 	});
+	it('shows the evidence heading only when something is documented', () => {
+		expect(hasEvidence(fixture)).toBe(false);
+		expect(hasEvidence({ ...fixture, locationPrecision: 'city' })).toBe(true);
+		expect(hasEvidence({ ...fixture, status: 'search' })).toBe(true);
+		expect(hasEvidence({ ...fixture, updatedOn: '2026-11-01' })).toBe(true);
+		expect(hasEvidence({ ...fixture, sources: [{ label: 'A source' }] })).toBe(true);
+	});
 	it('frames undocumented and city-level locations more broadly than exact locations', () => {
 		expect(locationZoom({})).toBeLessThan(locationZoom({ locationPrecision: 'exact' }));
 		expect(locationZoom({ locationPrecision: 'city' })).toBe(10);
@@ -83,6 +103,22 @@ describe('research exports and structured data', () => {
 describe('editorial validation', () => {
 	it('reports research gaps as warnings while allowing an existing record to build', () =>
 		expect(validateEntry(fixture).filter((issue) => issue.severity === 'error')).toEqual([]));
+	it('counts missing image metadata once per record and field', () => {
+		const messages = validateEntry({
+			...fixture,
+			images: [{ src: 'a.jpg', credit: 'Photo: A' }, { src: 'b.jpg' }, { src: 'c.jpg', alt: 'C' }]
+		})
+			.filter((issue) => issue.severity === 'warning')
+			.map((issue) => issue.message);
+		const images = messages.filter((message) => /image/i.test(message));
+		expect(images).toEqual([
+			'2 of 3 images without alt',
+			'2 of 3 images without credit',
+			'All 3 images have no date',
+			'All 3 images have no rights'
+		]);
+		expect(messages.some((message) => /\bid\b/.test(message))).toBe(false);
+	});
 	it.each(['2025-02-29', '2024-13', '2024-00-01', '2024-02-31'])(
 		'rejects invalid date %s',
 		(date) => expect(validDate(date)).toBe(false)

@@ -1,6 +1,6 @@
 import { readMapAssets } from './map-assets.mjs';
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -13,11 +13,16 @@ const origin = `http://127.0.0.1:${port}`;
 const runs = Number(process.env.LIGHTHOUSE_RUNS ?? 3);
 if (!Number.isInteger(runs) || runs < 1 || runs > 5 || runs % 2 !== 1)
 	throw new Error('LIGHTHOUSE_RUNS must be 1, 3 or 5');
+// The museum album, by its permanent key: editors may change its slug.
+const museum = JSON.parse(
+	readFileSync(join(root, 'build', 'collection.json'), 'utf8')
+).records.find((record) => record.key === 'artwork:3');
+if (!museum) throw new Error('artwork:3 is missing from the built collection.');
 const targets = [
 	{ id: 'collection-desktop', path: '/collection/', desktop: true },
 	{ id: 'collection-mobile', path: '/collection/', desktop: false },
 	{ id: 'people-mobile', path: '/people/', desktop: false },
-	{ id: 'entry-mobile', path: '/artworks/the-hassan-heshmat-museum/', desktop: false },
+	{ id: 'entry-mobile', path: new URL(museum.url).pathname, desktop: false },
 	{ id: 'missing-mobile', path: '/missing/', desktop: false }
 ];
 const thresholds = { performance: 0.9, accessibility: 1, 'best-practices': 0.95, seo: 1 };

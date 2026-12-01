@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { entryByKey } from './entries.js';
-import { memoirCounts, ofType, pageLabel, mentionLabel, type MemoirEntity } from './memoir.js';
+import {
+	memoirCounts,
+	memoirEntities,
+	ofType,
+	pageLabel,
+	mentionLabel,
+	type MemoirEntity
+} from './memoir.js';
+import { people } from './people.js';
 import {
 	exhibitionTimeline,
 	linkedRecords,
@@ -153,6 +161,22 @@ describe('the extracted data', () => {
 		);
 		expect(records.length).toBeGreaterThan(0);
 		for (const record of records) expect(entryByKey(record.key)).toBe(record.entry);
+	});
+
+	it('names only records and People profiles that exist', () => {
+		// linkedRecords and profiledPeople drop unknown keys silently; a renamed
+		// profile or removed record must fail here instead of vanishing from the page.
+		const profiles = new Set(people.map((person) => person.slug));
+		const broken = memoirEntities
+			.filter((entity) => entity.record)
+			.filter((entity) =>
+				entity.record!.startsWith('person:')
+					? !profiles.has(entity.record!.slice('person:'.length))
+					: !entryByKey(entity.record!)
+			)
+			.map((entity) => `${entity.name} → ${entity.record}`);
+		expect(broken).toEqual([]);
+		expect(memoirEntities.some((entity) => entity.record?.startsWith('person:'))).toBe(true);
 	});
 });
 

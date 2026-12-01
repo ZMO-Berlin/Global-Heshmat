@@ -18,7 +18,6 @@
 	--color-search: rgb(var(--color-search-rgb));
 	--color-search-light: #fdf0e8;
 	--color-moved-rgb: 124 92 191;
-	--color-moved: rgb(var(--color-moved-rgb));
 	--color-moved-light: #f3eefa;
 	--color-residence-rgb: 64 99 156;
 	--color-residence: rgb(var(--color-residence-rgb));
@@ -72,7 +71,9 @@
 	/* ───── Selection / focus ───── */
 	--color-selection-bg: rgb(var(--color-accent-rgb) / 0.22);
 	--color-selection-text: var(--color-ink);
-	--focus-ring-color: rgb(var(--color-primary-rgb) / 0.35);
+	/* Solid: a focus indicator needs 3:1 against the surface (WCAG 2.4.13 / 1.4.11);
+	   the primary is 4.22:1 on white, where the former 35% tint was 1.57:1. */
+	--focus-ring-color: rgb(var(--color-primary-rgb));
 	--focus-ring-color-on-dark: rgb(var(--color-on-dark-rgb) / 0.45);
 	--focus-ring-width: 3px;
 	--focus-ring-offset: 2px;
@@ -100,7 +101,7 @@
 
 	   Expanded with true editorial display hierarchy for Cormorant Garamond.
 	   The scale provides distinct, perceptible jumps between adjacent steps,
-	   topping out at 48px for hero and exhibition headings. */
+	   topping out at 40px for the largest display headings. */
 	--text-xs: 12px;
 	--text-sm: 13px;
 	--text-base: 14px;
@@ -110,13 +111,11 @@
 	--text-2xl: 26px;
 	--text-3xl: 32px;
 	--text-4xl: 40px;
-	--text-5xl: 48px;
 
-	/* Font weights — only those loaded from Google Fonts.
-	   Outfit: 300, 400, 500, 600.  Cormorant Garamond: 400, 500, 600, 700 (+ italic 400/500).
-	   The weight/leading/tracking scales below intentionally include steps
-	   with no current usage — they document the full design scale. */
-	--weight-light: 300;
+	/* Font weights. Both families are self-hosted variable fonts from
+	   @fontsource-variable, imported in src/routes/+layout.svelte, so any
+	   weight in their range renders without another download (Outfit 100–900,
+	   Cormorant Garamond 300–700, roman and italic). */
 	--weight-regular: 400;
 	--weight-medium: 500;
 	--weight-semibold: 600;
@@ -134,7 +133,6 @@
 	/* Letter-spacing — tight keeps display crisp; widest is reserved for
 	   small-caps style section labels (always paired with text-transform: uppercase). */
 	--tracking-tight: -0.015em;
-	--tracking-normal: 0;
 	--tracking-wide: 0.02em;
 	--tracking-wider: 0.04em;
 	--tracking-widest: 0.08em;
@@ -171,11 +169,7 @@
 		-6px 0 32px rgb(var(--color-header-bg-rgb) / 0.1),
 		-1px 0 0 rgb(var(--color-header-bg-rgb) / 0.04);
 	--shadow-bar-dark: 0 2px 12px rgb(var(--color-header-bg-rgb) / 0.18), 0 1px 3px rgb(0 0 0 / 0.12);
-	--shadow-bar-dark-inverted:
-		0 -2px 12px rgb(var(--color-header-bg-rgb) / 0.18), 0 -1px 3px rgb(0 0 0 / 0.12);
 	--shadow-lightbox-img: 0 8px 40px rgb(0 0 0 / 0.4);
-	--shadow-chip-active: 0 2px 8px rgb(var(--color-primary-rgb) / 0.3);
-	--shadow-chip-active-search: 0 2px 8px rgb(var(--color-search-rgb) / 0.3);
 
 	/* ───── Motion ───── */
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -195,10 +189,6 @@
 	--z-map: 1;
 	--z-footer: 10;
 	--z-legend: 20;
-	/* Full-area page content that replaces the map (the collection grid). Above
-	   the map and its loading veil, below the sliding panels so the list can
-	   still open over it. */
-	--z-page: 25;
 	--z-detail: 30;
 	--z-filter: 40;
 	--z-header: 50;

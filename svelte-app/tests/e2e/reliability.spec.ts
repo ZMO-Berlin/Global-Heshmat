@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const museum = '/artworks/the-hassan-heshmat-museum/';
+import { haude, museum, museumRecord, recordPath } from './collection-data';
 async function workerReady(page: Page) {
 	await page.evaluate(async () => {
 		await navigator.serviceWorker.ready;
@@ -37,10 +37,10 @@ test('ordinary card navigation before activation saves a canonical offline docum
 	await documentSaved(page, museum);
 	await context.setOffline(true);
 	await page.goto(museum);
-	await expect(page.locator('.entry-detail h2')).toHaveText('The Hassan Heshmat Museum');
+	await expect(page.locator('.entry-detail h2')).toHaveText(museumRecord.name);
 	await expect(page.getByRole('button', { name: 'View image full screen' })).toBeEnabled();
 	await page.reload();
-	await expect(page.locator('.gallery-counter')).toHaveText('1 / 17');
+	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${museumRecord.images.length}`);
 });
 test('closing app-created modal history returns to the album and Back reaches the collection', async ({
 	page
@@ -54,7 +54,7 @@ test('closing app-created modal history returns to the album and Back reaches th
 	await page.goBack();
 	await expect(page).toHaveURL(/\/collection\//);
 	await page.goForward();
-	await expect(page).toHaveURL(/the-hassan-heshmat-museum/);
+	await expect(page).toHaveURL(new RegExp(museum));
 	await page.goForward();
 	await expect(page.getByRole('dialog', { name: /Image viewer/ })).toBeVisible();
 });
@@ -103,13 +103,15 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 	await page.goto(museum);
 	await page.getByText('Cite and export this entry', { exact: true }).click();
 	await expect(page.locator('.citation')).toContainText('Record artwork:3');
-	await expect(page.locator('.citation')).toContainText('n.d.');
+	await expect(page.locator('.citation')).toContainText(`${museumRecord.updatedOn ?? 'n.d'}.`);
 	const downloadPromise = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'BibTeX', exact: true }).click();
 	expect((await downloadPromise).suggestedFilename()).toBe('artwork-3.bib');
 	await page.getByText('Compare two images', { exact: true }).click();
 	await page.getByLabel('Second image', { exact: true }).selectOption('2');
 	await expect(page.locator('.comparison-image img')).toHaveCount(2);
+	// Images without a structured date say nothing about it.
+	await expect(page.locator('.comparison')).not.toContainText('Date not documented');
 	await expect
 		.poll(() =>
 			page
@@ -125,7 +127,7 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 	await page.reload();
 	await expect(page.locator('.fieldbook-list li')).toHaveCount(1);
 	await expect(page.locator('.fieldbook-list')).toContainText('Download needed');
-	await expect(page.locator('.fieldbook-list')).toContainText('The Hassan Heshmat Museum');
+	await expect(page.locator('.fieldbook-list')).toContainText(museumRecord.name);
 	await page.locator('.fieldbook-list a').click();
 	await page.getByRole('link', { name: 'Back to fieldbook', exact: true }).click();
 	await expect(page).toHaveURL(/\/fieldbook\//);
@@ -142,6 +144,18 @@ test('saved albums serve reading images offline and report eviction accurately',
 	await expect(page.getByText('Album saved on this device.', { exact: true })).toBeVisible({
 		timeout: 30000
 	});
+	// Each saved image is stored once: in the saved albums, not also in the image cache.
+	const doubled = await page.evaluate(async () => {
+		const saved = await caches.open('saved-albums-v1');
+		const paths = (await saved.keys())
+			.map((request) => new URL(request.url))
+			.filter((url) => url.pathname.startsWith('/images/'));
+		const images = await caches.open('artwork-images-v3');
+		const copies = await Promise.all(paths.map((url) => images.match(url.href)));
+		return { saved: paths.length, doubled: copies.filter(Boolean).length };
+	});
+	expect(doubled.saved).toBeGreaterThan(0);
+	expect(doubled.doubled).toBe(0);
 	await workerReady(page);
 	await context.setOffline(true);
 	await page.reload();
@@ -156,6 +170,8 @@ test('saved albums serve reading images offline and report eviction accurately',
 	await page.keyboard.press('Escape');
 	await page.getByRole('link', { name: 'Open fieldbook' }).click();
 	await expect(page.locator('.fieldbook-list')).toContainText('Available offline');
+	// The fieldbook says whether the browser may evict saved albums.
+	await expect(page.locator('.storage')).toContainText('saved albums');
 	// Simulate the browser evicting saved albums.
 	await page.evaluate(async () => {
 		for (const name of await caches.keys())
@@ -234,7 +250,7 @@ test('healthy local map supports marker selection and preserves a panned camera 
 	);
 	const workers: string[] = [];
 	page.on('worker', (worker) => workers.push(worker.url()));
-	await page.goto('/?q=Haude');
+	await page.goto(`/?q=${encodeURIComponent(haude.name)}`);
 	await expect(page.locator('.map-status')).toHaveCount(0, { timeout: 20000 });
 	const canvas = page.locator('.maplibregl-canvas');
 	await expect(canvas).toBeVisible();
@@ -258,8 +274,8 @@ test('healthy local map supports marker selection and preserves a panned camera 
 		})
 		.toBe(true);
 	await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
-	await expect(page).toHaveURL(/residences\/haus-der-familie-haude/);
-	await expect(page.locator('.entry-detail h2')).toContainText('Haude');
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
+	await expect(page.locator('.entry-detail h2')).toContainText(haude.name);
 	await page.getByRole('link', { name: 'Back to collection', exact: true }).click();
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 	await page.mouse.down();
@@ -281,4 +297,65 @@ test('healthy local map supports marker selection and preserves a panned camera 
 	await expect
 		.poll(async () => Buffer.compare(await canvas.screenshot({ animations: 'disabled' }), before))
 		.toBe(0);
+});
+
+test('a tile that fails after the map has loaded leaves the map visible', async ({
+	page,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Deterministic WebGL worker coverage runs in Chromium.');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const { default: sharp } = await import('sharp');
+	const tile = await sharp({
+		create: { width: 1, height: 1, channels: 3, background: '#dddddd' }
+	})
+		.png()
+		.toBuffer();
+	let failTiles = false;
+	let failed = 0;
+	await page.route('https://tiles.test/**', (route) => {
+		if (!failTiles) return route.fulfill({ body: tile, contentType: 'image/png' });
+		failed++;
+		return route.abort('internetdisconnected');
+	});
+	await page.route('**/voyager-gl-style/style.json', (route) =>
+		route.fulfill({
+			json: {
+				version: 8,
+				sources: {
+					tiles: { type: 'raster', tiles: ['https://tiles.test/{z}/{x}/{y}.png'], tileSize: 256 }
+				},
+				layers: [{ id: 'tiles', type: 'raster', source: 'tiles' }]
+			}
+		})
+	);
+	await page.goto('/');
+	await expect(page.locator('.map-status')).toHaveCount(0, { timeout: 20000 });
+	failTiles = true;
+	const canvas = page.locator('.maplibregl-canvas');
+	const box = (await canvas.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+	await page.mouse.wheel(0, -1200);
+	await expect.poll(() => failed).toBeGreaterThan(0);
+	await page.waitForTimeout(500);
+	await expect(page.locator('.map-status')).toHaveCount(0);
+	await expect(canvas).toBeVisible();
+});
+
+test('an unknown record URL shows the 404 page online, and the Memoir reloads offline', async ({
+	page,
+	context,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Service worker regression is covered in Chromium.');
+	await page.goto('/');
+	await workerReady(page);
+	await page.goto('/artworks/not-a-real-record/');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await expect(page.getByText('not available offline', { exact: false })).toHaveCount(0);
+	await page.goto('/memoir/');
+	await expect(page.locator('#memoir-heading')).toBeVisible();
+	await context.setOffline(true);
+	await page.reload();
+	await expect(page.locator('#memoir-heading')).toBeVisible();
 });

@@ -42,15 +42,13 @@ export function createBrowseStore() {
 	const filterKey = $derived(JSON.stringify(hrefs.routeFilters(params(), page.route.id)));
 	const filters: CollectionFilters = $derived(JSON.parse(filterKey));
 	const view = () => hrefs.browseView(params(), page.route.id, selection() !== null);
-	// The view getter is lazy so links that never read it do not depend on page.data.
-	const context = (): hrefs.BrowseContext => ({
-		params: params(),
-		routeId: page.route.id,
-		filters,
-		get view() {
-			return view();
-		}
+	// The Browse panel lives on the map only. Leaving the map closes it, so an
+	// unmounted panel neither swallows the next Escape nor reopens on return.
+	$effect.pre(() => {
+		if (view() !== 'map') browseOpen = false;
 	});
+	const context = (): hrefs.BrowseContext =>
+		hrefs.browseContext(params(), page.route.id, () => selection() !== null, filters);
 	function patch(patch: Record<string, string | null>, push = false, extra: App.PageState = {}) {
 		const next = new SvelteURLSearchParams(params());
 		for (const [key, value] of Object.entries(patch)) {

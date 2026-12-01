@@ -12,6 +12,7 @@ page fetches only when a reader opens a passage.
     python build_site_data.py
 """
 
+import csv
 import json
 import re
 from collections import Counter
@@ -31,6 +32,9 @@ def main() -> None:
     book = json.loads((HERE / "paragraphs.json").read_text(encoding="utf-8"))
     mentions = json.loads((OUT / "mentions.json").read_text(encoding="utf-8"))
     consolidation = json.loads((OUT / "consolidation.json").read_text(encoding="utf-8"))
+    # One row per page of the book, each from a page or half-spread of the scan.
+    with (HERE / "page-map.csv").open(encoding="utf-8", newline="") as file:
+        page_map = list(csv.DictReader(file))
 
     kept = [e for e in entities if (e.get("consolidation") or {}).get("action") != "drop"]
     items = []
@@ -79,8 +83,8 @@ def main() -> None:
         "method": {
             "model": consolidation["model"],
             "date": consolidation["consolidatedAt"][:10],
-            "pdfPages": 66,
-            "pages": 121,
+            "pdfPages": max(int(row["source_pdf_page"]) for row in page_map),
+            "pages": len(page_map),
             "sections": len(book["sections"]),
             "paragraphs": len(book["paragraphs"]),
             "mentions": len(mentions),

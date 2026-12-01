@@ -1,12 +1,13 @@
 <script lang="ts">
 	import SourceLink from './SourceLink.svelte';
 	import type { Entry } from '#lib/utils/collection.js';
-	import { precisionLabel } from '#lib/utils/evidence.js';
+	import { hasEvidence, precisionLabel } from '#lib/utils/evidence.js';
 	import { entryKey, isToBeFound } from '#lib/utils/collection.js';
 	import { recordUrl } from '#lib/utils/exports.js';
 	import { REPOSITORY_URL } from '#lib/config.js';
 	let { item }: { item: Entry } = $props();
 	const precision = $derived(precisionLabel(item));
+	const documented = $derived(hasEvidence(item));
 	const contributionUrl = $derived(
 		`${REPOSITORY_URL}/issues/new?` +
 			new URLSearchParams({
@@ -18,7 +19,7 @@
 </script>
 
 <section class="evidence" aria-label="Evidence and location">
-	<h3>Evidence and location</h3>
+	{#if documented}<h3>Evidence and location</h3>{/if}
 	{#if precision}<p>{precision}.</p>{/if}
 	{#if isToBeFound(item)}<p>
 			The current location is unconfirmed. The marker represents the place recorded in this entry.

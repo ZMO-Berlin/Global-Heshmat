@@ -19,11 +19,11 @@
 	 * This gives keyboard and screen-reader visitors somewhere to browse, and
 	 * gives sighted visitors a list view of a map that is mostly empty ocean.
 	 *
-	 * It also contributes internal linking. The panel's markup is always
-	 * rendered (hidden with a transform, not `{#if}`), so every prerendered page
-	 * ships real <a href> links to every artwork and place of residence, so
-	 * crawlers reach the record pages from the home page and not only through
-	 * sitemap.xml.
+	 * It also contributes internal linking. In the map view the panel's markup
+	 * is rendered even while closed (hidden with a transform, not `{#if}`), so
+	 * the prerendered home page ships real <a href> links to every artwork and
+	 * place of residence, and crawlers reach the record pages from it and not
+	 * only through sitemap.xml.
 	 *
 	 * Entries follow the active filter, so the list and the map always agree.
 	 */
@@ -49,8 +49,8 @@
 	const titleId = $props.id();
 
 	// Focus moves into the panel when it opens and back to whatever opened it
-	// when it closes. Without this the skip link would "skip" to a region the
-	// caret never reaches, and closing would strand focus on a hidden element.
+	// when it closes. Without this the panel would open where the caret never
+	// reaches, and closing would strand focus on a hidden element.
 	let panelEl: HTMLElement | undefined = $state();
 	let opener: HTMLElement | null = null;
 
@@ -73,14 +73,14 @@
 	/**
 	 * Dismiss because the visitor followed an entry. Focus belongs to the
 	 * destination — the entry detail panel moves it to the item's heading — so drop the
-	 * opener rather than yanking focus back up to the header button.
+	 * opener rather than yanking focus back up to the Browse button.
 	 */
 	function closeForNavigation() {
 		opener = null;
 		store.browseOpen = false;
 	}
 
-	/** The entry for the item currently open in the entry detail panel, if any. */
+	/** The current path, to mark the entry whose detail panel is open. */
 	const currentPath = $derived(page.url.pathname);
 </script>
 
@@ -105,9 +105,9 @@
 		</button>
 	</div>
 
-	<!-- No view switcher here: the header carries the only one, and it stays
-	     visible above this panel (z-index 50 vs 30), so a copy would just be a
-	     second identical control a few pixels below the first. -->
+	<!-- No view switcher here: the site menu (SiteNav) carries the only one and
+	     stays visible beside this panel, in the header or the tab bar, so a copy
+	     would just be a second identical control. -->
 
 	<div class="collection-body">
 		{#if total === 0}

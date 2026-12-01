@@ -9,16 +9,13 @@
 
 <header class="header">
 	<h1>
-		<button
-			disabled={!store.ready}
-			class="wordmark-reset"
-			onclick={onreset}
-			aria-label="Reset world view"
-		>
+		<button disabled={!store.ready} class="wordmark-reset" onclick={onreset}>
 			<!-- Non-breaking space: Svelte collapses ordinary whitespace around the
 		     span boundary, which would render "GlobalHeshmat". -->
 			<span>Global&nbsp;Heshmat</span>
 			<span class="header-subtitle">&mdash; Following Hassan Heshmat around the world</span>
+			<!-- The visible title is the heading's name; the action follows it. -->
+			<span class="sr-only">(reset the world view)</span>
 		</button>
 	</h1>
 	<div class="header-right">

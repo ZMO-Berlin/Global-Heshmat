@@ -28,8 +28,11 @@ export interface MapHandle {
 /**
  * Load MapLibre and create a map on the CARTO basemap with a compact attribution.
  * `onStatus` reports loading, then ready (just before `onLoad`) or failed: when
- * MapLibre cannot be loaded or constructed, errs before the style has loaded, or
- * the style takes longer than MAP_LOAD_TIMEOUT_MS. Resolves to undefined when the
+ * MapLibre cannot be loaded or constructed, errs before its first `load` event,
+ * or does not load within MAP_LOAD_TIMEOUT_MS. Errors after `load` (a tile that
+ * fails offline, say) reach `onError` but never fail a working map: `load` fires
+ * once, so nothing would clear the failure, and `isStyleLoaded()` is false while
+ * any tile is still loading. Resolves to undefined when the
  * owner was destroyed meanwhile or the map could not be created.
  */
 export async function createMap({
@@ -64,17 +67,19 @@ export async function createMap({
 			attributionControl: false
 		});
 		map.addControl(new maplibregl.AttributionControl({ compact: true }), attribution);
+		let loaded = false;
 		timeout = setTimeout(() => {
-			if (!map.isStyleLoaded()) onStatus('failed');
+			if (!loaded) onStatus('failed');
 		}, MAP_LOAD_TIMEOUT_MS);
 		map.on('error', (event) => {
-			if (!map.isStyleLoaded()) {
+			if (!loaded) {
 				onStatus('failed');
 				clearTimeout(timeout);
 			}
 			onError?.(event);
 		});
 		map.on('load', () => {
+			loaded = true;
 			clearTimeout(timeout);
 			onStatus('ready');
 			onLoad(map, maplibregl);

@@ -45,9 +45,7 @@
 					/>
 				</div>
 				<figcaption>
-					<MediaCaption image={selected} fallback={name} />{#if !selected.date}<p>
-							Date not documented separately.
-						</p>{/if}
+					<MediaCaption image={selected} fallback={name} />
 				</figcaption>
 			</figure>
 		{/each}

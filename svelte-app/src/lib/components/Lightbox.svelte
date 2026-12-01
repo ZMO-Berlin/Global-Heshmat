@@ -244,9 +244,6 @@
 		height: 65vh;
 		max-width: 85vw;
 		max-height: calc(100dvh - 150px);
-		object-fit: contain;
-		/* Honour EXIF orientation — some source photos are stored rotated. */
-		image-orientation: from-image;
 		border-radius: var(--radius-sm);
 		user-select: none;
 		box-shadow: var(--shadow-lightbox-img);

@@ -24,41 +24,43 @@ A project by the [Leibniz-Zentrum Moderner Orient (ZMO)](http://www.zmo.de), Ber
 
 ## Project structure
 
-| Path | Purpose |
-| --- | --- |
-| `.github/workflows/` | Quality gates, browser tests, Pages deployment, dependency audit and live smoke check |
-| `svelte-app/src/lib/components/` | Collection views, map, albums, research tools and modal controls |
-| `svelte-app/src/lib/data/` | One TypeScript file per artwork, residence and People profile, shared schema and generated image manifest |
-| `svelte-app/src/lib/stores/browse.svelte.ts` | Context-scoped filters, selection, URL state and modal history |
-| `svelte-app/src/lib/stores/fieldbook.svelte.ts` | Device-local research selections |
-| `svelte-app/src/lib/editorial/` | Data validation and research-quality reporting |
-| `svelte-app/src/lib/offline/` | Canonical cache keys, version rules, saved albums and availability checks |
-| `svelte-app/src/lib/media/` | Shared derivative definitions and filename normalization |
-| `svelte-app/src/lib/utils/` | Indexing, search, GeoJSON, citations/exports, structured data and accessibility helpers |
-| `svelte-app/src/routes/` | Static record pages, collection, missing dossier, fieldbook, trails, metadata export and sitemap |
-| `svelte-app/src/service-worker/index.ts` | Workbox precache and version-aware runtime caching |
-| `svelte-app/originals/` | Preserved masters; never deployed |
-| `svelte-app/static/images/{thumb,preview,web,full}/` | Committed WebP derivatives |
-| `svelte-app/scripts/` | Image generation, validation, build assertions, upgrade and performance checks |
-| `svelte-app/tests/` | Browser/accessibility regressions and temporary image-pipeline fixtures |
+| Path                                                 | Purpose                                                                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/`                                 | Quality gates, browser tests, Pages deployment, dependency audit and live smoke check                                  |
+| `svelte-app/src/lib/components/`                     | Collection views, map, albums, research tools and modal controls                                                       |
+| `svelte-app/src/lib/data/`                           | One TypeScript file per artwork, residence and People profile, shared schema, generated image manifest and Memoir data |
+| `svelte-app/src/lib/stores/browse.svelte.ts`         | Context-scoped filters, selection, URL state and modal history                                                         |
+| `svelte-app/src/lib/stores/fieldbook.svelte.ts`      | Device-local research selections                                                                                       |
+| `svelte-app/src/lib/editorial/`                      | Data validation and research-quality reporting                                                                         |
+| `svelte-app/src/lib/offline/`                        | Canonical cache keys, version rules, saved albums and availability checks                                              |
+| `svelte-app/src/lib/media/`                          | Shared derivative definitions and filename normalization                                                               |
+| `svelte-app/src/lib/utils/`                          | Indexing, search, GeoJSON, citations/exports, structured data and accessibility helpers                                |
+| `svelte-app/src/routes/`                             | Static record pages, collection, missing dossier, fieldbook, trails, memoir, metadata export and sitemap               |
+| `svelte-app/src/service-worker/index.ts`             | Workbox precache and version-aware runtime caching                                                                     |
+| `svelte-app/originals/`                              | Preserved masters; never deployed                                                                                      |
+| `svelte-app/static/images/{thumb,preview,web,full}/` | Committed WebP derivatives                                                                                             |
+| `svelte-app/scripts/`                                | Image generation, validation, build assertions, upgrade and performance checks                                         |
+| `svelte-app/tests/`                                  | Browser/accessibility regressions and temporary image-pipeline fixtures                                                |
+| `svelte-app/docs/autobiography/`                     | OCR of Heshmat's autobiography and the Python pipeline that builds the Memoir data                                     |
 
 ## Routes & URLs
 
-| URL                   | What it serves                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `/`                   | Map view with no artwork preselected                                               |
-| `/artworks/<slug>/`   | Prerendered album and record; add `?view=map` for the map sidebar |
-| `/collection/`        | Albums, grouped photographs and list, with combinable filters                      |
-| `/residences/<slug>/` | Same, for the places where Heshmat lived or worked                                 |
-| `/people/`            | People connected to Heshmat, with source-group and place facets |
-| `/people/<slug>/`     | Prerendered profile with its source passages and related records |
-| `/missing/`           | Dedicated dossier of unlocated works |
-| `/fieldbook/`         | Device-local selections, exports and offline album management |
-| `/trails/`            | Thematic and place-based reading sequences |
-| `/collection.json`    | Versioned public collection metadata and media-rights statements |
-| `/sitemap.xml`        | Auto-generated sitemap listing the home page and every artwork, residence and People URL |
-| `/robots.txt`         | Allows all crawlers; points to the sitemap                                         |
-| anything else         | `404.html` fallback, which renders `+error.svelte`                                 |
+| URL                   | What it serves                                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/`                   | Map view with no artwork preselected                                                                        |
+| `/artworks/<slug>/`   | Prerendered album and record; add `?view=map` for the map sidebar                                           |
+| `/collection/`        | Albums, grouped photographs and list, with combinable filters                                               |
+| `/residences/<slug>/` | Same, for the places where Heshmat lived or worked                                                          |
+| `/people/`            | People connected to Heshmat, with source-group and place facets                                             |
+| `/people/<slug>/`     | Prerendered profile with its source passages and related records                                            |
+| `/missing/`           | Dedicated dossier of unlocated works                                                                        |
+| `/fieldbook/`         | Device-local selections, exports and offline album management                                               |
+| `/trails/`            | Thematic and place-based reading sequences                                                                  |
+| `/memoir/`            | People, places, exhibitions and works named in Heshmat's autobiography                                      |
+| `/collection.json`    | Versioned public collection metadata and media-rights statements                                            |
+| `/sitemap.xml`        | Auto-generated sitemap listing the home page, the section pages and every artwork, residence and People URL |
+| `/robots.txt`         | Allows all crawlers; points to the sitemap                                                                  |
+| anything else         | `404.html` fallback, which renders `+error.svelte`                                                          |
 
 Each `/artworks/<slug>/` page is fully prerendered to static HTML at build time with its own `<title>`, `<meta>` description, Open Graph tags, Twitter Card, and entity-aware JSON-LD (`VisualArtwork`, `Collection` or `Place`) — so search engines and link-unfurlers (Slack, Twitter, etc.) see real per-artwork metadata, not a generic homepage.
 
@@ -77,8 +79,9 @@ Legacy `/?artwork=<id>` links are auto-redirected to the new canonical URLs on t
 - **Shape-coded markers** — located (disc), to be found (ring), place of residence (diamond) and former location (dashed ring). Shape rather than hue carries the distinction: under tritanopia the located and residence colours measure ΔE 12.4, indistinguishable at marker size. `MARKER_SPECS` is the single source, so the map canvas, the legend and the list cannot drift apart
 - **Real-time search** — searches names, aliases, descriptions, places, captions and source labels; folds accents and Arabic vowel marks
 - **Sidebar detail view** — images, description, status tags, address, external links
-- **One menu at every size** — Map, Gallery, List, People, Trails and Fieldbook. Desktop shows them in the header (views as icons below 1180px); phones and tablets (below 1024px) get the same items in a bottom tab bar that replaces the footer. It is one `<nav>` (`SiteNav.svelte`) styled two ways, so the two stay in step and hydrate once. The Fieldbook link carries a live count of saved entries. Items and their current state come from `src/lib/utils/navigation.ts`
+- **One menu at every size** — Map, Gallery, List, People, Trails, Memoir and Fieldbook. Desktop shows them in the header (views as icons below 1180px); phones and tablets (below 1024px) get the same items in a bottom tab bar that replaces the footer. It is one `<nav>` (`SiteNav.svelte`) styled two ways, so the two stay in step and hydrate once. The Fieldbook link carries a live count of saved entries. Items and their current state come from `src/lib/utils/navigation.ts`
 - **Trails** — reading sequences by theme and by place at `/trails/`
+- **Memoir** — the people, places, exhibitions and works named in Heshmat's autobiography _Tajārubī fī al-fann wa-al-ḥayāh_ (1997), at `/memoir/`, with a map of the places, links to catalogue records and, for each page number, the passages that name them. The names were extracted with an experimental, AI-assisted method that has not yet been checked by an editor (see [Memoir data](#memoir-data))
 - **Multi-image gallery** — thumbnail strip, prev/next navigation, image counter
 - **Full-screen lightbox** — keyboard navigation (arrow keys, Escape)
 - **YouTube video embeds** — inline in the sidebar
@@ -113,7 +116,7 @@ Use Node.js 22.17+, 24 or 26 (SvelteKit 3 requires 22.17). Node 20 is end-of-lif
 | `npm run lint`            | Prettier check + ESLint                                                                                                                      |
 | `npm run format`          | Format with Prettier                                                                                                                         |
 | `npm run images`          | Regenerate the WebP derivatives in `static/images/` from `originals/`                                                                        |
-| `npm test`                | Run Vitest and isolated image-pipeline fixture tests                                                                                                                   |
+| `npm test`                | Run Vitest and isolated image-pipeline fixture tests                                                                                         |
 | `npm run test:watch`      | Run Vitest in watch mode                                                                                                                     |
 | `npm run test:coverage`   | Run Vitest with V8 coverage of `src/lib/` (summary in the terminal, HTML report in `svelte-app/coverage/`; no thresholds yet)                |
 | `npm run test:e2e`        | Run Playwright browser and axe accessibility tests against the production build                                                              |
@@ -268,6 +271,21 @@ The site is built and deployed by the `build` and `deploy` jobs in [`.github/wor
 4. In parallel, in the Playwright container matching the locked `@playwright/test` version: Playwright and axe on Chromium and WebKit, the two-build offline upgrade, and Lighthouse budgets, each on its own production build of the same commit.
 5. Once every job passes, publish the Node 24 build via `actions/deploy-pages`.
 
+### When a run on `main` is red
+
+A red run means **nothing was deployed**: the live site still shows the last green push, and every later edit waits behind the failure. Nothing is lost — fix the cause and push again; the next green run deploys everything since. The weekly [smoke check](.github/workflows/smoke.yml) fails if the live `collection.json` is more than an hour behind `main`, so a deploy that stalls does not go unnoticed.
+
+Open the failed job and read its first error. The usual causes after a data or image edit:
+
+| The log says                                          | Cause                                                                                                                     | Fix                                                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `Code style issues found` (Prettier)                  | A hand-edited file outside the data folders was reformatted by hand                                                       | From `svelte-app/`: `npm run format`, commit, push                                                           |
+| `Incomplete derivatives` or `Image manifest is stale` | An original was added or renamed without regenerating its WebP files                                                      | `git lfs pull`, `npm run images`, commit `originals`, `static/images` and `src/lib/data/image-manifest.json` |
+| `Editorial validation: … errors`                      | A record breaks a data rule (unknown trail, mismatched slug, bad date…)                                                   | The message names the file and field; correct it there                                                       |
+| A browser test (Playwright)                           | Usually a real regression; tests take titles, slugs and photo counts from the data, so an edit alone should not fail them | Run `npm run build && npm run test:e2e` locally, or ask a developer                                          |
+
+Data files (`artworks/`, `residences/`, `people/`, `about.ts`) are exempt from Prettier, so formatting there never fails a run.
+
 **One-off setup in GitHub:**
 
 - **Settings → Pages → Build and deployment: GitHub Actions** (not "Deploy from branch").
@@ -323,6 +341,10 @@ For code changes, run the full gate before opening a pull request:
 ```bash
 cd svelte-app && npm run validate
 ```
+
+## Memoir data
+
+The Memoir page reads two generated files, `src/lib/data/memoir.json` (names, mention counts, pages, catalogue links and coordinates) and `memoir-passages.json` (the OCR paragraphs that name each entry, loaded only when a reader opens a page number). Neither is edited by hand. They come from a Python pipeline in [`svelte-app/docs/autobiography/`](svelte-app/docs/autobiography/README.md): the scan is split into single pages and OCR'd, the text is segmented into sections and paragraphs, entities are extracted and consolidated with the Claude API, places are geocoded with OpenStreetMap Nominatim, and `build_site_data.py` writes the two files. The steps need Python 3.11+ and, for the Claude steps, `ANTHROPIC_API_KEY`; `python -m unittest` in that folder tests the pure helpers without network access. The OCR is not proofread; its README records the runs, figures and known limits.
 
 ## Collection and documentary metadata
 

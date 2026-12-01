@@ -45,10 +45,11 @@
 </div>
 
 <style>
-	/* Above the map and its loading veil (both at --z-legend) and above the
-	   entry detail panel, but below modals — the message must not be obscured, while the
-	   header, filter bar and footer stay usable so the visitor can navigate
-	   straight out. */
+	/* Above the map (--z-map), its status overlay and the legend (--z-legend)
+	   and the entry detail panel, but below modals, so the message is not
+	   obscured. It spans only the area between the filter bar and the footer,
+	   so the header, filter bar and footer stay usable and the visitor can
+	   navigate straight out. */
 	.error-screen {
 		position: fixed;
 		top: calc(var(--header-height) + var(--filter-height));

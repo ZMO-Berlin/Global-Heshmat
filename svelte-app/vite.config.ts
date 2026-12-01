@@ -34,7 +34,7 @@ const buildId = hash.digest('hex').slice(0, 16);
 // prompts. Workbox precaches the app shell listed here; record documents and
 // media are saved on demand by src/service-worker/index.ts and the offline client.
 const OUTPUT = join('.svelte-kit', 'output');
-const PRECACHED_PAGES = ['', 'collection', 'people', 'missing', 'fieldbook', 'trails'];
+const PRECACHED_PAGES = ['', 'collection', 'people', 'missing', 'fieldbook', 'trails', 'memoir'];
 const PRECACHE_FILE = /\.(js|css|webmanifest|woff2)$/;
 const PRECACHE_EXCLUDED = [
 	/(^|\/)images\//,

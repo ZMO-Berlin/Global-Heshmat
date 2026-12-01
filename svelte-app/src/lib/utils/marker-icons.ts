@@ -1,16 +1,17 @@
 /**
  * Marker shapes for the map, the legend and the collection list.
  *
- * Until now the three categories differed by hue alone. Simulating the palette
- * under dichromacy puts located (teal) and residence (blue) at ΔE 12.4 under
- * tritanopia — indistinguishable at an 8px marker — so colour was carrying
- * meaning it cannot reliably carry (WCAG 1.4.1, Use of Colour). Shape now does
- * the work and colour reinforces it.
+ * Hue alone cannot tell the categories apart: simulating the palette under
+ * dichromacy puts located (teal) and residence (blue) at ΔE 12.4 under
+ * tritanopia — indistinguishable at an 8px marker — so colour cannot reliably
+ * carry the meaning (WCAG 1.4.1, Use of Colour). Shape does the work and colour
+ * reinforces it.
  *
- * MARKER_SPECS is the single source of truth: MapView draws these shapes onto
- * a canvas and registers them as map images, while MarkerGlyph.svelte renders
- * the same shapes as SVG for the legend and the collection list. Changing a
- * shape here changes all three.
+ * MARKER_SPECS is the single source of truth: map-content.ts draws these shapes
+ * onto a canvas and registers them as map images (registerMarkerIcons below),
+ * while MarkerGlyph.svelte renders the same shapes as SVG for the legend, the
+ * collection list, the gallery cards and the trail stops. Changing a shape here
+ * changes all of them.
  */
 
 export type MarkerKind = 'located' | 'search' | 'residence' | 'former';
@@ -48,7 +49,7 @@ export const MARKER_BOX = 24;
  * Draw one marker shape into a 2D context, centred in a MARKER_BOX square that
  * has already been scaled by `pixelRatio`.
  *
- * `onDark` picks the halo colour: markers sit on a light basemap, so a white
+ * `halo` is the outline colour: markers sit on a light basemap, so a white
  * outline is what separates them from the tiles underneath.
  */
 export function drawMarker(
@@ -104,8 +105,7 @@ export function drawMarker(
 			break;
 		}
 		case 'dashed-ring': {
-			// Matches the legend's dashed swatch. The old ghost marker was a
-			// solid hollow circle, so map and legend disagreed.
+			// Matches the legend's dashed swatch (MarkerGlyph.svelte).
 			ctx.beginPath();
 			ctx.arc(c, c, 7, 0, Math.PI * 2);
 			ctx.lineWidth = 2.5;

@@ -2,17 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { trailThemes } from '../../src/lib/data/trail-themes';
-const corpus: {
-	country: string;
-	status?: string;
-	slug: string;
-	name: string;
-	images: unknown[];
-}[] = JSON.parse(
-	readFileSync(new URL('../../build/collection.json', import.meta.url), 'utf8')
-).records;
-const haude = corpus.find((item) => item.slug === 'haus-der-familie-haude');
-if (!haude) throw new Error('Haude residence is missing from the built collection.');
+import { corpus, haude, museum, museumRecord, record, recordPath } from './collection-data';
 const missingCount = corpus.filter((item) => item.status === 'search').length;
 const germanyCount = corpus.filter((item) => item.country === 'Germany').length;
 const clientManifest: Record<string, { name: string; file: string }> = JSON.parse(
@@ -22,7 +12,6 @@ const clientManifest: Record<string, { name: string; file: string }> = JSON.pars
 	)
 );
 const albumChunk = Object.values(clientManifest).find((asset) => asset.name === 'EntryDetail');
-const museum = '/artworks/the-hassan-heshmat-museum/';
 async function accessible(page: Page) {
 	const result = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -40,10 +29,7 @@ test('gallery is map-free, exposes albums and is accessible', async ({ page }) =
 	page.on('request', (req) => requests.push(req.url()));
 	await page.goto('/collection/');
 	await expect(page.locator('.card')).toHaveCount(corpus.length);
-	const museumRecord = corpus.find((record) => record.slug === 'the-hassan-heshmat-museum')!;
-	const susterenRecord = corpus.find(
-		(record) => record.slug === 'mosaics-in-private-swimming-pool'
-	)!;
+	const susterenRecord = record('artwork:19');
 	await expect(page.locator('[data-entry-key="artwork:3"] .photo-count')).toHaveText(
 		`${museumRecord.images.length} photos`
 	);
@@ -80,21 +66,20 @@ test('filters combine and follow Gallery, List and browser history', async ({ pa
 test('search includes residences and descriptions and exposes all results', async ({ page }) => {
 	await page.goto('/collection/');
 	const search = page.getByRole('combobox', { name: 'Search the collection', exact: true });
-	const residence = corpus.find((record) => record.slug === 'haus-der-familie-haude')!;
-	await search.fill('Haude');
+	await search.fill(haude.name);
 	// Collection entries come before People, whose passages may also mention the name.
-	await expect(page.getByRole('listbox').getByRole('option').first()).toContainText(residence.name);
+	await expect(page.getByRole('listbox').getByRole('option').first()).toContainText(haude.name);
 	await search.press('ArrowDown');
 	await search.press('Enter');
-	await expect(page).toHaveURL(/\/residences\/haus-der-familie-haude/);
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
 	await expect(page.locator('.entry-detail h2')).toBeFocused();
-	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${residence.images.length}`);
+	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${haude.images.length}`);
 });
 test('album returns to the same gallery scroll and focus', async ({ page }) => {
 	await page.goto('/collection/');
 	await expect(page.getByRole('button', { name: 'Entries', exact: true })).toBeEnabled();
 	const link = page.locator('[data-entry-key="artwork:19"]');
-	const susteren = corpus.find((record) => record.slug === 'mosaics-in-private-swimming-pool')!;
+	const susteren = record('artwork:19');
 	// Scroll the rendered container: off-screen card contents have deferred layout.
 	await page.locator('.entry-grid li').filter({ has: link }).scrollIntoViewIfNeeded();
 	await expect(link).toBeInViewport();
@@ -111,7 +96,7 @@ test('album returns to the same gallery scroll and focus', async ({ page }) => {
 });
 test('photo links are shareable and lightbox navigation respects the URL', async ({ page }) => {
 	await page.goto(museum + '?view=gallery');
-	await page.getByRole('button', { name: /Show image 2 of 17/ }).click();
+	await page.getByRole('button', { name: `Show image 2 of ${museumRecord.images.length}` }).click();
 	await page.getByRole('button', { name: 'View image full screen', exact: true }).click();
 	const viewer = page.getByRole('dialog', { name: /Image viewer/ });
 	await expect(viewer).toBeVisible();
@@ -296,9 +281,9 @@ test('offline entries use cached documents and uncached entries show an honest f
 
 test('same numeric artwork and residence ids reset the album and focus', async ({ page }) => {
 	await page.goto(museum);
-	await page.getByRole('button', { name: /Show image 2 of 17/ }).click();
+	await page.getByRole('button', { name: `Show image 2 of ${museumRecord.images.length}` }).click();
 	const search = page.getByRole('combobox', { name: 'Search the collection', exact: true });
-	await search.fill('Haude');
+	await search.fill(haude.name);
 	await search.press('ArrowDown');
 	await search.press('Enter');
 	await expect(page.locator('.entry-detail h2')).toBeFocused();
@@ -320,4 +305,54 @@ test('a failed basemap leaves working gallery navigation and retry', async ({ pa
 	await expect(page).toHaveURL(/country=Germany/);
 	await expect(page.locator('.card')).toHaveCount(germanyCount);
 	await expect(page.locator('.map-status')).toBeHidden();
+});
+
+test('leaving the map closes Browse, so Escape closes the open entry', async ({ page }) => {
+	await page.goto('/');
+	const browse = page.getByRole('button', { name: 'Browse entries', exact: true });
+	await expect(browse).toBeEnabled();
+	await browse.click();
+	await expect(browse).toHaveAttribute('aria-expanded', 'true');
+	await page.getByRole('link', { name: 'Gallery view', exact: true }).click();
+	await page.locator('[data-entry-key="artwork:3"]').click();
+	await expect(page.locator('.entry-detail h2')).toHaveText(museumRecord.name);
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.entry-detail')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Map view', exact: true }).click();
+	await expect(browse).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('the page heading is named by its title, and List is current on the phone tab bar', async ({
+	page
+}) => {
+	await page.goto('/collection/?mode=list');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Global\sHeshmat/);
+	const nav = page.getByRole('navigation', { name: 'Main' });
+	// Desktop: the List pill is the current page, Gallery is not.
+	await expect(nav.getByRole('link', { name: 'List view', exact: true })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	await expect(nav.getByRole('link', { name: 'Gallery view', exact: true })).not.toHaveAttribute(
+		'aria-current'
+	);
+	// Phone: the tab bar has no List tab, so Gallery stands for it.
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(nav.getByRole('link', { name: 'Gallery view', exact: true })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+});
+
+test('YouTube videos use the privacy-enhanced embed, titled by their entry', async ({ page }) => {
+	const withVideo = corpus.find((item) => item.video);
+	test.skip(!withVideo, 'No entry embeds a YouTube video');
+	await page.route('https://www.youtube-nocookie.com/**', (route) => route.abort());
+	await page.goto(recordPath(withVideo!));
+	const frame = page.locator('.entry-video iframe');
+	await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\//);
+	await expect(frame).toHaveAttribute(
+		'title',
+		`Video: ${withVideo!.displayTitle || withVideo!.name}`
+	);
 });

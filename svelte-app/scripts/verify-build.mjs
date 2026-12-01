@@ -9,7 +9,8 @@
  * verification meta tag falling out of app.html, the canonical URL
  * pointing at the wrong origin, sitemap.xml not being prerendered).
  *
- * Exits non-zero on the first failed check so CI fails loudly.
+ * Runs every check, reports each result, and exits non-zero if any failed so
+ * CI fails loudly.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -548,7 +549,7 @@ if (existsSync(join(BUILD_DIR, 'sitemap.xml'))) {
 // `npm run images` after adding an image.
 const DATA_ROOT = join(__dirname, '..', 'src', 'lib', 'data');
 const DATA_DIRS = [join(DATA_ROOT, 'artworks'), join(DATA_ROOT, 'residences')];
-// Keep in sync with VARIANTS in scripts/generate_image_derivatives.mjs.
+// The same VARIANTS the derivative generator imports (scripts/image-variants.mjs).
 const VARIANT_DIRS = VARIANTS.map((variant) => variant.dir);
 const variantPath = (name) => join(BUILD_DIR, 'images', name);
 

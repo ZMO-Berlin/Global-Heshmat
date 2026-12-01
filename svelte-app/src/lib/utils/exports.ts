@@ -16,13 +16,15 @@ export const MEDIA_RIGHTS =
 export function recordUrl(item: Entry): string {
 	return SITE_URL + entryPath(item);
 }
+/** The commit as citations show it: the same 12 characters in the citation, BibTeX and RIS. */
+export const shortRevision = (revision: string) => revision.slice(0, 12);
 export function citation(
 	item: Entry,
 	accessed: string,
 	revision = __REVISION__,
 	build = __BUILD_ID__
 ): string {
-	return `${PUBLISHER.name}. “${entryTitle(item)}.” ${SITE_NAME}, ${item.updatedOn ?? 'n.d'}. Record ${entryKey(item)}. Version ${revision.slice(0, 12)} (build ${build}). ${recordUrl(item)}. Accessed ${accessed}.`;
+	return `${PUBLISHER.name}. “${entryTitle(item)}.” ${SITE_NAME}, ${item.updatedOn ?? 'n.d'}. Record ${entryKey(item)}. Version ${shortRevision(revision)} (build ${build}). ${recordUrl(item)}. Accessed ${accessed}.`;
 }
 const bibEscape = (text: string) =>
 	text
@@ -38,17 +40,18 @@ const bibEscape = (text: string) =>
 export function bibtex(item: Entry, accessed: string): string {
 	const fields = {
 		title: entryTitle(item),
-		author: `{${PUBLISHER.name}}`,
+		author: PUBLISHER.name,
 		howpublished: SITE_NAME,
 		url: recordUrl(item),
 		urldate: accessed,
-		note: `Record ${entryKey(item)}; version ${__REVISION__}; build ${__BUILD_ID__}`,
+		note: `Record ${entryKey(item)}; version ${shortRevision(__REVISION__)}; build ${__BUILD_ID__}`,
 		...(item.updatedOn ? { year: item.updatedOn.slice(0, 4) } : {})
 	};
 	return `@misc{global-heshmat-${entryKey(item).replace(':', '-')},\n${Object.entries(fields)
 		.map(
 			([key, value]) =>
-				`  ${key} = {${key === 'author' ? `{${bibEscape(PUBLISHER.name)}}` : bibEscape(value)}}`
+				// Double braces keep the corporate author from being split into names.
+				`  ${key} = {${key === 'author' ? `{${bibEscape(value)}}` : bibEscape(value)}}`
 		)
 		.join(',\n')}\n}\n`;
 }
@@ -62,7 +65,10 @@ export function ris(item: Entry, accessed: string): string {
 			['T2', SITE_NAME],
 			['UR', recordUrl(item)],
 			['Y2', accessed],
-			['N1', `Record ${entryKey(item)}; version ${__REVISION__}; build ${__BUILD_ID__}`],
+			[
+				'N1',
+				`Record ${entryKey(item)}; version ${shortRevision(__REVISION__)}; build ${__BUILD_ID__}`
+			],
 			...(item.updatedOn ? [['DA', item.updatedOn]] : []),
 			['ER', '']
 		]
@@ -94,8 +100,9 @@ export function exportRecords(items: Entry[], accessed?: string) {
 }
 export function csvCell(value: unknown): string {
 	// Spreadsheet formula injection applies even to trusted records copied into a spreadsheet.
+	// Numbers cannot carry a formula, so a negative coordinate stays a number.
 	let text = value == null ? '' : String(value);
-	if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
+	if (typeof value !== 'number' && /^[\s]*[=+@-]/.test(text)) text = `'${text}`;
 	return `"${text.replace(/"/g, '""')}"`;
 }
 export function csv(items: Entry[], accessed: string): string {
