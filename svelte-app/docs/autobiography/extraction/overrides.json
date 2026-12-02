@@ -1,0 +1,19 @@
+{
+	"about": "Editors' corrections to the Memoir data, applied last by build_site_data.py. Keys are \"type: name\" as in entities.json. Fields: name, nameAr, description (people), lat and lng (places), drop (the reason), keep (true, to publish a proposed drop), merge (the key of the entity this one belongs to), note (why, for the next editor). See the README.",
+	"entities": {
+		"person: Ahmed Hegazy": {
+			"description": "This issue of the book is dedicated in handwriting to Ahmed Hegazy, who is addressed as ‘dear brother’.",
+			"note": "The dedication is handwritten in the scanned copy (OCR page 2), not printed in the book. Corrected on 18 November 2026 (commit 13cd638)."
+		},
+		"place: Berlin": {
+			"lat": 52.504933,
+			"lng": 13.337123,
+			"note": "The book's Berlin is West Berlin; placed there by hand on 18 November 2026 (commits 13cd638, 2519ba7). Nominatim returns the centre of present-day Berlin."
+		},
+		"place: East Berlin": {
+			"lat": 52.535716,
+			"lng": 13.424909,
+			"note": "Placed in East Berlin by hand on 18 November 2026 (commit 13cd638). The query 'Berlin, Germany' returns the centre of present-day Berlin."
+		}
+	}
+}

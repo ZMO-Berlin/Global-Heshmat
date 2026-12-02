@@ -46,6 +46,11 @@ jobs:
       - name: Unit and image-pipeline tests
         run: npm test
 
+      # Standard library only; also checks that the committed Memoir data equals a rebuild.
+      - name: Memoir pipeline tests
+        working-directory: svelte-app/docs/autobiography
+        run: python3 -m unittest -v
+
       - name: Editorial validation report
         run: npm run report:editorial
 

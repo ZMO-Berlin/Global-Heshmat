@@ -1,13 +1,17 @@
 """Write the data of the website's Memoir page (/memoir/).
 
 Reads extraction/entities.json (see build_review.py), extraction/geocoding.json
-(see geocode.py) and the run records, and writes src/lib/data/memoir.json:
-the kept entities (proposed drops, and organisations without a catalogue link,
-left out), their book pages and catalogue
-links, coordinates for places and the counts the page's methodology cites.
-No passage of the book is copied into it: the paragraphs that name each entity,
-with the spans of its forms, go to src/lib/data/memoir-passages.json, which the
-page fetches only when a reader opens a passage.
+(see geocode.py), the run records and the editors' corrections in
+extraction/overrides.json, and writes src/lib/data/memoir.json: the kept
+entities (proposed drops, and organisations without a catalogue link, left
+out), their book pages and catalogue links, coordinates for places and the
+counts the page's methodology cites. No passage of the book is copied into it:
+the paragraphs that name each entity, with the spans of its forms, go to
+src/lib/data/memoir-passages.json, which the page fetches only when a reader
+opens a passage.
+
+Corrections are never made in the generated files, which the earlier steps
+rewrite: they go into overrides.json, applied here last (see apply_overrides).
 
     python build_site_data.py
 """
@@ -15,44 +19,110 @@ page fetches only when a reader opens a passage.
 import csv
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 from build_review import OUT, TYPE_ORDER
+from build_review import entity as aggregate
 
 HERE = Path(__file__).parent
 TARGET = HERE.parent.parent / "src" / "lib" / "data" / "memoir.json"
 PASSAGES = TARGET.with_name("memoir-passages.json")
+OVERRIDES = OUT / "overrides.json"
 YEAR = re.compile(r"^(\d{4})")
+# What an editor can set for one entity in overrides.json; "note" says why, for the next editor.
+OVERRIDE_FIELDS = {"name", "nameAr", "description", "lat", "lng", "drop", "keep", "merge", "note"}
 
 
-def main() -> None:
-    entities = json.loads((OUT / "entities.json").read_text(encoding="utf-8"))
-    geocoding = json.loads((OUT / "geocoding.json").read_text(encoding="utf-8"))["places"]
-    book = json.loads((HERE / "paragraphs.json").read_text(encoding="utf-8"))
-    mentions = json.loads((OUT / "mentions.json").read_text(encoding="utf-8"))
-    consolidation = json.loads((OUT / "consolidation.json").read_text(encoding="utf-8"))
-    # One row per page of the book, each from a page or half-spread of the scan.
-    with (HERE / "page-map.csv").open(encoding="utf-8", newline="") as file:
-        page_map = list(csv.DictReader(file))
+class OverrideError(ValueError):
+    pass
 
-    kept = [e for e in entities if (e.get("consolidation") or {}).get("action") != "drop"]
+
+def key(entity: dict) -> str:
+    """How overrides.json names an entity: its type and English name as the extraction gave them."""
+    return f"{entity['type']}: {entity['name_en']}"
+
+
+def dropped(entity: dict) -> bool:
+    return (entity.get("consolidation") or {}).get("action") == "drop"
+
+
+def check_overrides(overrides: dict, by_key: dict) -> None:
+    for name, fields in overrides.items():
+        if name not in by_key:
+            raise OverrideError(f"overrides.json: no entity {name!r} in entities.json")
+        unknown = set(fields) - OVERRIDE_FIELDS
+        if unknown:
+            raise OverrideError(f"overrides.json: {name!r} has unknown fields {sorted(unknown)}")
+        if ("lat" in fields) != ("lng" in fields):
+            raise OverrideError(f"overrides.json: {name!r} needs both lat and lng")
+        if "lat" in fields and by_key[name]["type"] != "place":
+            raise OverrideError(f"overrides.json: {name!r} is not a place")
+        if "drop" in fields and ("keep" in fields or "merge" in fields):
+            raise OverrideError(f"overrides.json: {name!r} cannot be dropped and also kept or merged")
+
+
+def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> tuple[list[dict], dict, int]:
+    """The entities to publish after the editors' corrections, each one's edits, and the hand-placed places.
+
+    Each override is keyed by "type: name" as in entities.json, so it survives the renumbering
+    of ids when the extraction is re-run. Overrides are checked: a key that names no entity, an
+    unknown field, or a merge into an entity that is not published stops the build rather than
+    being skipped. `drop` (the reason) leaves an entity out and `keep: true` publishes a
+    proposed drop; `merge` names the entity this one belongs to, whose name, type and record
+    are kept while the mentions are pooled; `name`, `nameAr` and `description` replace the
+    extraction's; `lat` and `lng` place a place by hand.
+    """
+    by_key = {key(e): e for e in entities}
+    check_overrides(overrides, by_key)
+
+    def published(entity: dict) -> bool:
+        fields = overrides.get(key(entity), {})
+        if "drop" in fields or "merge" in fields:
+            return False
+        return fields.get("keep", False) or not dropped(entity)
+
+    kept = {key(e): e for e in entities if published(e)}
+    for name, fields in overrides.items():
+        if "merge" not in fields:
+            continue
+        target = kept.get(fields["merge"])
+        if target is None:
+            raise OverrideError(f"overrides.json: {name!r} merges into {fields['merge']!r}, which is not published")
+        pooled = aggregate(target["type"], target["mentions"] + by_key[name]["mentions"], paragraphs)
+        pooled.update({f: target[f] for f in ("id", "name_en", "name_ar", "record", "consolidation") if f in target})
+        kept[fields["merge"]] = pooled
+
+    edits = {kept[name]["id"]: fields for name, fields in overrides.items() if name in kept}
+    placed = sum(1 for fields in edits.values() if "lat" in fields)
+    return [kept[key(e)] for e in entities if key(e) in kept], edits, placed
+
+
+def build(inputs: dict) -> tuple[dict, dict]:
+    """memoir.json and memoir-passages.json, as data, from the pipeline's committed files."""
+    entities, geocoding, book = inputs["entities"], inputs["geocoding"], inputs["book"]
+    mentions, consolidation, page_map = inputs["mentions"], inputs["consolidation"], inputs["pageMap"]
+    paragraphs = {p["id"]: p for p in book["paragraphs"]}
+
+    kept, edits, placed = apply_overrides(entities, inputs["overrides"], paragraphs)
     items = []
     for entity in kept:
         # Organisations appear on the page only through the collection record they are linked to.
         if entity["type"] == "organisation" and not entity["record"]:
             continue
+        fields = edits.get(entity["id"], {})
         item = {
             "id": entity["id"],
             "type": entity["type"],
-            "name": entity["name_en"],
-            "nameAr": entity["name_ar"],
+            "name": fields.get("name", entity["name_en"]),
+            "nameAr": fields.get("nameAr", entity["name_ar"]),
             "mentions": len(entity["mentions"]),
             "pages": entity["printedPages"],
         }
         # The page describes people only; other descriptions stay in entities.json.
         if entity["type"] == "person":
-            item["description"] = entity["descriptions"][0]
+            item["description"] = fields.get("description", entity["descriptions"][0])
         if entity["record"]:
             item["record"] = entity["record"]
         years = sorted({int(m.group(1)) for d in entity["dates"] if (m := YEAR.match(d))})
@@ -60,7 +130,10 @@ def main() -> None:
             item["years"] = years
         if entity["type"] == "place":
             geo = geocoding.get(entity["name_en"]) or {}
-            if geo.get("result"):
+            if "lat" in fields:
+                # Placed by an editor: no OpenStreetMap object stands behind the point.
+                item.update(level=geo.get("level") or "city", lat=fields["lat"], lng=fields["lng"])
+            elif geo.get("result"):
                 item.update(
                     level=geo["level"],
                     lat=geo["result"]["lat"],
@@ -91,19 +164,54 @@ def main() -> None:
             "notFound": sum(1 for m in mentions if m["problems"]),
             "firstPass": sum(len(g["members"]) for g in consolidation["groups"]),
             "merges": sum(1 for g in consolidation["groups"] if len(g["members"]) > 1),
-            "drops": len(entities) - len(kept),
+            "drops": sum(1 for e in entities if dropped(e)),
             "entities": len(kept),
             "placesLocated": sum(1 for i in items if "lat" in i),
-            "placesByHand": sum(1 for g in geocoding.values() if g.get("queryByHand")),
+            "queriesByHand": sum(1 for g in geocoding.values() if g.get("queryByHand")),
+            "placesByHand": placed,
+            "corrections": len(inputs["overrides"]),
         },
         "counts": {t: counts[t] for t in TYPE_ORDER},
         "entities": items,
     }
-    TARGET.write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8", newline="\n")
-    print(f"{len(items)} entities ({dict(data['counts'])}) -> {TARGET.relative_to(HERE.parent.parent)}")
+    return data, build_passages(items, {e["id"]: e for e in kept}, book)
 
-    passages = build_passages(items, {e["id"]: e for e in kept}, book)
-    PASSAGES.write_text(json.dumps(passages, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+
+def load_inputs() -> dict:
+    # One row per page of the book, each from a page or half-spread of the scan.
+    with (HERE / "page-map.csv").open(encoding="utf-8", newline="") as file:
+        page_map = list(csv.DictReader(file))
+    overrides = json.loads(OVERRIDES.read_text(encoding="utf-8")) if OVERRIDES.exists() else {}
+    return {
+        "entities": json.loads((OUT / "entities.json").read_text(encoding="utf-8")),
+        "geocoding": json.loads((OUT / "geocoding.json").read_text(encoding="utf-8"))["places"],
+        "book": json.loads((HERE / "paragraphs.json").read_text(encoding="utf-8")),
+        "mentions": json.loads((OUT / "mentions.json").read_text(encoding="utf-8")),
+        "consolidation": json.loads((OUT / "consolidation.json").read_text(encoding="utf-8")),
+        "pageMap": page_map,
+        "overrides": overrides.get("entities", {}),
+    }
+
+
+def memoir_json(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False, indent="\t") + "\n"
+
+
+def passages_json(passages: dict) -> str:
+    return json.dumps(passages, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def main() -> None:
+    try:
+        data, passages = build(load_inputs())
+    except OverrideError as error:
+        sys.exit(str(error))
+    TARGET.write_text(memoir_json(data), encoding="utf-8", newline="\n")
+    print(
+        f"{len(data['entities'])} entities ({dict(data['counts'])}), {data['method']['corrections']} corrected by hand"
+        f" -> {TARGET.relative_to(HERE.parent.parent)}"
+    )
+    PASSAGES.write_text(passages_json(passages), encoding="utf-8", newline="\n")
     missing = sum(len(p["missing"]) for ps in passages["entities"].values() for p in ps)
     print(
         f"{sum(len(ps) for ps in passages['entities'].values())} passages in {len(passages['paragraphs'])} paragraphs,"

@@ -22,7 +22,9 @@
 		"drops": 10,
 		"entities": 458,
 		"placesLocated": 117,
-		"placesByHand": 11
+		"queriesByHand": 11,
+		"placesByHand": 2,
+		"corrections": 3
 	},
 	"counts": {
 		"person": 99,
@@ -1860,8 +1862,7 @@
 			],
 			"level": "city",
 			"lat": 52.504933,
-			"lng": 13.337123,
-			"osm": "relation/62422"
+			"lng": 13.337123
 		},
 		{
 			"id": "e0138",
@@ -2612,8 +2613,7 @@
 			"pages": [],
 			"level": "city",
 			"lat": 52.535716,
-			"lng": 13.424909,
-			"osm": "relation/62422"
+			"lng": 13.424909
 		},
 		{
 			"id": "e0191",

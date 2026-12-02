@@ -4,9 +4,10 @@ Reads paragraphs.json and extraction/mentions.json (see extract_entities.py)
 and writes:
 
 - extraction/entities.json: one entry per entity with all its mentions.
-- extraction/review.csv: one row per entity for a reviewer who reads Arabic,
-  with empty decision columns. UTF-8 with a byte-order mark, so Excel shows
-  the Arabic.
+- extraction/review.csv: one row per entity for a reviewer who reads Arabic.
+  UTF-8 with a byte-order mark, so Excel shows the Arabic. It is rewritten on
+  every run: a reviewer's decisions go into extraction/overrides.json, which
+  build_site_data.py applies (see the README).
 
 The first pass groups mentions by linked person or residence record when
 there is one, otherwise by type and English name; artwork links are kept for
@@ -28,7 +29,25 @@ from pathlib import Path
 HERE = Path(__file__).parent
 OUT = HERE / "extraction"
 TYPE_ORDER = ["person", "place", "organisation", "artwork", "exhibition"]
-REVIEW_COLUMNS = ["decision (keep / drop / merge)", "merge into id", "corrected name_en", "reviewer note"]
+REVIEW_HEADER = [
+    "id",
+    "type",
+    "name_en",
+    "name_ar",
+    "forms in the text",
+    "mentions",
+    "record",
+    "book pages",
+    "dates",
+    "places",
+    "description",
+    "uncertain",
+    "surface not found",
+    "model notes",
+    "consolidation",
+    "merged from",
+    "first passage",
+]
 
 
 def group_key(mention: dict) -> tuple[str, str]:
@@ -123,70 +142,57 @@ def consolidated(entities: list[dict], paragraphs: dict) -> list[dict] | None:
     return numbered(merged)
 
 
-def main() -> None:
-    paragraphs, mentions = load()
+def build(paragraphs: dict, mentions: list[dict]) -> tuple[list[dict], int]:
+    """The entities, consolidated when consolidation.json matches the first pass, and the first-pass count."""
     entities = first_pass(paragraphs, mentions)
-    first_count = len(entities)
-    entities = consolidated(entities, paragraphs) or entities
+    return consolidated(entities, paragraphs) or entities, len(entities)
 
-    (OUT / "entities.json").write_text(
-        json.dumps(entities, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-    )
 
-    with (OUT / "review.csv").open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(
+def entities_json(entities: list[dict]) -> str:
+    return json.dumps(entities, ensure_ascii=False, indent=1) + "\n"
+
+
+def review_rows(entities: list[dict], paragraphs: dict) -> list[list]:
+    rows: list[list] = [REVIEW_HEADER]
+    for item in entities:
+        first = paragraphs[item["mentions"][0]["paragraph_id"]]
+        consolidation = item.get("consolidation") or {}
+        proposal = ""
+        if consolidation.get("action") == "drop":
+            proposal = f"proposed drop: {consolidation['reason']}"
+        elif consolidation.get("reason"):
+            proposal = consolidation["reason"]
+        rows.append(
             [
-                "id",
-                "type",
-                "name_en",
-                "name_ar",
-                "forms in the text",
-                "mentions",
-                "record",
-                "book pages",
-                "dates",
-                "places",
-                "description",
-                "uncertain",
-                "surface not found",
-                "model notes",
-                "consolidation",
-                "merged from",
-                "first passage",
-                *REVIEW_COLUMNS,
+                item["id"],
+                item["type"],
+                item["name_en"],
+                item["name_ar"],
+                " | ".join(item["surfaces"]),
+                len(item["mentions"]),
+                item["record"] or "",
+                ", ".join(map(str, item["printedPages"])),
+                ", ".join(item["dates"]),
+                ", ".join(item["places"]),
+                item["descriptions"][0],
+                item["uncertain"] or "",
+                item["problems"] or "",
+                " | ".join(item["notes"]),
+                proposal,
+                " | ".join(consolidation.get("mergedFrom", [])),
+                f"{first['id']}: {first['text'][:300]}",
             ]
         )
-        for item in entities:
-            first = paragraphs[item["mentions"][0]["paragraph_id"]]
-            consolidation = item.get("consolidation") or {}
-            proposal = ""
-            if consolidation.get("action") == "drop":
-                proposal = f"proposed drop: {consolidation['reason']}"
-            elif consolidation.get("reason"):
-                proposal = consolidation["reason"]
-            writer.writerow(
-                [
-                    item["id"],
-                    item["type"],
-                    item["name_en"],
-                    item["name_ar"],
-                    " | ".join(item["surfaces"]),
-                    len(item["mentions"]),
-                    item["record"] or "",
-                    ", ".join(map(str, item["printedPages"])),
-                    ", ".join(item["dates"]),
-                    ", ".join(item["places"]),
-                    item["descriptions"][0],
-                    item["uncertain"] or "",
-                    item["problems"] or "",
-                    " | ".join(item["notes"]),
-                    proposal,
-                    " | ".join(consolidation.get("mergedFrom", [])),
-                    f"{first['id']}: {first['text'][:300]}",
-                    *[""] * len(REVIEW_COLUMNS),
-                ]
-            )
+    return rows
+
+
+def main() -> None:
+    paragraphs, mentions = load()
+    entities, first_count = build(paragraphs, mentions)
+
+    (OUT / "entities.json").write_text(entities_json(entities), encoding="utf-8", newline="\n")
+    with (OUT / "review.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        csv.writer(handle, lineterminator="\n").writerows(review_rows(entities, paragraphs))
 
     counts = Counter(e["type"] for e in entities)
     drops = sum(1 for e in entities if (e.get("consolidation") or {}).get("action") == "drop")

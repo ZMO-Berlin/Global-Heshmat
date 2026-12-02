@@ -7,6 +7,7 @@ Run from this directory (the scripts import each other by module name):
 Nothing here writes to extraction/, paragraphs.json or the site's memoir data.
 """
 
+import csv
 import json
 import tempfile
 import unittest
@@ -276,6 +277,109 @@ class BuildSiteDataTest(unittest.TestCase):
         first, second = passages["entities"]["e0001"]
         self.assertEqual(first, {"p": "p0001", "marks": [[4, 14]], "missing": []})
         self.assertEqual(second, {"p": "p0002", "marks": [[3, 8]], "missing": ["بيكارو"]})
+
+
+class OverridesTest(unittest.TestCase):
+    def setUp(self):
+        self.entities = build_review.first_pass(
+            PARAGRAPHS,
+            [
+                mention(),
+                mention(paragraph_id="p0002", surface="بيكار"),
+                mention(name_en="Gamal", surface="جمال", paragraph_id="p0002", description="Sculptor"),
+                mention(type="place", name_en="Cairo", surface="القاهرة"),
+                mention(type="place", name_en="Masr", surface="مصر", paragraph_id="p0002"),
+            ],
+        )
+        # A proposed drop, as consolidate.py marks one.
+        self.entities[1]["consolidation"] = {"action": "drop", "reason": "not a name"}
+
+    def apply(self, overrides):
+        return build_site_data.apply_overrides(self.entities, overrides, PARAGRAPHS)
+
+    def test_no_override_publishes_what_the_model_kept(self):
+        kept, edits, placed = self.apply({})
+        self.assertEqual([e["name_en"] for e in kept], ["Hussein Bicar", "Cairo", "Masr"])
+        self.assertEqual((edits, placed), ({}, 0))
+
+    def test_drop_and_keep(self):
+        kept, _, _ = self.apply({"person: Gamal": {"keep": True}, "place: Masr": {"drop": "duplicate of Cairo"}})
+        self.assertEqual([e["name_en"] for e in kept], ["Hussein Bicar", "Gamal", "Cairo"])
+
+    def test_merge_pools_mentions_and_keeps_the_target(self):
+        kept, _, _ = self.apply({"place: Masr": {"merge": "place: Cairo"}})
+        cairo = next(e for e in kept if e["type"] == "place")
+        self.assertEqual(len(kept), 2)
+        self.assertEqual((cairo["id"], cairo["name_en"]), ("e0003", "Cairo"))
+        self.assertEqual(cairo["surfaces"], ["القاهرة", "مصر"])
+        self.assertEqual(cairo["paragraphs"], ["p0001", "p0002"])
+        self.assertEqual(cairo["printedPages"], [12, 13])
+
+    def test_edits_are_keyed_by_the_published_id(self):
+        overrides = {
+            "person: Hussein Bicar": {"description": "Painter and teacher", "note": "from the book"},
+            "place: Cairo": {"lat": 30.04, "lng": 31.24},
+        }
+        _, edits, placed = self.apply(overrides)
+        self.assertEqual(edits["e0001"]["description"], "Painter and teacher")
+        self.assertEqual(placed, 1)
+
+    def test_invalid_overrides_stop_the_build(self):
+        for overrides in (
+            {"person: Nobody": {"drop": "x"}},
+            {"person: Hussein Bicar": {"descripton": "typo"}},
+            {"place: Cairo": {"lat": 30.04}},
+            {"person: Hussein Bicar": {"lat": 1, "lng": 2}},
+            {"place: Masr": {"drop": "x", "merge": "place: Cairo"}},
+            {"place: Masr": {"merge": "person: Gamal"}},
+        ):
+            with self.subTest(overrides=overrides), self.assertRaises(build_site_data.OverrideError):
+                self.apply(overrides)
+
+
+class SelectSectionsTest(unittest.TestCase):
+    def test_finished_sections_are_kept_unless_refreshed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            original = extract_entities.SECTIONS_OUT
+            extract_entities.SECTIONS_OUT = Path(folder)
+            try:
+                for sid, fingerprint in (("s01", {"v": 1}), ("s02", {"v": 0})):
+                    (Path(folder) / f"{sid}.json").write_text(json.dumps({"fingerprint": fingerprint}))
+                sections = [{"id": "s01"}, {"id": "s02"}, {"id": "s03"}]
+                todo, stale = extract_entities.select(sections, {"v": 1}, refresh=False)
+                self.assertEqual(([s["id"] for s in todo], stale), (["s03"], ["s02"]))
+                todo, stale = extract_entities.select(sections, {"v": 1}, refresh=True)
+                self.assertEqual(([s["id"] for s in todo], stale), (["s02", "s03"], []))
+            finally:
+                extract_entities.SECTIONS_OUT = original
+
+
+class RebuildTest(unittest.TestCase):
+    """The committed outputs are what the offline steps make from the committed inputs.
+
+    A correction typed into a generated file instead of overrides.json fails here, as does
+    a script change whose output was not regenerated.
+    """
+
+    def test_entities_and_review_sheet(self):
+        paragraphs, mentions = build_review.load()
+        with redirect_stdout(StringIO()):
+            entities, _ = build_review.build(paragraphs, mentions)
+        committed = (build_review.OUT / "entities.json").read_text(encoding="utf-8")
+        self.assertTrue(build_review.entities_json(entities) == committed, "entities.json differs from a rebuild")
+        with (build_review.OUT / "review.csv").open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.reader(handle))
+        expected = [[str(cell) for cell in row] for row in build_review.review_rows(entities, paragraphs)]
+        self.assertTrue(rows == expected, "review.csv differs from a rebuild")
+
+    def test_memoir_data(self):
+        data, passages = build_site_data.build(build_site_data.load_inputs())
+        committed = build_site_data.TARGET.read_text(encoding="utf-8")
+        self.assertTrue(build_site_data.memoir_json(data) == committed, "memoir.json differs from a rebuild")
+        committed = build_site_data.PASSAGES.read_text(encoding="utf-8")
+        self.assertTrue(
+            build_site_data.passages_json(passages) == committed, "memoir-passages.json differs from a rebuild"
+        )
 
 
 if __name__ == "__main__":

@@ -69,9 +69,10 @@
 			<h4>Places on the map</h4>
 			<p>
 				The model wrote a search query for each place and OpenStreetMap’s Nominatim service returned
-				coordinates; {method.placesByHand} queries were corrected by hand, and
-				{method.placesLocated} of {counts.place} places were located. Each is shown at a single point,
-				so a city or district stands at its centre and a street at one spot along it.
+				coordinates; {method.queriesByHand} queries were corrected by hand, and
+				{method.placesLocated} of {counts.place} places were located{#if method.placesByHand}; an
+					editor then moved {method.placesByHand} of them by hand{/if}. Each is shown at a single
+				point, so a city or district stands at its centre and a street at one spot along it.
 			</p>
 		</li>
 		<li class="pending">
@@ -80,6 +81,8 @@
 				Still to come: each name, its Arabic form, dates and links to this collection will be
 				checked against the book. Until then, how often a name occurs reflects how often the book
 				mentions it, not its importance in Heshmat’s life.
+				{#if method.corrections}So far an editor has corrected {method.corrections}
+					{method.corrections === 1 ? 'entry' : 'entries'} by hand.{/if}
 			</p>
 		</li>
 	</ol>

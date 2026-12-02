@@ -8,8 +8,11 @@ the same way everywhere; only the section to extract changes.
 Each section's answer is checked before it is kept: the paragraph must belong
 to the section, the quoted surface form must occur in that paragraph, and a
 linked record must exist in the catalogue. Results are written per section to
-extraction/sections/ (a re-run skips sections already done with the same
-model, effort and prompt), then merged into extraction/mentions.json.
+extraction/sections/, then merged into extraction/mentions.json. A re-run only
+extracts sections that have no result yet: one made with another model, effort,
+prompt or catalogue is kept and listed, and re-extracted only with --refresh or
+--sections, because a new extraction renumbers the entities and discards the
+consolidation and every correction keyed to it.
 
 Requires the `anthropic` package and ANTHROPIC_API_KEY.
 
@@ -208,6 +211,27 @@ def extract(client, system, section, effort) -> dict:
     return {"mentions": json.loads(text)["mentions"], "usage": response.usage.model_dump()}
 
 
+def select(sections: list[dict], fingerprint: dict, refresh: bool) -> tuple[list[dict], list[str]]:
+    """The sections to extract, and the ids of those kept although made with another fingerprint.
+
+    The fingerprint covers the whole prompt, catalogue included, so editing one record's
+    description changes it for every section. A finished section is therefore re-extracted
+    only when asked (`refresh`), never as a side effect of a catalogue edit.
+    """
+    todo, stale = [], []
+    for section in sections:
+        path = SECTIONS_OUT / f"{section['id']}.json"
+        if not path.exists():
+            todo.append(section)
+        elif json.loads(path.read_text(encoding="utf-8"))["fingerprint"] != fingerprint:
+            if refresh:
+                todo.append(section)
+            else:
+                stale.append(section["id"])
+        # Otherwise the section is done with this very prompt.
+    return todo, stale
+
+
 def main() -> None:
     # Imported where it is used, so the pure helpers can be imported (and tested) without the SDK.
     import anthropic
@@ -216,6 +240,9 @@ def main() -> None:
     parser.add_argument("--sections", nargs="*", help="section ids (default: all)")
     parser.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh"])
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--refresh", action="store_true", help="re-extract sections made with another prompt or catalogue"
+    )
     args = parser.parse_args()
 
     book = json.loads((HERE / "paragraphs.json").read_text(encoding="utf-8"))
@@ -236,13 +263,17 @@ def main() -> None:
 
     wanted = [s for s in book["sections"] if not args.sections or s["id"] in args.sections]
     SECTIONS_OUT.mkdir(parents=True, exist_ok=True)
-    todo = []
-    for section in wanted:
-        path = SECTIONS_OUT / f"{section['id']}.json"
-        if path.exists() and json.loads(path.read_text(encoding="utf-8"))["fingerprint"] == fingerprint:
-            continue
-        todo.append(section)
+    todo, stale = select(wanted, fingerprint, refresh=args.refresh or bool(args.sections))
+    if stale:
+        print(
+            f"{len(stale)} sections were extracted with another prompt, catalogue or model and are kept: "
+            f"{' '.join(stale)}. Re-extracting renumbers the entities and discards the consolidation; "
+            "pass --refresh, or name the sections with --sections, to re-extract them."
+        )
     print(f"{len(todo)} of {len(wanted)} sections to extract with {MODEL} (effort {args.effort})")
+    if not todo:
+        merge(book)
+        return
 
     client = anthropic.Anthropic()
     failures = []

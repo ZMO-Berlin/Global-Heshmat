@@ -1,11 +1,10 @@
 # Third-party packages imported by the scripts in this directory; everything
-# else is the Python standard library (3.11+). No lower bounds are pinned:
-# the versions used for the October 2026 run were not recorded.
+# else is the Python standard library (3.11+). Pinned on 2 December 2026 to the
+# then latest releases (installed and imported); the October 2026 run predates
+# the pins and its versions were not recorded. test_pipeline.py needs neither.
 #
 # anthropic: extract_entities.py, consolidate.py, geocode.py. They call
-# messages.stream with `output_config` (effort and JSON-schema output), so an
-# SDK release recent enough to accept that parameter is needed.
-anthropic
-# pymupdf: split_spreads.py only. Imported as `pymupdf`, the module name
-# PyMuPDF uses since its 1.24 series (older releases only provide `fitz`).
-pymupdf
+# messages.stream with `output_config` (effort and JSON-schema output).
+anthropic==2.16.0
+# pymupdf: split_spreads.py only, imported as `pymupdf`.
+pymupdf==2.2
