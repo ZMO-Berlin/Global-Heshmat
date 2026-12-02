@@ -6,7 +6,14 @@
 	import type { FeatureCollection } from '#lib/utils/geojson.js';
 	import { X } from '@lucide/svelte';
 
-	let { places }: { places: MemoirEntity[] } = $props();
+	let {
+		places,
+		onselect
+	}: {
+		places: MemoirEntity[];
+		/** A place was chosen on the map. */
+		onselect?: (place: MemoirEntity) => void;
+	} = $props();
 
 	let container: HTMLDivElement;
 	let handle: MapHandle | undefined;
@@ -17,6 +24,20 @@
 	let popupContent = $state<HTMLDivElement>();
 	let selected = $state<MemoirEntity>();
 	let popup: Maplibre.Popup | undefined;
+	let map: Maplibre.Map | undefined;
+
+	function open(place: MemoirEntity) {
+		if (!map || !popup || place.lng === undefined || place.lat === undefined) return;
+		selected = place;
+		popup.setLngLat([place.lng, place.lat]).setDOMContent(popupContent!).addTo(map);
+	}
+
+	/** Point to a place chosen outside the map; places that are not drawn close the popup. */
+	export function show(id: string | undefined) {
+		const place = places.find((p) => p.id === id);
+		if (place) open(place);
+		else popup?.remove();
+	}
 
 	const css = (name: string) =>
 		getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -36,6 +57,7 @@
 	}
 
 	function install(instance: Maplibre.Map, maplibregl: typeof Maplibre) {
+		map = instance;
 		instance.addSource('places', { type: 'geojson', data: geojson() });
 		instance.addLayer({
 			id: 'places',
@@ -61,8 +83,8 @@
 			const feature = event.features?.[0];
 			const place = feature && byId.get(String(feature.properties.id));
 			if (!place) return;
-			selected = place;
-			popup!.setLngLat([place.lng!, place.lat!]).setDOMContent(popupContent!).addTo(instance);
+			open(place);
+			onselect?.(place);
 		});
 		instance.on('mouseenter', 'places', () => (instance.getCanvas().style.cursor = 'pointer'));
 		instance.on('mouseleave', 'places', () => (instance.getCanvas().style.cursor = ''));

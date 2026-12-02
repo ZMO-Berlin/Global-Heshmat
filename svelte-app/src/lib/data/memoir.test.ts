@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { entryByKey } from './entries.js';
 import {
@@ -19,6 +20,7 @@ import {
 	splitPlaces,
 	unrecordedWorks
 } from './memoir-view.js';
+import { namedWith } from './memoir-named-with.js';
 import type { Entry } from '#lib/utils/collection.js';
 
 let next = 0;
@@ -220,5 +222,71 @@ describe('labels', () => {
 		expect(pageLabel([1, 2, 3, 4, 5, 6, 7])).toBe('pp. 1, 2, 3, 4, 5 and 2 more');
 		expect(mentionLabel({ mentions: 1, pages: [] })).toBe('1 mention');
 		expect(mentionLabel({ mentions: 2, pages: [3, 4] })).toBe('2 mentions · pp. 3, 4');
+	});
+});
+
+describe('namedWith', () => {
+	const passage = (p: string) => ({ p, marks: [] as [number, number][], missing: [] });
+	const paragraph = (pages: number[]) => ({ section: 's01', pages, text: '' });
+	const cairo = entity({ id: 'cairo', type: 'place', name: 'Cairo' });
+	const rome = entity({ id: 'rome', type: 'place', name: 'Rome' });
+	const zaki = entity({ id: 'zaki', type: 'person', name: 'Zaki', mentions: 9 });
+	const amal = entity({ id: 'amal', type: 'person', name: 'Amal', mentions: 1 });
+	const show = entity({ id: 'show', type: 'exhibition', name: 'Show' });
+	const statue = entity({ id: 'statue', type: 'artwork', name: 'Statue' });
+	const ministry = entity({ id: 'ministry', type: 'organisation', name: 'Ministry' });
+	const passages = {
+		paragraphs: {
+			p0001: paragraph([3]),
+			p0002: paragraph([4, 5]),
+			p0003: paragraph([]),
+			p0009: paragraph([9])
+		},
+		entities: {
+			cairo: [passage('p0001'), passage('p0002'), passage('p0003')],
+			rome: [passage('p0009')],
+			zaki: [passage('p0002'), passage('p0009')],
+			amal: [passage('p0001'), passage('p0002')],
+			show: [passage('p0003')],
+			statue: [passage('p0009')],
+			ministry: [passage('p0001')]
+		}
+	};
+	const all = [cairo, rome, zaki, amal, show, statue, ministry];
+
+	it('lists people, exhibitions and works named in the same paragraphs, in reading order', () => {
+		const found = namedWith('cairo', passages, all);
+		// Amal is named with Cairo first (p0001), though Zaki is named more often overall.
+		expect(found.person.map((c) => c.entity.name)).toEqual(['Amal', 'Zaki']);
+		expect(found.person[0]).toMatchObject({ pages: [3, 4, 5], passages: 2 });
+		expect(found.person[1]).toMatchObject({ pages: [4, 5], passages: 1 });
+		// A shared paragraph without a printed page still counts.
+		expect(found.exhibition).toMatchObject([{ entity: show, pages: [], passages: 1 }]);
+		// Rome's statue shares no paragraph with Cairo; places and organisations are not listed.
+		expect(found.artwork).toEqual([]);
+	});
+
+	it('finds nothing for a name without passages', () => {
+		expect(namedWith('nowhere', passages, all)).toEqual({
+			person: [],
+			exhibition: [],
+			artwork: []
+		});
+	});
+
+	it('agrees with the published passages', () => {
+		const published = JSON.parse(
+			readFileSync(new URL('./memoir-passages.json', import.meta.url), 'utf8')
+		) as Parameters<typeof namedWith>[1];
+		for (const place of ofType('place')) {
+			const own = new Set((published.entities[place.id] ?? []).map((p) => p.p));
+			for (const list of Object.values(namedWith(place.id, published, memoirEntities)))
+				for (const { entity, passages } of list) {
+					const shared = published.entities[entity.id].filter((p) => own.has(p.p));
+					expect(new Set(shared.map((p) => p.p)).size, `${place.name} / ${entity.name}`).toBe(
+						passages
+					);
+				}
+		}
 	});
 });

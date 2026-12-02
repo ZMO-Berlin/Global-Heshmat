@@ -95,3 +95,18 @@ export function personExcerpt(person: Person): string {
 	const { text, truncated } = excerptParts(person);
 	return truncated ? text + '…' : text;
 }
+
+/**
+ * The figures behind the People groups overview: profiles, the groups they
+ * fall in, and how many of them name collection records (and how many links
+ * that makes, a record named by two profiles counting twice).
+ */
+export function circleCounts(items: readonly Person[]) {
+	const linked = items.filter((person) => person.relatedEntries.length > 0);
+	return {
+		profiles: items.length,
+		groups: new Set(items.flatMap((person) => person.groups)).size,
+		linkedProfiles: linked.length,
+		links: linked.reduce((sum, person) => sum + person.relatedEntries.length, 0)
+	};
+}
