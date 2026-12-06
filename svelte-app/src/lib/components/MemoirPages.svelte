@@ -4,14 +4,17 @@
 	// A name's book pages, each a button that opens the passage on that page
 	// (the dialog's previous / next buttons reach the pages not shown). A name
 	// found only in the front or back matter has passages but no printed page:
-	// one "passage" button opens them.
+	// one "passage" button opens them. `unpaged` adds that button after the page
+	// numbers too, for a list that also reaches a passage with no printed page.
 	let {
 		entity,
 		shown = 5,
+		unpaged = false,
 		onopen
 	}: {
 		entity: MemoirName;
 		shown?: number;
+		unpaged?: boolean;
 		onopen: OpenPassage;
 	} = $props();
 
@@ -35,6 +38,13 @@
 				onclick={(event) => onopen(entity, entity.pages[shown], event.currentTarget)}
 			>
 				{rest} more
+			</button>{/if}{#if unpaged}<button
+				type="button"
+				class="page-ref"
+				aria-label="Passage without a printed page naming {entity.name}"
+				onclick={(event) => onopen(entity, 0, event.currentTarget)}
+			>
+				passage
 			</button>{/if}
 	</span>{:else if entity.mentions}<button
 		type="button"

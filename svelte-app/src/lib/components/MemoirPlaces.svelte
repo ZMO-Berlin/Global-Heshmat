@@ -2,12 +2,11 @@
 	import { onMount } from 'svelte';
 	import MemoirPages from './MemoirPages.svelte';
 	import { ofType, type MemoirEntity } from '#lib/data/memoir.js';
+	import type { OpenPassage } from '#lib/data/memoir-text.js';
 	import { splitPlaces } from '#lib/data/memoir-view.js';
 	import { countLabel } from '#lib/utils/text.js';
 
-	let {
-		onopen
-	}: { onopen: (entity: MemoirEntity, page: number, opener: HTMLButtonElement) => void } = $props();
+	let { onopen }: { onopen: OpenPassage } = $props();
 
 	const { places, mapped, wider } = splitPlaces(ofType('place'));
 	const byName = [...places].sort((a, b) => a.name.localeCompare(b.name, 'en'));

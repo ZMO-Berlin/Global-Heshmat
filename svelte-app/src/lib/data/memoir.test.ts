@@ -258,12 +258,52 @@ describe('namedWith', () => {
 		const found = namedWith('cairo', passages, all);
 		// Amal is named with Cairo first (p0001), though Zaki is named more often overall.
 		expect(found.person.map((c) => c.entity.name)).toEqual(['Amal', 'Zaki']);
-		expect(found.person[0]).toMatchObject({ pages: [3, 4, 5], passages: 2 });
+		expect(found.person[0]).toMatchObject({
+			pages: [3, 4, 5],
+			passages: 2,
+			paragraphAt: { 3: 'p0001', 4: 'p0002', 5: 'p0002' }
+		});
 		expect(found.person[1]).toMatchObject({ pages: [4, 5], passages: 1 });
-		// A shared paragraph without a printed page still counts.
-		expect(found.exhibition).toMatchObject([{ entity: show, pages: [], passages: 1 }]);
+		// A shared paragraph without a printed page still counts, and is opened under 0.
+		expect(found.exhibition).toMatchObject([
+			{ entity: show, pages: [], passages: 1, paragraphAt: { 0: 'p0003' } }
+		]);
 		// Rome's statue shares no paragraph with Cairo; places and organisations are not listed.
 		expect(found.artwork).toEqual([]);
+	});
+
+	it('opens each page at the first paragraph naming both, not the first naming either', () => {
+		const found = namedWith(
+			'cairo',
+			{
+				paragraphs: {
+					p0001: paragraph([7]),
+					p0002: paragraph([7, 8]),
+					p0003: paragraph([]),
+					p0004: paragraph([8]),
+					p0005: paragraph([])
+				},
+				entities: {
+					cairo: [passage('p0002'), passage('p0004'), passage('p0005')],
+					zaki: [
+						passage('p0001'),
+						passage('p0002'),
+						passage('p0003'),
+						passage('p0004'),
+						passage('p0005')
+					]
+				}
+			},
+			all
+		);
+		expect(found.person).toMatchObject([
+			{
+				entity: zaki,
+				pages: [7, 8],
+				passages: 3,
+				paragraphAt: { 7: 'p0002', 8: 'p0002', 0: 'p0005' }
+			}
+		]);
 	});
 
 	it('finds nothing for a name without passages', () => {
@@ -281,11 +321,17 @@ describe('namedWith', () => {
 		for (const place of ofType('place')) {
 			const own = new Set((published.entities[place.id] ?? []).map((p) => p.p));
 			for (const list of Object.values(namedWith(place.id, published, memoirEntities)))
-				for (const { entity, passages } of list) {
+				for (const { entity, pages, passages, paragraphAt } of list) {
+					const label = `${place.name} / ${entity.name}`;
 					const shared = published.entities[entity.id].filter((p) => own.has(p.p));
-					expect(new Set(shared.map((p) => p.p)).size, `${place.name} / ${entity.name}`).toBe(
-						passages
-					);
+					expect(new Set(shared.map((p) => p.p)).size, label).toBe(passages);
+					// Every page button opens the first shared paragraph printed on that page.
+					for (const page of pages) {
+						const first = shared.find((p) => published.paragraphs[p.p].pages.includes(page));
+						expect(paragraphAt[page], `${label}, p. ${page}`).toBe(first?.p);
+					}
+					const unpaged = shared.find((p) => !published.paragraphs[p.p].pages.length);
+					expect(paragraphAt[0], label).toBe(unpaged?.p);
 				}
 		}
 	});

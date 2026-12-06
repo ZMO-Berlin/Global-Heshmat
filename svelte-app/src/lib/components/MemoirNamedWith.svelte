@@ -1,7 +1,7 @@
 <script lang="ts">
 	import MemoirPages from './MemoirPages.svelte';
 	import { memoirEntities, type MemoirEntity } from '#lib/data/memoir.js';
-	import { loadPassages, type MemoirPassages } from '#lib/data/memoir-text.js';
+	import { loadPassages, type MemoirPassages, type OpenPassage } from '#lib/data/memoir-text.js';
 	import { namedWith, NAMED_WITH_TYPES, type NamedWithType } from '#lib/data/memoir-named-with.js';
 	import { countLabel } from '#lib/utils/text.js';
 
@@ -16,7 +16,7 @@
 		place: MemoirEntity;
 		/** A one-line summary for the page to announce. */
 		status?: string;
-		onopen: (entity: MemoirEntity, page: number, opener: HTMLButtonElement) => void;
+		onopen: OpenPassage;
 	} = $props();
 
 	let passages = $state<MemoirPassages>();
@@ -75,9 +75,15 @@
 			{#if found[type].length}
 				<h5>{headings[type]} <span class="type-count">{found[type].length}</span></h5>
 				<ul>
-					{#each found[type] as { entity, pages } (entity.id)}<li>
+					<!-- Each button opens the shared paragraph, not the name's first on that page. -->
+					{#each found[type] as { entity, pages, paragraphAt } (entity.id)}<li>
 							<span class="name" dir="auto">{entity.name}</span>
-							<MemoirPages entity={{ ...entity, pages }} shown={6} {onopen} />
+							<MemoirPages
+								entity={{ ...entity, pages }}
+								shown={6}
+								unpaged={pages.length > 0 && 0 in paragraphAt}
+								onopen={(_, page, opener) => onopen(entity, page, opener, paragraphAt[page])}
+							/>
 						</li>{/each}
 				</ul>
 			{/if}

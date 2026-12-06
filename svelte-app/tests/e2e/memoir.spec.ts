@@ -317,3 +317,43 @@ test('choosing a place lists who and what the book names in the same passages', 
 	}
 	await accessible(page);
 });
+
+test('a page number beside a place opens the paragraph naming both', async ({ page }) => {
+	// A name whose first paragraph on a shared page does not name the place, so
+	// the dialog must skip it. Found in the data; without one there is nothing to check.
+	const pagesOf = (p: string) => passages.paragraphs[p].pages;
+	const kinds = ['person', 'exhibition', 'artwork'];
+	const find = () => {
+		for (const place of ofType('place')) {
+			const own = new Set((passages.entities[place.id] ?? []).map((p) => p.p));
+			for (const name of memoir.entities.filter((e) => kinds.includes(e.type))) {
+				const list = passages.entities[name.id] ?? [];
+				const shared = list.filter((p) => own.has(p.p));
+				// The list shows six page buttons before "more".
+				const pages = [...new Set(shared.flatMap((p) => pagesOf(p.p)))]
+					.sort((a, b) => a - b)
+					.slice(0, 6);
+				for (const printed of pages) {
+					const first = list.findIndex((p) => pagesOf(p.p).includes(printed));
+					const at = list.findIndex((p) => own.has(p.p) && pagesOf(p.p).includes(printed));
+					if (first !== at) return { place, name, printed, at, total: list.length };
+				}
+			}
+		}
+	};
+	const found = find();
+	test.skip(!found, 'no name has an unshared paragraph first on a shared page');
+	const { place, name, printed, at, total } = found!;
+
+	await page.goto('/memoir/');
+	await expect(page.getByRole('navigation', { name: 'Pages of people' })).toBeVisible();
+	await page.getByRole('combobox', { name: 'Place', exact: true }).selectOption(place.id);
+	await page
+		.locator('#places .named-with')
+		.getByRole('button', { name: `Page ${printed}: passage naming ${name.name}`, exact: true })
+		.click();
+	const dialog = page.getByRole('dialog', { name: name.name });
+	await expect(
+		dialog.getByRole('navigation', { name: `Passages naming ${name.name}` }).getByRole('status')
+	).toHaveText(`Passage ${at + 1} of ${total}`);
+});
