@@ -11,6 +11,11 @@ export interface CoMention {
 	pages: number[];
 	/** How many paragraphs name both. */
 	passages: number;
+	/**
+	 * The paragraph each page button opens: the first shared paragraph on that
+	 * printed page, and under 0 the first shared one with no printed page.
+	 */
+	paragraphAt: Record<number, string>;
 }
 
 /** What the cross-filter lists beside a place: who and what, not other places. */
@@ -40,20 +45,32 @@ export function namedWith(
 			...new Set((passages.entities[entity.id] ?? []).map((p) => p.p).filter((p) => own.has(p)))
 		].sort();
 		if (!shared.length) continue;
-		const pages = [...new Set(shared.flatMap((p) => passages.paragraphs[p]?.pages ?? []))].sort(
-			(a, b) => a - b
-		);
+		const paragraphAt: Record<number, string> = {};
+		for (const p of shared) {
+			const printed = passages.paragraphs[p]?.pages ?? [];
+			for (const page of printed.length ? printed : [0]) paragraphAt[page] ??= p;
+		}
+		const pages = Object.keys(paragraphAt)
+			.map(Number)
+			.filter((page) => page > 0)
+			.sort((a, b) => a - b);
 		result[entity.type as NamedWithType].push({
 			entity,
 			pages,
 			passages: shared.length,
+			paragraphAt,
 			first: shared[0]
 		});
 	}
 	const inOrder = (list: (CoMention & { first: string })[]) =>
 		list
 			.sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0))
-			.map(({ entity, pages, passages }) => ({ entity, pages, passages }));
+			.map(({ entity, pages, passages, paragraphAt }) => ({
+				entity,
+				pages,
+				passages,
+				paragraphAt
+			}));
 	return {
 		person: inOrder(result.person),
 		exhibition: inOrder(result.exhibition),

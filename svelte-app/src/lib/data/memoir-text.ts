@@ -48,4 +48,10 @@ export function loadPassages(): Promise<MemoirPassages> {
 	return passages;
 }
 
-export type OpenPassage = (name: MemoirName, page: number, opener: HTMLButtonElement) => void;
+/** Opens the passage dialog at `page` (0: no printed page), or at `paragraph` when given. */
+export type OpenPassage = (
+	name: MemoirName,
+	page: number,
+	opener: HTMLButtonElement,
+	paragraph?: string
+) => void;

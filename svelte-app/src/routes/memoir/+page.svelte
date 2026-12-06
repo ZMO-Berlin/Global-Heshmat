@@ -9,14 +9,19 @@
 	import MemoirMethod from '#lib/components/MemoirMethod.svelte';
 	import { tick } from 'svelte';
 	import { memoirBook as book, memoirCounts as counts } from '#lib/data/memoir.js';
-	import type { MemoirName } from '#lib/data/memoir-text.js';
+	import type { MemoirName, OpenPassage } from '#lib/data/memoir-text.js';
 	import { bookStructuredData } from '#lib/utils/structured-data.js';
 
 	// The passage dialog for a page number; closing it returns focus to that button
 	// (Safari does not focus a clicked button, so the dialog cannot rely on it).
-	let reading = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
-	const openPassage = (entity: MemoirName, page: number, opener: HTMLButtonElement) =>
-		(reading = { entity, page, opener });
+	let reading = $state<{
+		entity: MemoirName;
+		page: number;
+		opener: HTMLButtonElement;
+		paragraph?: string;
+	}>();
+	const openPassage: OpenPassage = (entity, page, opener, paragraph) =>
+		(reading = { entity, page, opener, paragraph });
 	async function closePassage() {
 		const opener = reading?.opener;
 		reading = undefined;
@@ -70,6 +75,7 @@
 {#if reading}<MemoirPassage
 		entity={reading.entity}
 		page={reading.page}
+		paragraph={reading.paragraph}
 		doi={book.doi}
 		onclose={closePassage}
 	/>{/if}

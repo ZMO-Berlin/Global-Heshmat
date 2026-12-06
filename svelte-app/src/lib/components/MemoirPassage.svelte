@@ -7,15 +7,19 @@
 	import { excerptRanges, segments } from '#lib/utils/passage.js';
 
 	// The passages of the autobiography that name one entity, opened at the first
-	// one on the page the reader chose; previous / next walk through the rest.
+	// one on the page the reader chose (or at the paragraph chosen, when the
+	// opener knows which); previous / next walk through the rest.
 	let {
 		entity,
 		page,
+		paragraph: chosen,
 		doi,
 		onclose
 	}: {
 		entity: MemoirName;
 		page: number;
+		/** The paragraph to open at, if it is one of the entity's; takes priority over `page`. */
+		paragraph?: string;
 		/** The book's open-access scan, cited by the passage. */
 		doi: string;
 		onclose: () => void;
@@ -31,9 +35,10 @@
 		loadPassages()
 			.then((loaded) => {
 				const list = loaded.entities[entity.id] ?? [];
+				const at = chosen ? list.findIndex((p) => p.p === chosen) : -1;
 				index = Math.max(
 					0,
-					list.findIndex((p) => loaded.paragraphs[p.p].pages.includes(page))
+					at >= 0 ? at : list.findIndex((p) => loaded.paragraphs[p.p].pages.includes(page))
 				);
 				data = loaded;
 			})

@@ -2,6 +2,7 @@
 	import { X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { trapFocus } from '#lib/utils/focus-trap.js';
+	import { portal } from '#lib/utils/portal.js';
 
 	// Generic modal chrome: backdrop, centered card, title bar + close button,
 	// and a scrollable body slot. Open state lives in the caller (the browse
@@ -30,10 +31,12 @@
 {#if open}
 	<!-- Backdrop click-to-close is a pointer convenience; the keyboard path is
 	     the close button (focused on open) and the caller's Escape handler
-	     (the layout's for About, MemoirPassage's own for a passage). -->
+	     (the layout's for About, MemoirPassage's own for a passage). The overlay
+	     moves to <body>: a Memoir passage opens from inside the entry panel,
+	     whose transform and z-index would otherwise confine it. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="modal-overlay" onclick={handleOverlayClick}>
+	<div class="modal-overlay" onclick={handleOverlayClick} use:portal>
 		<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby={titleId} use:trapFocus>
 			<div class="modal-header">
 				<h2 id={titleId}>{title}</h2>
@@ -123,15 +126,6 @@
 		text-decoration-color: var(--color-primary-text);
 	}
 
-	.modal-body :global(.impressum) {
-		margin-top: var(--space-7);
-		padding-top: var(--space-5-5);
-		border-top: 1px solid var(--color-border);
-		font-size: var(--text-base);
-		color: var(--color-text-muted);
-		line-height: var(--leading-relaxed);
-	}
-
 	/* Editorial section heading: serif h3 with a short accent rule below,
 	   echoing the entry detail panel's h2 treatment so the modal feels like the same artefact. */
 	.modal-body :global(h3) {
@@ -151,34 +145,6 @@
 		background: var(--color-accent);
 		margin-top: var(--space-1-5);
 		border-radius: 1px;
-	}
-
-	.modal-body :global(.videos) {
-		margin-top: var(--space-3);
-	}
-
-	.modal-body :global(.videos a) {
-		display: flex;
-		align-items: center;
-		min-height: 44px;
-		margin: var(--space-2) 0;
-		padding: var(--space-2-5) var(--space-4);
-		background: var(--color-surface-warm);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		text-decoration: none;
-		font-size: var(--text-base);
-		font-weight: var(--weight-medium);
-		transition:
-			background-color var(--duration-base) var(--ease-out),
-			border-color var(--duration-base) var(--ease-out),
-			color var(--duration-base) var(--ease-out);
-	}
-
-	.modal-body :global(.videos a:hover) {
-		background: var(--color-accent-light);
-		border-color: var(--color-accent);
-		color: var(--color-accent-text);
 	}
 
 	@media (max-width: 600px) {

@@ -45,18 +45,19 @@
 </div>
 
 <style>
-	/* Above the map (--z-map), its status overlay and the legend (--z-legend)
-	   and the entry detail panel, but below modals, so the message is not
-	   obscured. It spans only the area between the filter bar and the footer,
-	   so the header, filter bar and footer stay usable and the visitor can
-	   navigate straight out. */
+	/* Just above the map (--z-map), its status overlay, the legend (--z-legend)
+	   and the entry detail panel (--z-detail), so the message is not obscured,
+	   but below the filter bar (--z-filter): the search results open inside the
+	   bar's stacking context and must stay above this screen. It spans only the
+	   area between the filter bar and the footer, so the header, filter bar and
+	   footer stay usable and the visitor can navigate straight out. */
 	.error-screen {
 		position: fixed;
 		top: calc(var(--header-height) + var(--filter-height));
 		bottom: var(--footer-height);
 		left: 0;
 		right: 0;
-		z-index: calc(var(--z-modal) - 1);
+		z-index: calc(var(--z-detail) + 1);
 		display: grid;
 		place-items: center;
 		padding: var(--space-6);

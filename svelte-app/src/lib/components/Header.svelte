@@ -153,11 +153,12 @@
 	}
 
 	/* Call-to-action variant: filled accent, sentence-case so the longer
-	   appeal label reads as an invitation rather than a nav control. */
+	   appeal label reads as an invitation rather than a nav control. Ink, not
+	   white, on the accent: white reads at only 3.24:1 (as on FieldbookCount). */
 	.header-btn-cta {
 		background: var(--color-accent);
 		border-color: var(--color-accent);
-		color: var(--color-on-dark);
+		color: var(--color-ink);
 		text-transform: none;
 		letter-spacing: var(--tracking-wide);
 	}
@@ -165,7 +166,7 @@
 	.header-btn-cta:hover {
 		background: var(--color-accent);
 		border-color: var(--color-accent);
-		color: var(--color-on-dark);
+		color: var(--color-ink);
 		opacity: 0.9;
 	}
 
