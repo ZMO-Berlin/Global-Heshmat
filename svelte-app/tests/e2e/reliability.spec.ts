@@ -157,6 +157,28 @@ test('saved albums serve reading images offline and report eviction accurately',
 	expect(doubled.saved).toBeGreaterThan(0);
 	expect(doubled.doubled).toBe(0);
 	await workerReady(page);
+	// Online, a full-size image still comes from the network, not from the
+	// saved reading-size copy that stands in for it offline. The save header
+	// takes the network's copy past the saved album, to compare with.
+	const online = await page.evaluate(async () => {
+		const saved = await caches.open('saved-albums-v1');
+		const readings = (await saved.keys())
+			.map((request) => new URL(request.url))
+			.filter((url) => url.pathname.startsWith('/images/web/'));
+		return Promise.all(
+			readings.map(async (web) => {
+				const full = web.pathname.replace('/images/web/', '/images/full/') + web.search;
+				const size = (response: Response | undefined) => response!.blob().then((b) => b.size);
+				return {
+					reading: await size(await saved.match(web.href)),
+					network: await size(await fetch(full, { headers: { 'X-Heshmat-Save': '1' } })),
+					served: await size(await fetch(full))
+				};
+			})
+		);
+	});
+	expect(online.some(({ reading, network }) => reading !== network)).toBe(true);
+	for (const { network, served } of online) expect(served).toBe(network);
 	await context.setOffline(true);
 	await page.reload();
 	await page.getByRole('button', { name: 'View image full screen', exact: true }).click();

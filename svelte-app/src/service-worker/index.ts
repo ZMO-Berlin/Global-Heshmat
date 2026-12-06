@@ -113,17 +113,24 @@ registerRoute(
 		// Saving an album: the page stores the response itself, so keep it out
 		// of the image cache rather than store the image twice.
 		if (request.headers.has(SAVE_REQUEST_HEADER)) return fetch(request);
-		// Explicitly saved albums first; offline, a larger or intermediate
-		// variant falls back to the saved reading-size copy of the same image.
-		if (await caches.has(SAVED_ALBUMS)) {
-			const saved = await caches.open(SAVED_ALBUMS);
+		// Explicitly saved albums first, but only the exact file: online, the
+		// lightbox's full-size image must not be swapped for the reading size.
+		const saved = (await caches.has(SAVED_ALBUMS)) ? await caches.open(SAVED_ALBUMS) : undefined;
+		const exact = await saved?.match(request);
+		if (exact) return exact;
+		try {
+			return await (url.searchParams.has('v')
+				? versionedImages.handle({ request, event })
+				: fetch(request));
+		} catch (error) {
+			// Offline: a larger or intermediate variant falls back to the saved
+			// reading-size copy of the same image.
 			const reading = url.pathname.replace(/\/images\/(?:preview|full)\//, '/images/web/');
-			const match =
-				(await saved.match(request)) ??
-				(reading === url.pathname ? undefined : await saved.match(reading + url.search));
-			if (match) return match;
+			const fallback =
+				reading === url.pathname ? undefined : await saved?.match(reading + url.search);
+			if (fallback) return fallback;
+			throw error;
 		}
-		return url.searchParams.has('v') ? versionedImages.handle({ request, event }) : fetch(request);
 	}
 );
 // Content-hashed URLs: one stable cache, pruned by age and count, instead of
