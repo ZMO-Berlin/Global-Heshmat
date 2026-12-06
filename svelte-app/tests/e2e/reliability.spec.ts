@@ -97,6 +97,16 @@ test('404 recovery opens the real collection', async ({ page }) => {
 	await expect(page.locator('.collection-page')).toBeVisible();
 	await expect(page).toHaveURL(/\/collection\//);
 });
+test('search results open above the 404 screen', async ({ page }) => {
+	await page.goto('/artworks/not-a-real-record/');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await page.getByRole('combobox', { name: 'Search the collection', exact: true }).fill(haude.name);
+	const option = page.getByRole('listbox').getByRole('option').first();
+	await expect(option).toContainText(haude.name);
+	// A real click: it fails if the error screen intercepts the pointer.
+	await option.click();
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
+});
 test('citation export, comparison and fieldbook persist without fabricating metadata', async ({
 	page
 }) => {
