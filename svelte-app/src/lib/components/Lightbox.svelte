@@ -5,6 +5,7 @@
 	import MediaImage from './MediaImage.svelte';
 	import { imageAlt, mediaId } from '#lib/utils/collection.js';
 	import { trapFocus } from '#lib/utils/focus-trap.js';
+	import { portal } from '#lib/utils/portal.js';
 	import { onMount, onDestroy } from 'svelte';
 
 	let {
@@ -82,9 +83,6 @@
 	}
 
 	onMount(() => {
-		// Teleport to document.body so that the entry panel's CSS transform
-		// does not create a containing block that breaks position:fixed.
-		document.body.appendChild(overlayEl);
 		document.addEventListener('keydown', handleKeydown);
 		document.body.style.overflow = 'hidden';
 	});
@@ -93,10 +91,6 @@
 		if (typeof document === 'undefined') return;
 		document.removeEventListener('keydown', handleKeydown);
 		document.body.style.overflow = '';
-		// Clean up the teleported element
-		if (overlayEl && overlayEl.parentNode) {
-			overlayEl.parentNode.removeChild(overlayEl);
-		}
 	});
 </script>
 
@@ -115,6 +109,7 @@
 	aria-modal="true"
 	aria-label="Image viewer: {name}"
 	tabindex="-1"
+	use:portal
 	use:trapFocus
 >
 	<button class="lightbox-close" onclick={onclose} aria-label="Close">

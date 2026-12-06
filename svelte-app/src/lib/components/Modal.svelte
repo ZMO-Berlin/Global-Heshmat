@@ -2,6 +2,7 @@
 	import { X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { trapFocus } from '#lib/utils/focus-trap.js';
+	import { portal } from '#lib/utils/portal.js';
 
 	// Generic modal chrome: backdrop, centered card, title bar + close button,
 	// and a scrollable body slot. Open state lives in the caller (the browse
@@ -30,10 +31,12 @@
 {#if open}
 	<!-- Backdrop click-to-close is a pointer convenience; the keyboard path is
 	     the close button (focused on open) and the caller's Escape handler
-	     (the layout's for About, MemoirPassage's own for a passage). -->
+	     (the layout's for About, MemoirPassage's own for a passage). The overlay
+	     moves to <body>: a Memoir passage opens from inside the entry panel,
+	     whose transform and z-index would otherwise confine it. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="modal-overlay" onclick={handleOverlayClick}>
+	<div class="modal-overlay" onclick={handleOverlayClick} use:portal>
 		<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby={titleId} use:trapFocus>
 			<div class="modal-header">
 				<h2 id={titleId}>{title}</h2>
