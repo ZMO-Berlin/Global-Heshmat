@@ -99,6 +99,24 @@ describe('brand colours used as text meet WCAG AA', () => {
 		expect(contrastRatio(WHITE, token('color-search-text'))).toBeGreaterThanOrEqual(AA);
 	});
 
+	it('ink on the accent fill (header call to action, fieldbook count)', () => {
+		const ink = tripletToken('color-header-bg-rgb');
+		const accent = tripletToken('color-accent-rgb');
+		expect(contrastRatio(ink, accent)).toBeGreaterThanOrEqual(AA);
+		// The call to action's hover fades the whole button to 90% over the header.
+		expect(
+			contrastRatio(over(ink, headerBg, 0.9), over(accent, headerBg, 0.9))
+		).toBeGreaterThanOrEqual(AA);
+	});
+
+	it('ink on the --color-accent-light tint (About video links on hover)', () => {
+		expect(TOKENS).toMatch(/--color-ink:\s*var\(--color-header-bg\);/);
+		expect(TOKENS).toMatch(/--color-accent-light:\s*rgb\(var\(--color-accent-rgb\) \/ 0\.12\);/);
+		const ink = tripletToken('color-header-bg-rgb');
+		const tint = over(tripletToken('color-accent-rgb'), WHITE, 0.12);
+		expect(contrastRatio(ink, tint)).toBeGreaterThanOrEqual(AA);
+	});
+
 	it('the .tag-residence tint, derived at 12% over white', () => {
 		const residence = tripletToken('color-residence-rgb');
 		expect(contrastRatio(residence, over(residence, WHITE, 0.12))).toBeGreaterThanOrEqual(AA);

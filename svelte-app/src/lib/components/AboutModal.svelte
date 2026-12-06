@@ -87,6 +87,46 @@
 </Modal>
 
 <style>
+	/* The modal chrome styles the shared prose (paragraphs, links, h3); the
+	   About-only blocks are styled here, where their markup lives. */
+	.videos {
+		margin-top: var(--space-3);
+	}
+
+	.videos a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		margin: var(--space-2) 0;
+		padding: var(--space-2-5) var(--space-4);
+		background: var(--color-surface-warm);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		text-decoration: none;
+		font-size: var(--text-base);
+		font-weight: var(--weight-medium);
+		transition:
+			background-color var(--duration-base) var(--ease-out),
+			border-color var(--duration-base) var(--ease-out),
+			color var(--duration-base) var(--ease-out);
+	}
+
+	/* Ink on the accent tint: --color-accent-text reads at only 4.33:1 on it. */
+	.videos a:hover {
+		background: var(--color-accent-light);
+		border-color: var(--color-accent);
+		color: var(--color-ink);
+	}
+
+	.impressum {
+		margin-top: var(--space-7);
+		padding-top: var(--space-5-5);
+		border-top: 1px solid var(--color-border);
+		font-size: var(--text-base);
+		color: var(--color-text-muted);
+		line-height: var(--leading-relaxed);
+	}
+
 	.zmo-logo {
 		display: block;
 		width: fit-content;

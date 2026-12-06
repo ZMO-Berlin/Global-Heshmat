@@ -126,15 +126,6 @@
 		text-decoration-color: var(--color-primary-text);
 	}
 
-	.modal-body :global(.impressum) {
-		margin-top: var(--space-7);
-		padding-top: var(--space-5-5);
-		border-top: 1px solid var(--color-border);
-		font-size: var(--text-base);
-		color: var(--color-text-muted);
-		line-height: var(--leading-relaxed);
-	}
-
 	/* Editorial section heading: serif h3 with a short accent rule below,
 	   echoing the entry detail panel's h2 treatment so the modal feels like the same artefact. */
 	.modal-body :global(h3) {
@@ -154,34 +145,6 @@
 		background: var(--color-accent);
 		margin-top: var(--space-1-5);
 		border-radius: 1px;
-	}
-
-	.modal-body :global(.videos) {
-		margin-top: var(--space-3);
-	}
-
-	.modal-body :global(.videos a) {
-		display: flex;
-		align-items: center;
-		min-height: 44px;
-		margin: var(--space-2) 0;
-		padding: var(--space-2-5) var(--space-4);
-		background: var(--color-surface-warm);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		text-decoration: none;
-		font-size: var(--text-base);
-		font-weight: var(--weight-medium);
-		transition:
-			background-color var(--duration-base) var(--ease-out),
-			border-color var(--duration-base) var(--ease-out),
-			color var(--duration-base) var(--ease-out);
-	}
-
-	.modal-body :global(.videos a:hover) {
-		background: var(--color-accent-light);
-		border-color: var(--color-accent);
-		color: var(--color-accent-text);
 	}
 
 	@media (max-width: 600px) {
