@@ -42,18 +42,7 @@
  *  imageCaption  Credit / caption for the single image above.
  *                Example: "Photo: John Doe, 2024"
  *
- *  Optional documentary fields: displayTitle, aliases, coverImage (filename),
- *  siteName, district, entryKind, locationPrecision, sources and creationPlace.
- *  Only add verified information. Keep an explicit slug stable after publication.
- *
- *  sources       Array of the documents the record relies on, listed under
- *                "Sources" in the record's evidence panel. Each entry has:
- *                  - label:      citation or short title       (REQUIRED)
- *                  - url:        link to the source            (optional)
- *                  - checkedOn:  date the source was last checked,
- *                                'YYYY-MM-DD'                   (optional)
- *                >>> No tracking parameters (utm_…, fbclid) in the URL; a check
- *                    older than two years shows in the editorial report.
+ *  Keep an explicit slug stable after publication.
  *
  *  dossierPosition  Only for status "search". Set to 'middle' to show the work
  *                in the middle of the "Works still to be found" list (/missing/)
@@ -109,6 +98,41 @@
  *                  'museums'             Museums
  *                An artwork can join several trails. A typo is a type error
  *                (`npm run check`). To add a new theme, add it to trail-themes.ts.
+ *
+ *  DOCUMENTARY FIELDS  (optional. Only add verified information. The
+ *  editorial report lists what is missing as research warnings:
+ *  node scripts/validate-data.mjs --report report.json)
+ *  entryKind     'work', 'ensemble', 'institution' or 'residence'. Warned
+ *                when missing.
+ *  locationPrecision
+ *                How exact lat/lng is: 'exact', 'approximate', 'city' or
+ *                'last-known' (shown as "Documented", "Approximate",
+ *                "City-level" or "Last known location"). Warned when
+ *                missing; a work still to be found cannot be 'exact'.
+ *  sources       Documents the record relies on, listed under "Sources" in
+ *                the evidence panel: { label, url?, checkedOn? }, with
+ *                checkedOn as 'YYYY-MM-DD'. Warned when missing. No
+ *                tracking parameters (utm_…, fbclid) in the URL; a check
+ *                older than two years shows in the editorial report.
+ *  updatedOn     'YYYY-MM-DD' of the last substantive change to the record,
+ *                not in the future. Shown as "Record updated" and used as
+ *                the year in the citation exports.
+ *  events        Dated events in the record's history, listed in the
+ *                evidence panel. Each has id (unique within the record),
+ *                type ('commission', 'installation', 'relocation',
+ *                'exhibition', 'residence' or 'observation'), title, date
+ *                ('YYYY', 'YYYY-MM' or 'YYYY-MM-DD') and at least one
+ *                source; optionally endDate (not before date), qualifier
+ *                ('exact', 'approximate', 'before' or 'after') and
+ *                description.
+ *  displayTitle  Title shown instead of `name` where they differ; `name`
+ *                is then shown beneath it.
+ *  aliases       Other names the place is known by. Searchable.
+ *  siteName      Building or site the record stands in. Searchable.
+ *  district      District or neighbourhood. Searchable.
+ *  coverImage    Which album image is the cover: an image's src or id. The
+ *                build fails if it matches no image.
+ *  creationPlace Where the work was made: { name, lat?, lng? }.
  *
  * ============================================================
  *  IMPORTANT NOTES
@@ -198,9 +222,22 @@ const artwork: Artwork = {
 	// 	}
 	// ],
 
-	// ── Sources (see "sources" above) ────────────────────
+	// ── Documentary fields (see above) ──────────────────
+	// entryKind: 'work',
+	// locationPrecision: 'exact',
 	// sources: [
 	// 	{ label: 'Museum catalogue, 1976, p. 12', url: 'https://example.com', checkedOn: '2026-11-30' }
+	// ],
+	// updatedOn: '2026-11-30',
+	// events: [
+	// 	{
+	// 		id: 'installation',
+	// 		type: 'installation',
+	// 		title: 'Unveiled at the National Bank',
+	// 		date: '1975',
+	// 		qualifier: 'approximate',
+	// 		sources: [{ label: 'Museum catalogue, 1976, p. 12' }]
+	// 	}
 	// ],
 
 	// ── YouTube video ────────────────────────────────────
