@@ -15,6 +15,9 @@ const originalVersion = originalExport.build;
 // The museum album, by its permanent key: editors change its slug, title and photos.
 const museum = originalExport.records.find((record) => record.key === 'artwork:3');
 if (!museum) throw new Error('artwork:3 is missing from the built collection.');
+// Another record, never opened before the offline check below.
+const unvisited = originalExport.records.find((record) => record.key === 'artwork:32');
+if (!unvisited) throw new Error('artwork:32 is missing from the built collection.');
 let browser;
 let server;
 try {
@@ -174,7 +177,7 @@ try {
 	await expect(
 		page.getByRole('button', { name: 'View image full screen', exact: true })
 	).toBeEnabled();
-	await page.goto(origin + '/artworks/the-stable-family/');
+	await page.goto(origin + new URL(unvisited.url).pathname);
 	await expect(
 		page.getByRole('heading', { name: 'This entry is not available offline yet' })
 	).toBeVisible();

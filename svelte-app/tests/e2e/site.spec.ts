@@ -3,7 +3,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { optionalMapAssets } from '../../scripts/map-assets.mjs';
 import { trailThemes } from '../../src/lib/data/trail-themes';
-import { corpus, haude, museum, museumRecord, record, recordPath } from './collection-data';
+import {
+	corpus,
+	haude,
+	museum,
+	museumRecord,
+	museumText,
+	record,
+	recordPath,
+	unvisited
+} from './collection-data';
 const missingCount = corpus.filter((item) => item.status === 'search').length;
 const germanyCount = corpus.filter((item) => item.country === 'Germany').length;
 const clientManifest: Record<string, { name: string; file: string }> = JSON.parse(
@@ -151,7 +160,7 @@ test('detail HTML works without JavaScript', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
 	await page.goto('http://127.0.0.1:' + (process.env.PLAYWRIGHT_PORT ?? 4178) + museum);
-	await expect(page.locator('.entry-desc')).toContainText('Ministry of Culture');
+	await expect(page.locator('.entry-desc')).toContainText(museumText);
 	await expect(page.locator('.gallery')).toBeVisible();
 	await expect(page.locator('.gallery img').first()).toBeVisible();
 	await context.close();
@@ -324,8 +333,8 @@ test('offline entries use cached documents and uncached entries show an honest f
 		.toBeGreaterThan(0);
 	await context.setOffline(true);
 	await page.reload();
-	await expect(page.locator('.entry-desc')).toContainText('Ministry of Culture');
-	await page.goto('/artworks/the-stable-family/');
+	await expect(page.locator('.entry-desc')).toContainText(museumText);
+	await page.goto(recordPath(unvisited));
 	await expect(
 		page.getByRole('heading', { name: 'This entry is not available offline yet' })
 	).toBeVisible();

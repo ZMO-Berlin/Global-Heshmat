@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { haude, museum, museumRecord, recordPath } from './collection-data';
+import { album, haude, museum, museumRecord, recordPath } from './collection-data';
 async function workerReady(page: Page) {
 	await page.evaluate(async () => {
 		await navigator.serviceWorker.ready;
@@ -178,7 +178,7 @@ test('saved albums serve reading images offline and report eviction accurately',
 	browserName
 }) => {
 	test.skip(browserName !== 'chromium', 'Service worker regression is covered in Chromium.');
-	await page.goto('/artworks/the-dawn-of-egypt/');
+	await page.goto(recordPath(album));
 	await page.getByText('Use this album offline', { exact: true }).click();
 	await page.getByRole('button', { name: 'Save album offline', exact: true }).click();
 	await expect(page.getByText('Album saved on this device.', { exact: true })).toBeVisible({
