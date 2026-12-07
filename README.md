@@ -299,9 +299,12 @@ The verification meta tag for Google Search Console lives in [`svelte-app/src/ap
 
 ## Credits
 
-- **Concept:** Jan Purtzel, ZMO
-- **Content:** Dr Sonja Hegasy, ZMO
-- **Development:** [Frédérick Madore](https://www.frederickmadore.com/), University of Bayreuth
+The same credits as the site's Impressum (`svelte-app/src/lib/data/about.ts`) and [`CITATION.cff`](CITATION.cff):
+
+- **Idea and research:** [Dr Sonja Hegasy](https://www.zmo.de/en/people/dr-sonja-hegasy), ZMO
+- **Configuration:** Jan Purtzel, ZMO; [Rieke Mülstegen](https://www.zmo.de/personen/rieke-muelstegen), ZMO
+- **Development:** [Dr Frédérick Madore](https://www.frederickmadore.com/), University of Bayreuth
+- **Contributions:** Samar Hafez, Alexandria
 - [www.zmo.de](http://www.zmo.de)
 
 ## Licensing
