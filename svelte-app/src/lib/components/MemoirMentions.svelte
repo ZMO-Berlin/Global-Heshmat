@@ -23,8 +23,16 @@
 	}>;
 	let Passage = $state<PassageDialog>();
 	let reading = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
+	let failed = $state(false);
 	async function open(entity: MemoirName, page: number, opener: HTMLButtonElement) {
-		Passage ??= (await import('./MemoirPassage.svelte')).default;
+		failed = false;
+		try {
+			// Offline, or once a deployment has replaced the chunk, the import fails.
+			Passage ??= (await import('./MemoirPassage.svelte')).default;
+		} catch {
+			failed = true;
+			return;
+		}
 		reading = { entity, page, opener };
 	}
 	async function close() {
@@ -52,6 +60,9 @@
 					</span>
 				</li>{/each}
 		</ul>
+		{#if failed}<p class="failed" role="alert">
+				The passage could not be loaded. Check your connection and try again.
+			</p>{/if}
 		<p class="note">
 			The names were found by an experimental, AI-assisted method that an editor has not yet
 			checked. See the <a href={resolve('/memoir')}>Memoir page</a> for how it was done.
@@ -104,6 +115,10 @@
 	.note {
 		font-size: var(--text-sm);
 		color: var(--color-text-muted);
+	}
+	.failed {
+		font-size: var(--text-sm);
+		color: var(--color-text);
 	}
 	.note a {
 		color: var(--color-primary-text);

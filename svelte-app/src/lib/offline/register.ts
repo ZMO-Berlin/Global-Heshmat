@@ -7,10 +7,14 @@ import { dev } from '$app/env';
  * update" toast and no `beforeinstallprompt` UI. The app stays installable
  * through the browser's own passive affordance.
  */
+let registration: Promise<unknown> | undefined;
+
 export function registerSW({ immediate = false } = {}): void {
 	// The worker exists only in builds (`npm run build && npm run preview`).
 	if (dev || !('serviceWorker' in navigator)) return;
-	void import('workbox-window')
+	// One Workbox instance and one `activated` listener per page, however many
+	// albums are saved: each would otherwise reload the page on an update.
+	registration ??= import('workbox-window')
 		.then(({ Workbox }) => {
 			// Root-scoped from any route: adapter-static emits relative asset URLs.
 			const worker = new Workbox('/sw.js', { scope: '/' });
@@ -19,6 +23,9 @@ export function registerSW({ immediate = false } = {}): void {
 			});
 			return worker.register({ immediate });
 		})
-		// The offline client reports a worker that never becomes ready.
-		.catch(() => {});
+		// The offline client reports a worker that never becomes ready. A failed
+		// import may be retried by the next call.
+		.catch(() => {
+			registration = undefined;
+		});
 }

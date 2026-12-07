@@ -64,9 +64,17 @@
 		}
 	}
 	async function remove() {
-		await removeAlbum(item);
-		available = false;
-		message = 'Saved album removed. Your fieldbook selection is retained.';
+		if (busy) return;
+		busy = true;
+		try {
+			await removeAlbum(item);
+			available = false;
+			message = 'Saved album removed. Your fieldbook selection is retained.';
+		} catch {
+			message = 'The saved album could not be removed. Try again.';
+		} finally {
+			busy = false;
+		}
 	}
 	async function copy() {
 		try {

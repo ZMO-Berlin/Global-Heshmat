@@ -10,6 +10,7 @@
 import type { Person } from './types';
 
 let loaded = $state.raw<Person[] | null>(null);
+let failed = $state(false);
 let pending: Promise<void> | undefined;
 
 export const lazyPeople = {
@@ -17,13 +18,19 @@ export const lazyPeople = {
 	get current(): Person[] | null {
 		return loaded;
 	},
+	/** The last `load()` failed (offline, or a replaced chunk); the next one retries. */
+	get failed(): boolean {
+		return failed;
+	},
 	load(): void {
 		pending ??= import('./people').then(
 			(module) => {
+				failed = false;
 				loaded = module.people;
 			},
 			// Allow a retry, e.g. after a chunk request failed offline.
 			() => {
+				failed = true;
 				pending = undefined;
 			}
 		);

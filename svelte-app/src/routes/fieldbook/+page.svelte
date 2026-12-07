@@ -26,10 +26,17 @@
 	let persisted = $state<boolean>();
 	let message = $state('');
 	let cancelled = false;
+	/** Entries whose saved album is being removed: a second click must not toggle them back. */
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a guard, never rendered
+	const removing = new Set<string>();
+	let checks = 0;
 	async function refresh(list = items) {
-		availability = Object.fromEntries(
+		// Only the latest check writes: an older one that settles later is stale.
+		const check = ++checks;
+		const next = Object.fromEntries(
 			await Promise.all(list.map(async (item) => [entryKey(item), await albumAvailable(item)]))
 		);
+		if (check === checks) availability = next;
 	}
 	// The selection loads from device storage after mount, so check whatever is
 	// selected whenever it changes rather than once on mount.
@@ -59,7 +66,7 @@
 				availability[entryKey(item)] = true;
 				saved++;
 			}
-			message = `${saved} albums saved.${cancelled ? ' Download stopped.' : ''}`;
+			message = `${countLabel(saved, 'album')} saved.${cancelled ? ' Download stopped.' : ''}`;
 			// saveAlbum asks for persistent storage on the first save.
 			persisted = await storagePersisted();
 		} catch (error) {
@@ -70,9 +77,18 @@
 		}
 	}
 	async function remove(item: Entry) {
-		await removeAlbum(item);
-		availability[entryKey(item)] = false;
-		fieldbook.toggle(item);
+		const key = entryKey(item);
+		if (removing.has(key)) return;
+		removing.add(key);
+		try {
+			await removeAlbum(item);
+			availability[key] = false;
+			if (fieldbook.has(item)) fieldbook.toggle(item);
+		} catch {
+			message = `The saved album of ${entryTitle(item)} could not be removed. Try again.`;
+		} finally {
+			removing.delete(key);
+		}
 	}
 </script>
 

@@ -38,7 +38,8 @@
 		wantsPeople && lazyPeople.current ? filterPeople(lazyPeople.current, store.filters) : []
 	);
 	// Hold the empty state until the profiles have been searched too.
-	const peoplePending = $derived(wantsPeople && !lazyPeople.current);
+	// Offline the profiles may never arrive: then show the empty state, not a wait.
+	const peoplePending = $derived(wantsPeople && !lazyPeople.current && !lazyPeople.failed);
 </script>
 
 <div class="collection-page" data-testid="collection-scroll">

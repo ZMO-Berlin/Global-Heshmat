@@ -113,7 +113,11 @@
 					</button>{/each}
 			</div>
 			{#if !all.length}<p role="status">
-					{lazyPeople.current ? 'No entries found. Try clearing another filter.' : 'Searching…'}
+					{lazyPeople.current
+						? 'No entries found. Try clearing another filter.'
+						: lazyPeople.failed
+							? 'No works or places found. People could not be searched offline.'
+							: 'Searching…'}
 				</p>{:else}<a href={store.searchHref()} onclick={() => (searchOpen = false)}>
 					View all {all.length} results
 				</a>{/if}
