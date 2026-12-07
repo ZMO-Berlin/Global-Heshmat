@@ -47,15 +47,14 @@
 	});
 	function changeType(type: CollectionFilters['type']) {
 		if (type === 'person') void goto(store.peopleHref({ group: '', place: '' }));
-		else {
-			store.setFilters({ type, group: '', place: '' });
-			if (store.peopleView) {
-				const params = new SvelteURLSearchParams();
-				if (type !== 'all') params.set('type', type);
-				if (store.filters.query) params.set('q', store.filters.query);
-				void goto(resolve('/collection') + (params.size ? `?${params}` : ''));
-			}
-		}
+		else if (store.peopleView) {
+			// Straight to the collection: setting the filters on /people first
+			// would add a navigation of its own.
+			const params = new SvelteURLSearchParams();
+			if (type !== 'all') params.set('type', type);
+			if (store.filters.query) params.set('q', store.filters.query);
+			void goto(resolve('/collection') + (params.size ? `?${params}` : ''));
+		} else store.setFilters({ type, group: '', place: '' });
 	}
 	function peopleFacet(patch: Partial<CollectionFilters>) {
 		if (page.route.id === '/people') store.setFilters(patch);

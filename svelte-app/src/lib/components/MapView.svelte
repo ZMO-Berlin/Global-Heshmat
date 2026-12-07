@@ -110,10 +110,18 @@
 		else map.flyTo(options);
 	}
 
+	// While another view is open the map is hidden with `display: none`. On its
+	// return MapLibre must measure the container before the sources and camera
+	// change: its own later resize() would stop a camera move half way.
+	let wasActive = false;
 	$effect(() => {
 		void store.filters;
-		void active;
-		untrack(updateMapSource);
+		const isActive = active;
+		untrack(() => {
+			if (isActive && !wasActive) map?.resize();
+			wasActive = isActive;
+			updateMapSource();
+		});
 	});
 	$effect(() => {
 		const artwork = store.selectedArtwork;
@@ -164,8 +172,8 @@
 
 	/** On a phone this lands on the same framing as the unfiltered first view. */
 	export function resetView() {
-		if (map && mapContainer.clientWidth <= PHONE_WIDTH)
-			fitEntries([...artworks, ...residences], true);
+		// The window, not the container: the container measures 0 while hidden.
+		if (map && window.innerWidth <= PHONE_WIDTH) fitEntries([...artworks, ...residences], true);
 		else moveTo([20, 35], 3);
 	}
 </script>

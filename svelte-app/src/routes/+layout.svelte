@@ -125,10 +125,10 @@
 			clearTimeout(timer);
 		};
 	});
+	// One navigation: the bare map URL carries no filters, and the page left
+	// behind keeps its own in the history. The camera moves once the map shows.
 	function resetView() {
-		store.resetFilters();
-		mapView?.resetView();
-		void goto(resolve('/'));
+		void goto(resolve('/')).then(() => mapView?.resetView());
 	}
 </script>
 
