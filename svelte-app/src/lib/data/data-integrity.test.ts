@@ -6,6 +6,7 @@ import { residences } from './residences';
 import { entries as allItems } from './entries';
 import { themeTrails, placeTrails } from './trails';
 import { trailsOf } from './trail-membership';
+import { VARIANTS } from '#lib/media/variants.js';
 
 /**
  * Cross-checks the hand-edited data files against the files actually on
@@ -25,9 +26,10 @@ function fileSet(dir: string): Set<string> {
 }
 
 const originals = fileSet(ORIGINALS_DIR);
-const webDerivatives = fileSet(`${STATIC_DIR}images/web`);
-const thumbDerivatives = fileSet(`${STATIC_DIR}images/thumb`);
-const fullDerivatives = fileSet(`${STATIC_DIR}images/full`);
+/** Every variant the pipeline writes (thumb, preview, web, full), from its own list. */
+const derivatives = new Map(
+	VARIANTS.map(({ dir }) => [dir, fileSet(`${STATIC_DIR}images/${dir}`)] as const)
+);
 const videos = fileSet(`${STATIC_DIR}videos`);
 
 /** Mirror of the stem logic in src/lib/utils/image.ts. */
@@ -64,16 +66,14 @@ describe('image references', () => {
 		expect(missing).toEqual([]);
 	});
 
-	it('every referenced image has thumb + web + full WebP derivatives', () => {
+	it('every referenced image has a WebP derivative in every variant', () => {
 		const missing = allImageRefs
 			.map((r) => ({ ...r, webp: `${stem(r.file)}.webp`.normalize('NFC') }))
-			.filter(
-				(r) =>
-					!thumbDerivatives.has(r.webp) ||
-					!webDerivatives.has(r.webp) ||
-					!fullDerivatives.has(r.webp)
-			)
-			.map((r) => `${r.owner}: ${r.file} → ${r.webp}`);
+			.flatMap((r) =>
+				[...derivatives]
+					.filter(([, files]) => !files.has(r.webp))
+					.map(([dir]) => `${r.owner}: ${r.file} → ${dir}/${r.webp}`)
+			);
 		expect(missing).toEqual([]);
 	});
 
@@ -90,8 +90,8 @@ describe('image references', () => {
 
 	it('every derivative corresponds to a file in originals/ (no stale derivatives)', () => {
 		const originalStems = new Set([...originals].map((f) => stem(f)));
-		const stale = [...webDerivatives, ...thumbDerivatives, ...fullDerivatives].filter(
-			(f) => !originalStems.has(stem(f))
+		const stale = [...derivatives].flatMap(([dir, files]) =>
+			[...files].filter((f) => !originalStems.has(stem(f))).map((f) => `${dir}/${f}`)
 		);
 		expect(stale).toEqual([]);
 	});
@@ -107,7 +107,7 @@ describe('URL-safe filenames', () => {
 	 * disappeared from the site with nothing failing.
 	 */
 	it('every served derivative filename is already NFC', () => {
-		const decomposed = ['thumb', 'preview', 'web', 'full']
+		const decomposed = VARIANTS.map(({ dir }) => dir)
 			.flatMap((dir) => readdirSync(STATIC_DIR + 'images/' + dir))
 			.filter((f) => f !== f.normalize('NFC'));
 		expect(decomposed).toEqual([]);

@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { VARIANTS, imageStem } from './image-variants.mjs';
+import { mapRendererAssets, optionalMapAssets, readManifest } from './map-assets.mjs';
 import { parse } from 'parse5';
 import { createServer } from 'vite';
 
@@ -109,8 +110,11 @@ function pages(directory = BUILD_DIR) {
 // SvelteKit 3's client router is about 4 KB gzipped larger than 2.x's; the shell
 // budget absorbs that once, leaving the same headroom for the app's own code.
 // Svelte 5.58.1's batch rewrite (sveltejs/svelte#19030) adds about 3.5 KB more
-// runtime to every page, absorbed the same way.
-const JS_BUDGET_KB = { shell: 120, record: 135 };
+// runtime to every page, absorbed the same way. The December 2026 audit fixes
+// (search keyboard handling, the 404 search fallback, the offline states) add
+// about 0.35 KB to the shell, which put the Memoir page 0.2 KB over: records
+// get 1 KB more.
+const JS_BUDGET_KB = { shell: 120, record: 136 };
 const overBudget = [];
 const measured = pages();
 for (const path of measured) {
@@ -445,10 +449,40 @@ if (existsSync(join(BUILD_DIR, COLLECTION))) {
 		imageUrls.length > 0 && unversioned.length === 0,
 		unversioned[0] ? `e.g. ${unversioned[0]}` : `${imageUrls.length} image URLs found`
 	);
+}
+
+// ── Top-level pages ─────────────────────────────────────────────────
+// Every page besides the map: prerendered with one title and its own
+// canonical URL, and none preloads the optional map stack: neither the MapLibre
+// renderer and its styles nor the map views' JavaScript. (SvelteKit does link a
+// lazily imported component's own small stylesheet, to avoid a flash of
+// unstyled content.) Vite 8 names chunks opaquely, so the map's files come from
+// the build manifest (map-assets.mjs).
+const clientManifest = readManifest();
+const renderer = mapRendererAssets(clientManifest);
+const mapScripts = [...optionalMapAssets(clientManifest)].filter((asset) => asset.endsWith('.js'));
+const isMapStack = (asset) => renderer.has(asset) || mapScripts.includes(asset);
+const referencedAssets = (html, route) =>
+	[...html.matchAll(/(?:src|href)="([^"]*_app\/immutable\/[^"]+)"|import\("([^"]+)"\)/g)].map(
+		([, attribute, dynamic]) => new URL(attribute ?? dynamic, SITE_URL + route).pathname
+	);
+for (const page of ['collection', 'trails', 'fieldbook', 'missing', 'people', 'memoir']) {
+	const route = `/${page}/`;
+	const file = join(BUILD_DIR, page, 'index.html');
+	check(`${route} prerendered`, existsSync(file));
+	if (!existsSync(file)) continue;
+	const html = readFileSync(file, 'utf8');
+	check(`${route} has exactly one <title>`, (html.match(/<title>/g) || []).length === 1);
 	check(
-		'collection page does not preload the optional map stack',
-		!html.includes('maplibre') && !html.includes('MapView'),
-		'MapView and MapLibre styles must remain behind the client-side map import'
+		`${route} canonical points at itself`,
+		html.includes(`<link rel="canonical" href="${SITE_URL}${route}"`),
+		'canonical missing or pointing elsewhere'
+	);
+	const preloaded = referencedAssets(html, route).filter(isMapStack);
+	check(
+		`${route} does not preload the optional map stack`,
+		preloaded.length === 0,
+		`MapView, MemoirMap and MapLibre must stay behind a client-side import: ${preloaded[0]}`
 	);
 }
 

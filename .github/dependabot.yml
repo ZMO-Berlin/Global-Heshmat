@@ -36,6 +36,13 @@ updates:
       types:
         patterns:
           - "@types/*"
+      # A Playwright minor changes the browser build that playwright-image.test.mjs
+      # pins, so it gets its own pull request rather than failing the whole group.
+      playwright:
+        patterns:
+          - "@playwright/test"
+          - playwright
+          - playwright-core
       dev-dependencies:
         dependency-type: development
         update-types:

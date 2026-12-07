@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import { optionalMapAssets } from '../../scripts/map-assets.mjs';
 import { trailThemes } from '../../src/lib/data/trail-themes';
 import { corpus, haude, museum, museumRecord, record, recordPath } from './collection-data';
 const missingCount = corpus.filter((item) => item.status === 'search').length;
@@ -12,6 +13,10 @@ const clientManifest: Record<string, { name: string; file: string }> = JSON.pars
 	)
 );
 const albumChunk = Object.values(clientManifest).find((asset) => asset.name === 'EntryDetail');
+// Vite 8 names chunks opaquely: the map's files come from the manifest.
+const mapAssets = optionalMapAssets(clientManifest);
+const isMapRequest = (url: string) =>
+	mapAssets.has(new URL(url).pathname) || /cartocdn|basemap|tiles?\//i.test(url);
 async function accessible(page: Page) {
 	const result = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -39,7 +44,7 @@ test('gallery is map-free, exposes albums and is accessible', async ({ page }) =
 	await expect(page.locator('main .collection-page')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Entries', exact: true })).toBeEnabled();
 	await expect(page.locator('canvas')).toHaveCount(0);
-	expect(requests.some((url) => /maplibre|cartocdn/.test(url))).toBe(false);
+	expect(requests.filter(isMapRequest)).toEqual([]);
 	// Album controls belong to the entry routes, outside the collection's startup bundle.
 	expect(albumChunk, 'EntryDetail must stay in a separate route chunk').toBeDefined();
 	expect(requests.some((url) => new URL(url).pathname === '/' + albumChunk!.file)).toBe(false);
@@ -212,7 +217,7 @@ test('a record names its trails, and each trail has a locator without the map li
 }) => {
 	const mapRequests: string[] = [];
 	page.on('request', (request) => {
-		if (/maplibre|basemap|tiles?\//i.test(request.url())) mapRequests.push(request.url());
+		if (isMapRequest(request.url())) mapRequests.push(request.url());
 	});
 	await page.goto(museum);
 	const section = page.locator('section', {

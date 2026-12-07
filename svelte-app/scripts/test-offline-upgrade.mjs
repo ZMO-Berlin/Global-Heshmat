@@ -165,18 +165,15 @@ try {
 	await page.goto(origin + '/collection/');
 	await context.setOffline(true);
 	await page.goto(origin + album);
-	const returnedVersion = await page
-		.locator('meta[name="collection-build"]')
-		.evaluateAll((elements) => elements[0]?.getAttribute('content') ?? null);
-	if (returnedVersion) {
-		expect(returnedVersion).toBe(versions[1]);
-		await expect(
-			page.getByRole('button', { name: 'View image full screen', exact: true })
-		).toBeEnabled();
-	} else
-		await expect(
-			page.getByRole('heading', { name: 'This entry is not available offline yet' })
-		).toBeVisible();
+	// The album's page was refreshed for the new build just above: offline it
+	// must open from that copy, never fall back to the /offline/ page.
+	await expect(page.locator('meta[name="collection-build"]')).toHaveAttribute(
+		'content',
+		versions[1]
+	);
+	await expect(
+		page.getByRole('button', { name: 'View image full screen', exact: true })
+	).toBeEnabled();
 	await page.goto(origin + '/artworks/the-stable-family/');
 	await expect(
 		page.getByRole('heading', { name: 'This entry is not available offline yet' })

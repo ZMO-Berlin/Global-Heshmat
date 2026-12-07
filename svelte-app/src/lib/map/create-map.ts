@@ -1,7 +1,6 @@
 // The MapLibre set-up both maps share. MapLibre itself is imported dynamically
 // here, so a route or layout must reach this module only through a dynamic import
 // of a map component: the renderer stays out of every page's initial chunks.
-import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre v6 is ESM-only and resolves its worker from `import.meta.url`, which
 // bundlers cannot statically analyse. Vite emits the worker as an asset here and
 // `setWorkerUrl` points MapLibre at it; without this the worker 404s in the build.
@@ -55,7 +54,13 @@ export async function createMap({
 	onStatus('loading');
 	let timeout: ReturnType<typeof setTimeout> | undefined;
 	try {
-		const maplibregl = await import('maplibre-gl');
+		// The styles load with the renderer, not with the map component: SvelteKit
+		// links a dynamically imported component's static CSS from the page that
+		// imports it, which would put MapLibre's styles in the Memoir page's HTML.
+		const [maplibregl] = await Promise.all([
+			import('maplibre-gl'),
+			import('maplibre-gl/dist/maplibre-gl.css')
+		]);
 		if (isDestroyed()) return;
 		// MapLibre shapes Arabic and orders right-to-left labels itself, so no RTL
 		// text plugin is registered.

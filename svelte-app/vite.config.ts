@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mapRendererAssets } from './scripts/map-assets.mjs';
 
 // A content-derived build ID also changes for uncommitted local builds. Saved
 // documents must never outlive the JavaScript version that can hydrate them.
@@ -38,10 +39,8 @@ const PRECACHED_PAGES = ['', 'collection', 'people', 'missing', 'fieldbook', 'tr
 const PRECACHE_FILE = /\.(js|css|webmanifest|woff2)$/;
 const PRECACHE_EXCLUDED = [
 	/(^|\/)images\//,
-	// The map is an optional view. Keep its renderer and worker out of the
-	// install-time app shell and cache them on demand.
-	/(^|\/)maplibre-[^/]*\.js$/,
-	/(^|\/)maplibre\.[^/]*\.css$/,
+	// The map is an optional view: its worker stays out of the install-time app
+	// shell, and so does its renderer (found through the manifest, below).
 	/\/immutable\/workers\//,
 	// No rendered text falls in these subsets (unicode-range means pages never
 	// request them); precaching them cost ~114 KB per install. Should such text
@@ -49,9 +48,7 @@ const PRECACHE_EXCLUDED = [
 	/-(cyrillic|vietnamese)[^/]*\.woff2$/,
 	/^(service-worker|sw)\.js$/
 ];
-// Vite 8 keeps the logical MapLibre name only in its manifest, not in the
-// emitted filename, so this size limit is what keeps that optional ~970 KiB
-// renderer out of the app shell.
+// A safety net for any other large chunk; the renderer is excluded by name.
 const PRECACHE_MAX_BYTES = 500 * 1024;
 
 function precacheManifest() {
@@ -69,9 +66,18 @@ function precacheManifest() {
 					: createHash('md5').update(content).digest('hex')
 			});
 	};
+	// Vite 8 keeps the logical MapLibre name only in its manifest, not in the
+	// emitted file name: resolve the renderer's chunk and styles there.
+	const renderer = mapRendererAssets(
+		JSON.parse(readFileSync(join(OUTPUT, 'client', '.vite', 'manifest.json'), 'utf8'))
+	);
 	for (const file of readdirSync(join(OUTPUT, 'client'), { recursive: true, encoding: 'utf8' })) {
 		const url = file.split(sep).join('/');
-		if (PRECACHE_FILE.test(url) && !PRECACHE_EXCLUDED.some((pattern) => pattern.test(url)))
+		if (
+			PRECACHE_FILE.test(url) &&
+			!renderer.has('/' + url) &&
+			!PRECACHE_EXCLUDED.some((pattern) => pattern.test(url))
+		)
 			add(join('client', file), url);
 	}
 	add(join('client', 'offline', 'index.html'), 'offline/');
@@ -169,7 +175,11 @@ export default defineConfig({
 					groups: [
 						{
 							name: 'maplibre',
-							test: /node_modules[\\/]maplibre-gl/
+							// Not the `?worker&url` module create-map imports: in this group it
+							// would make create-map import the whole renderer statically, and
+							// SvelteKit would then link MapLibre's styles from the Memoir page.
+							test: (id: string) =>
+								/node_modules[\\/]maplibre-gl[\\/]/.test(id) && !id.includes('?')
 						}
 					]
 				}
