@@ -108,11 +108,13 @@
 	</p>
 	<!-- Only the one-line summary is announced, not the whole list. -->
 	<p class="sr-only" role="status">{chosen ? status : ''}</p>
-	{#if chosen && MemoirNamedWith}{#key chosen.id}<MemoirNamedWith
-				place={chosen}
-				{onopen}
-				bind:status
-			/>{/key}{:else if chosen && listFailed}<p>
+	<!-- No remount on a new place: the list derives from the place, and the
+	     passages stay loaded. -->
+	{#if chosen && MemoirNamedWith}<MemoirNamedWith
+			place={chosen}
+			{onopen}
+			bind:status
+		/>{:else if chosen && listFailed}<p>
 			The list could not be loaded. Check the connection and <button
 				type="button"
 				class="inline"

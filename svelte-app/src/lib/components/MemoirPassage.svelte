@@ -25,7 +25,8 @@
 		onclose: () => void;
 	} = $props();
 
-	let data = $state<MemoirPassages>();
+	// About 200 KB, never mutated: no deep proxy.
+	let data = $state.raw<MemoirPassages>();
 	let failed = $state(false);
 	let index = $state(0);
 	let whole = $state(false);

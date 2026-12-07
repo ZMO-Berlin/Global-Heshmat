@@ -19,7 +19,8 @@
 		onopen: OpenPassage;
 	} = $props();
 
-	let passages = $state<MemoirPassages>();
+	// About 200 KB, never mutated: no deep proxy.
+	let passages = $state.raw<MemoirPassages>();
 	let failed = $state(false);
 	function load() {
 		failed = false;
