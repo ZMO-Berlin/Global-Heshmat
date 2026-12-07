@@ -11,21 +11,25 @@ import { mapRendererAssets } from './scripts/map-assets.mjs';
 
 // A content-derived build ID also changes for uncommitted local builds. Saved
 // documents must never outlive the JavaScript version that can hydrate them.
+// The same tree gives the same ID on every system: paths use '/', the order
+// does not depend on the locale, and CRLF checkouts (Git's autocrlf on
+// Windows) hash as LF.
 const hash = createHash('sha256');
+const contents = (path: string) => readFileSync(path, 'latin1').replace(/\r\n/g, '\n');
 function hashDirectory(dir: string) {
 	for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-		a.name.localeCompare(b.name)
+		a.name < b.name ? -1 : a.name > b.name ? 1 : 0
 	)) {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) hashDirectory(path);
 		else {
-			hash.update(path);
-			hash.update(readFileSync(path));
+			hash.update(path.split(sep).join('/'));
+			hash.update(contents(path), 'latin1');
 		}
 	}
 }
 hashDirectory('src');
-for (const file of ['package-lock.json', 'vite.config.ts']) hash.update(readFileSync(file));
+for (const file of ['package-lock.json', 'vite.config.ts']) hash.update(contents(file), 'latin1');
 const revision =
 	process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 hash.update(revision);

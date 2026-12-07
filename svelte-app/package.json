@@ -92,8 +92,7 @@
 	},
 	"overrides": {
 		"fast-uri": "^4.2.3",
-		"glob": "^14.0.7",
-		"minimatch": "^11.0.10"
+		"glob": "^14.0.7"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
