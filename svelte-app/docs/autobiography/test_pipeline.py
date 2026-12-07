@@ -98,6 +98,23 @@ class ExtractEntitiesTest(unittest.TestCase):
         self.assertEqual(extract_entities.field(source, "desc"), "Heshmat's work")
         self.assertIsNone(extract_entities.field(source, "country"))
 
+    def test_field_reads_a_template_literal_across_lines(self):
+        source = "\tdesc: `The museum.\nIts \\`Porzellanikon\\` wing.`,\n"
+        self.assertEqual(extract_entities.field(source, "desc"), "The museum.\nIts `Porzellanikon` wing.")
+
+    def test_strings_reads_single_and_double_quotes(self):
+        self.assertEqual(
+            extract_entities.strings("'Cairo', \"Selb\", 'l\\'Homme'"), ["Cairo", "Selb", "l'Homme"]
+        )
+
+    def test_catalogue_reads_every_description(self):
+        records = extract_entities.catalogue()
+        works = [r for r in records if r["key"].startswith(("artwork:", "residence:"))]
+        self.assertTrue(works)
+        self.assertTrue(all(r["description"] for r in works))
+        porzellanikon = next(r for r in works if r["key"] == "artwork:21")
+        self.assertIn("Porzellanikon", porzellanikon["description"])
+
     def test_field_matches_whole_keys_at_line_start(self):
         self.assertIsNone(extract_entities.field("\tnickname: 'x'\n", "name"))
 

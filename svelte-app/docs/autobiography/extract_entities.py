@@ -120,15 +120,29 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-FIELD = r"""^\s*{name}\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|(\d+))"""
+# A value in single quotes, double quotes or backticks (a template literal, which
+# may span lines), or a number.
+FIELD = r"""^\s*{name}\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`|(\d+))"""
+STRING = r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)\""""
+
+
+def unescape(value: str) -> str:
+    return value.replace("\\'", "'").replace('\\"', '"').replace("\\`", "`")
 
 
 def field(source: str, name: str) -> str | None:
     match = re.search(FIELD.format(name=name), source, re.MULTILINE)
     if not match:
         return None
-    value = next(g for g in match.groups() if g is not None)
-    return value.replace("\\'", "'").replace('\\"', '"')
+    return unescape(next(g for g in match.groups() if g is not None))
+
+
+def strings(source: str) -> list[str]:
+    """Every quoted string in a list literal, in single or double quotes."""
+    return [
+        unescape(m.group(1) if m.group(1) is not None else m.group(2))
+        for m in re.finditer(STRING, source)
+    ]
 
 
 def catalogue() -> list[dict]:
@@ -139,7 +153,10 @@ def catalogue() -> list[dict]:
             if path.name.startswith(("_", "index")):
                 continue
             source = path.read_text(encoding="utf-8")
-            desc = field(source, "desc") or ""
+            desc = field(source, "desc")
+            if not desc:
+                # An unread description keeps the record's text from every prompt.
+                raise SystemExit(f"{path.name}: could not read `desc`")
             records.append(
                 {
                     "key": f"{kind}:{field(source, 'id')}",
@@ -158,7 +175,7 @@ def catalogue() -> list[dict]:
             {
                 "key": f"person:{field(source, 'slug')}",
                 "name": field(source, "name"),
-                "places": re.findall(r"'([^']*)'", places.group(1)) if places else [],
+                "places": strings(places.group(1)) if places else [],
             }
         )
     return records
