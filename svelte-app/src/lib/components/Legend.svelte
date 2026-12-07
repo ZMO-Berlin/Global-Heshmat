@@ -27,12 +27,15 @@
 </script>
 
 <aside class="legend" class:collapsed={!open} aria-labelledby={titleId}>
-	<button class="legend-toggle" aria-expanded={open} onclick={toggle}>
-		<!-- An <h2>: the legend sits directly under the site's <h1>, so a lower
-		     level would skip one. -->
-		<h2 id={titleId}>Legend</h2>
-		<ChevronDown class="legend-chevron" size={15} strokeWidth={2.5} aria-hidden="true" />
-	</button>
+	<!-- An <h2>: the legend sits directly under the site's <h1>, so a lower level
+	     would skip one. The heading holds the disclosure button, not the reverse:
+	     a heading inside a button loses its role. -->
+	<h2>
+		<button id={titleId} class="legend-toggle" aria-expanded={open} onclick={toggle}>
+			Legend
+			<ChevronDown class="legend-chevron" size={15} strokeWidth={2.5} aria-hidden="true" />
+		</button>
+	</h2>
 	{#if open}
 		<div class="legend-items">
 			<!-- Swatches come from MARKER_SPECS (marker-icons.ts), the same source
@@ -78,6 +81,14 @@
 		font: inherit;
 		color: inherit;
 		text-align: left;
+		position: relative;
+	}
+	/* A 44px hit area around the 24px row, without growing the box: the folded
+	   height is part of the phone layout below. */
+	.legend-toggle::after {
+		content: '';
+		position: absolute;
+		inset: -10px -12px;
 	}
 	.legend-toggle :global(.legend-chevron) {
 		flex-shrink: 0;

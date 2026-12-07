@@ -120,6 +120,23 @@ test('search works on a 404 at a path that matches no route', async ({ page }) =
 	await option.click();
 	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
 });
+test('Escape from a search result closes only the results; tabbing out closes them too', async ({
+	page
+}) => {
+	await page.goto('/collection/');
+	const search = page.getByRole('combobox', { name: 'Search the collection', exact: true });
+	await search.fill(haude.name);
+	const option = page.getByRole('listbox').getByRole('option').first();
+	await option.focus();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('listbox')).toHaveCount(0);
+	await expect(search).toBeFocused();
+	await expect(page).toHaveURL(/\/collection\//);
+	await search.fill(haude.name + ' ');
+	await expect(page.getByRole('listbox')).toBeVisible();
+	await page.getByRole('combobox', { name: 'Country', exact: true }).focus();
+	await expect(page.getByRole('listbox')).toHaveCount(0);
+});
 test('citation export, comparison and fieldbook persist without fabricating metadata', async ({
 	page
 }) => {

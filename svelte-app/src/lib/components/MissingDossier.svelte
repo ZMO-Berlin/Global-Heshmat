@@ -50,8 +50,10 @@
 			</p>
 			<p class="missing-count" role="status">{missing.length} of {total} entries shown</p>
 		</header>
-		{#if !missing.length}<p>No missing works match these filters.</p>
-			<button onclick={() => store.resetFilters()}>Clear filters</button>{/if}
+		{#if !missing.length}<div class="empty">
+				<p>No missing works match these filters.</p>
+				<button disabled={!store.ready} onclick={() => store.resetFilters()}>Clear filters</button>
+			</div>{/if}
 		{#each missing as artwork, i (artwork.id)}
 			{@const image = coverImage(artwork)}
 			{@const ratio = image
@@ -87,7 +89,10 @@
 							View entry{entryImages(artwork).length
 								? ` · ${countLabel(entryImages(artwork).length, 'photo')}`
 								: ''}
-						</a><a href={store.entryHref(artwork, { view: 'map', origin: 'missing' })}>
+						</a><a
+							href={store.entryHref(artwork, { view: 'map', origin: 'missing' })}
+							onclick={() => (store.returnKey = entryKey(artwork))}
+						>
 							Recorded place on map
 						</a>
 					</div>
@@ -194,6 +199,26 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
+	}
+	.empty {
+		padding: var(--space-6) 0;
+	}
+	.empty p {
+		margin-bottom: var(--space-4);
+	}
+	.empty button {
+		min-height: 44px;
+		padding: var(--space-2) var(--space-4);
+		font: inherit;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+		color: var(--color-primary-text);
+		cursor: pointer;
+	}
+	.empty button:disabled {
+		cursor: default;
+		opacity: 0.6;
 	}
 	.contribute {
 		margin-top: var(--space-5);

@@ -123,21 +123,26 @@
 	{/if}
 
 	<div class="lightbox-content">
-		<!-- The lightbox stage is 85vw, so a wide or high-DPI screen gets the
-		     2000px candidate while a phone stays on the 1200px one. -->
+		<!-- The lightbox stage is 85vw (95vw on a phone), so a wide or high-DPI
+		     screen gets the 2000px candidate while a phone stays on the 1200px one. -->
 		<div class="lightbox-img">
 			<MediaImage
 				src={images[current].src}
 				alt={imageAlt(images[current], name)}
 				size="full"
-				sizes="85vw"
+				sizes="(max-width: 768px) 95vw, 85vw"
 				priority
 			/>
 		</div>
-		<div class="lightbox-caption"><MediaCaption image={images[current]} fallback={name} /></div>
-		{#if multi}
-			<div class="lightbox-counter">{current + 1} / {images.length}</div>
-		{/if}
+		<!-- In flow under the image, so a short viewport cannot clip the counter;
+		     announced when the image changes. -->
+		<div class="lightbox-caption" aria-live="polite" aria-atomic="true">
+			{#if multi}<div class="lightbox-counter">
+					<span class="sr-only">Image</span>
+					{current + 1} / {images.length}
+				</div>{/if}
+			<MediaCaption image={images[current]} fallback={name} />
+		</div>
 	</div>
 
 	{#if multi}
@@ -244,8 +249,9 @@
 		box-shadow: var(--shadow-lightbox-img);
 	}
 
+	/* A set also has the counter line under the image and the thumbnail strip. */
 	.has-thumbs .lightbox-img {
-		max-height: calc(100dvh - 230px);
+		max-height: calc(100dvh - 256px);
 	}
 
 	/* width:0 + min-width:100% keeps the stage sized by the image alone, so a
@@ -268,10 +274,7 @@
 	}
 
 	.lightbox-counter {
-		position: absolute;
-		top: -30px;
-		left: 0;
-		right: 0;
+		margin-bottom: var(--space-1);
 		text-align: center;
 		color: rgb(var(--color-on-dark-rgb) / 0.6);
 		font-size: var(--text-sm);
@@ -399,12 +402,13 @@
 		}
 
 		.lightbox-img {
+			width: 95vw;
 			max-width: 95vw;
 			max-height: calc(100dvh - 140px);
 		}
 
 		.has-thumbs .lightbox-img {
-			max-height: calc(100dvh - 200px);
+			max-height: calc(100dvh - 224px);
 		}
 
 		.lightbox-thumbs {

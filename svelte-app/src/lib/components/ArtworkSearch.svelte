@@ -15,6 +15,8 @@
 	let searchOpen = $state(false);
 	let activeIndex = $state(-1);
 	let wrapper = $state<HTMLDivElement>();
+	let input = $state<HTMLInputElement>();
+	let returning = false;
 	const dismissal = popoverDismissal({
 		isOpen: () => searchOpen,
 		close: () => (searchOpen = false),
@@ -43,14 +45,27 @@
 			void goto(store.entryHref(item));
 		}
 	}
+	function close() {
+		searchOpen = false;
+		activeIndex = -1;
+	}
+	/** Escape from anywhere in the widget (the input or a result) closes only the results. */
+	function escape(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !open) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const fromResult = event.target !== input;
+		close();
+		if (fromResult) {
+			// Focus returns to the input without reopening the results.
+			returning = true;
+			input?.focus();
+			returning = false;
+		}
+	}
 	function keys(event: KeyboardEvent) {
-		if (!open) return;
-		if (event.key === 'Escape') {
-			event.preventDefault();
-			event.stopPropagation();
-			searchOpen = false;
-			activeIndex = -1;
-		} else if (event.key === 'ArrowDown' && matches.length) {
+		if (!open || event.key === 'Escape') return;
+		if (event.key === 'ArrowDown' && matches.length) {
 			event.preventDefault();
 			activeIndex = (activeIndex + 1) % matches.length;
 		} else if (event.key === 'ArrowUp' && matches.length) {
@@ -67,11 +82,22 @@
 	}
 </script>
 
-<!-- Escape is handled on the input, so only an outside click closes the results here. -->
+<!-- Escape is handled on the widget, so only an outside click closes the results here. -->
 <svelte:window onclick={dismissal.onclick} />
-<div class="search-wrapper" bind:this={wrapper}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	class="search-wrapper"
+	bind:this={wrapper}
+	onkeydown={escape}
+	onfocusout={(event) => {
+		// Tabbing out of the widget closes the results; moving within it does not.
+		const next = event.relatedTarget as Node | null;
+		if (next && !wrapper?.contains(next)) close();
+	}}
+>
 	<Search size={17} class="search-icon" aria-hidden="true" />
 	<input
+		bind:this={input}
 		disabled={!store.ready}
 		type="search"
 		placeholder={store.peopleView ? 'Search people…' : 'Search works, places, people…'}
@@ -90,7 +116,7 @@
 			activeIndex = -1;
 		}}
 		onfocus={() => {
-			searchOpen = true;
+			if (!returning) searchOpen = true;
 			lazyPeople.load();
 		}}
 		onkeydown={keys}

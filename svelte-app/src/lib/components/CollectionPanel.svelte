@@ -304,4 +304,10 @@
 			width: 100%;
 		}
 	}
+	/* Full width on a phone, the slide moves the whole screen: no slide at all. */
+	@media (prefers-reduced-motion: reduce) {
+		.collection {
+			transition: none;
+		}
+	}
 </style>
