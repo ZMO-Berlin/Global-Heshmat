@@ -79,7 +79,7 @@ Legacy `/?artwork=<id>` links are auto-redirected to the new canonical URLs on t
 - **Shape-coded markers** — located (disc), to be found (ring), place of residence (diamond) and former location (dashed ring). Shape rather than hue carries the distinction: under tritanopia the located and residence colours measure ΔE 12.4, indistinguishable at marker size. `MARKER_SPECS` is the single source, so the map canvas, the legend and the list cannot drift apart
 - **Real-time search** — searches names, aliases, descriptions, places, captions and source labels; folds accents and Arabic vowel marks
 - **Sidebar detail view** — images, description, status tags, address, external links
-- **One menu at every size** — Map, Gallery, List, People, Trails, Memoir and Fieldbook. Desktop shows them in the header (views as icons below 1180px); phones and tablets (below 1024px) get the same items in a bottom tab bar that replaces the footer. It is one `<nav>` (`SiteNav.svelte`) styled two ways, so the two stay in step and hydrate once. The Fieldbook link carries a live count of saved entries. Items and their current state come from `src/lib/utils/navigation.ts`
+- **One menu at every size** — Map, Gallery, List, People, Trails, Memoir and Fieldbook. Desktop shows them in the header (views as icons below 1180px); phones and tablets (below 1024px) get six of them, all but List (a mode of the Gallery), in a bottom tab bar that replaces the footer. It is one `<nav>` (`SiteNav.svelte`) styled two ways, so the two stay in step and hydrate once. The Fieldbook link carries a live count of saved entries. Items and their current state come from `src/lib/utils/navigation.ts`
 - **Trails** — reading sequences by theme and by place at `/trails/`
 - **Memoir** — the people, places, exhibitions and works named in Heshmat's autobiography _Tajārubī fī al-fann wa-al-ḥayāh_ (1997), at `/memoir/`, with a map of the places, links to catalogue records and, for each page number, the passages that name them. The names were extracted with an experimental, AI-assisted method that has not yet been checked by an editor (see [Memoir data](#memoir-data))
 - **Multi-image gallery** — thumbnail strip, prev/next navigation, image counter
@@ -107,32 +107,37 @@ Use Node.js 22.17+, 24 or 26 (SvelteKit 3 requires 22.17). Node 20 is end-of-lif
 
 ## Scripts
 
-| Command                   | Description                                                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`             | Start dev server                                                                                                                             |
-| `npm run build`           | Production build (writes `svelte-app/build/`)                                                                                                |
-| `npm run preview`         | Preview production build                                                                                                                     |
-| `npm run check`           | Type-check with svelte-check                                                                                                                 |
-| `npm run lint`            | Prettier check + ESLint                                                                                                                      |
-| `npm run format`          | Format with Prettier                                                                                                                         |
-| `npm run images`          | Regenerate the WebP derivatives in `static/images/` from `originals/`                                                                        |
-| `npm test`                | Run Vitest and isolated image-pipeline fixture tests                                                                                         |
-| `npm run test:watch`      | Run Vitest in watch mode                                                                                                                     |
-| `npm run test:coverage`   | Run Vitest with V8 coverage of `src/lib/` (summary in the terminal, HTML report in `svelte-app/coverage/`; no thresholds yet)                |
-| `npm run test:e2e`        | Run Playwright browser and axe accessibility tests against the production build                                                              |
-| `npm run test:lighthouse` | Check desktop/mobile collection, album and dossier Lighthouse scores and JavaScript/map-loading budgets                                      |
-| `npm run audit:prod`      | Fail on high-severity advisories in production dependencies                                                                                  |
-| `npm run verify:build`    | Assert the `build/` artifact has the expected SEO + sitemap content, and that every referenced artwork image has a generated WebP derivative |
-| `npm run validate`        | Run lint, typecheck, unit tests, build assertions, Playwright/axe, and Lighthouse budgets                                                    |
+| Command                    | Description                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Start dev server                                                                                                                             |
+| `npm run build`            | Production build (writes `svelte-app/build/`)                                                                                                |
+| `npm run preview`          | Preview production build                                                                                                                     |
+| `npm run check`            | Type-check with svelte-check                                                                                                                 |
+| `npm run lint`             | Prettier check + ESLint                                                                                                                      |
+| `npm run format`           | Format with Prettier                                                                                                                         |
+| `npm run images`           | Regenerate the WebP derivatives in `static/images/` from `originals/`                                                                        |
+| `npm test`                 | Run Vitest, then the tooling tests in `tests/tooling/` (image pipeline on temporary fixtures, map assets, Playwright image pin)              |
+| `npm run test:watch`       | Run Vitest in watch mode                                                                                                                     |
+| `npm run test:coverage`    | Run Vitest with V8 coverage of `src/lib/` (summary in the terminal, HTML report in `svelte-app/coverage/`; no thresholds yet)                |
+| `npm run test:e2e`         | Run Playwright browser and axe accessibility tests against the production build                                                              |
+| `npm run test:upgrade`     | Serve two real builds on one origin and check the offline upgrade between them                                                               |
+| `npm run test:lighthouse`  | Check desktop/mobile collection, mobile People, album and dossier Lighthouse scores and JavaScript/map-loading budgets                       |
+| `npm run test:smoke`       | Check the deployed site                                                                                                                      |
+| `npm run audit:prod`       | Fail on high-severity advisories in production dependencies                                                                                  |
+| `npm run verify:build`     | Assert the `build/` artifact has the expected SEO + sitemap content, and that every referenced artwork image has a generated WebP derivative |
+| `npm run validate:data`    | Editorial validation of every record, and the check that `people-relations.json` is up to date (part of every build)                         |
+| `npm run data:relations`   | Rewrite `src/lib/data/people-relations.json` after changing a profile's `relatedEntries`                                                     |
+| `npm run report:editorial` | Write `editorial-report.json`, the research warnings as well as the errors                                                                   |
+| `npm run validate`         | Run lint, typecheck, unit tests, build, build assertions, Playwright/axe, the offline upgrade and Lighthouse budgets                         |
 
 ## Testing
 
 Four layers, all run in CI:
 
 - **Vitest unit tests** live next to the source as `*.test.ts`. They cover the pure layer — `slugify`, `escapeXml`, the `entryPath` / `absoluteUrl` helpers, the slug-collision checks in `buildIndex`, the map filter predicates and GeoJSON builders, the image-URL and `srcset` helpers, and YouTube id parsing. `contrast.test.ts` additionally reads the colour values straight out of `tokens.css` and asserts every text pairing clears WCAG AA, so a palette edit that regresses contrast fails the build. These are pure-function tests; no DOM, no SvelteKit runtime needed.
-- **Build-output assertions** in [`scripts/verify-build.mjs`](svelte-app/scripts/verify-build.mjs) crack open every prerendered artwork and residence page and check the actual HTML files for the things unit tests can't see — exactly one `<title>` per page, canonical URLs pointing at `https://heshmat.zmo.de`, the JSON-LD `@type` matching the route, the Google Search Console verification meta tag landing on every page, no `localhost` leaks, sitemap listing every artwork directory, every referenced artwork image having a generated WebP derivative, every image URL carrying its content version, every page's first-party JavaScript staying within a gzipped budget (110 KB for shell pages, 130 KB for record pages), and so on.
+- **Build-output assertions** in [`scripts/verify-build.mjs`](svelte-app/scripts/verify-build.mjs) crack open every prerendered artwork and residence page and check the actual HTML files for the things unit tests can't see — exactly one `<title>` per page, canonical URLs pointing at `https://heshmat.zmo.de`, the JSON-LD `@type` matching the route, the Google Search Console verification meta tag landing on every page, no `localhost` leaks, sitemap listing every artwork directory, every referenced artwork image having a generated WebP derivative, every image URL carrying its content version, every page's first-party JavaScript staying within a gzipped budget (120 KB for shell pages, 136 KB for record pages), and so on.
 - **Playwright + axe** exercise the real production UI: filter/URL synchronisation, keyboard search, panel and modal focus, mobile overflow and touch targets, route-level accessibility, and the guarantee that a direct collection-grid visit does not load MapLibre or CARTO.
-- **Lighthouse budgets** run three cold measurements each for the desktop/mobile collection, a mobile album and the mobile missing-works dossier. Median floors: performance 90 desktop / 85 simulated slow-4G mobile, accessibility 100, best practices 95, SEO 100; LCP ≤ 2.5 s desktop / 4 s simulated mobile, CLS ≤ 0.1, JavaScript ≤ 350 KiB. Map downloads on these pages fail the check. In CI, lab timing (the performance score and LCP) is reported as a warning rather than failing, because it varies by several points between identical runs; every other budget blocks the deploy. CI retains HTML/JSON reports and browser failure traces for 14 days. Chromium and WebKit run in CI. An advisory Firefox job (`e2e-firefox`, locally `PLAYWRIGHT_FIREFOX=1 npm run test:e2e -- --project=firefox` after `npx playwright install firefox`) reports failures without blocking the deploy.
+- **Lighthouse budgets** run three cold measurements each for the desktop/mobile collection, the mobile People page, a mobile album and the mobile missing-works dossier. Median floors: performance 90 desktop / 85 simulated slow-4G mobile, accessibility 100, best practices 95, SEO 100; LCP ≤ 2.5 s desktop / 4 s simulated mobile, CLS ≤ 0.1, JavaScript ≤ 350 KiB. Map downloads on these pages fail the check. In CI, lab timing (the performance score and LCP) is reported as a warning rather than failing, because it varies by several points between identical runs; every other budget blocks the deploy. CI retains HTML/JSON reports and browser failure traces for 14 days. Chromium and WebKit run in CI. An advisory Firefox job (`e2e-firefox`, locally `PLAYWRIGHT_FIREFOX=1 npm run test:e2e -- --project=firefox` after `npx playwright install firefox`) reports failures without blocking the deploy.
 
 ## Adding a new artwork
 
@@ -312,11 +317,12 @@ The same credits as the site's Impressum (`svelte-app/src/lib/data/about.ts`) an
 This repository is deliberately licensed in three parts, because it contains three
 different kinds of material:
 
-| Material                                                                   | Licence                                                   |
-| -------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **Source code** — everything under `svelte-app/src`, `scripts/`            | [MIT](LICENSE)                                            |
-| **Editorial content** — artwork and residence records, about texts         | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| **Photographs and video** — `originals/`, `static/images`, `static/videos` | **All rights reserved.** Not covered by either licence.   |
+| Material                                                                                                                                          | Licence                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Source code** — `svelte-app/src` and `svelte-app/scripts`, except the content below                                                             | [MIT](LICENSE)                                                                                   |
+| **Editorial content** — artwork, residence and People records, about texts (`svelte-app/src/lib/data/`)                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                        |
+| **Memoir text and data** — the transcription in `svelte-app/docs/autobiography/`, `memoir.json`, `memoir-passages.json` and `memoir-records.json` | Not covered by either licence. The autobiography's rights status is still to be recorded (#123). |
+| **Photographs and video** — `originals/`, `static/images`, `static/videos`                                                                        | **All rights reserved.** Not covered by either licence.                                          |
 
 The photographs were generously provided by the family of Hassan Heshmat, the Hassan
 Heshmat Museum, and individual photographers. They remain the property of their
@@ -367,7 +373,7 @@ Use **Add to fieldbook** on a record, or **Use these entries** above filtered co
 
 Ordinary album navigation explicitly caches its canonical HTML after service-worker readiness, including clicks before first activation. UI parameters do not create separate document keys. Reading-size images explicitly saved in the fieldbook are retained separately from the evictable browsing cache; offline requests for larger or intermediate variants fall back to that saved reading copy. Videos, external references and uncached map regions are not included. Browser storage eviction remains possible, so availability checks inspect the actual cached document and media rather than a local-storage flag.
 
-The Workbox worker is authored in `src/service-worker/index.ts`; SvelteKit builds it, and a small plugin in `vite.config.ts` injects the precache list and publishes it at `/sw.js`, which `src/lib/offline/register.ts` registers. HTML caches are tied to a content-derived build ID (it includes the git revision, which is compiled into the client) and retired on activation of a different build; old HTML is never served against a new app shell. Everything else is keyed by content and survives a deployment: hashed `/_app/immutable/` files (including the map renderer and the RTL plugin) share one cache, images are cached by their `?v=` version, and saved albums keep their images in one shared cache. On activation the new worker re-fetches each saved album's page for its own build, so albums stay available offline across updates; an image whose content changed reads as missing until the album is saved again, which downloads only what changed. The shell includes first-party fonts. An unseen uncached record has an explicit offline fallback.
+The Workbox worker is authored in `src/service-worker/index.ts`; SvelteKit builds it, and a small plugin in `vite.config.ts` injects the precache list and publishes it at `/sw.js`, which `src/lib/offline/register.ts` registers. HTML caches are tied to a content-derived build ID (it includes the git revision, which is compiled into the client) and retired on activation of a different build; old HTML is never served against a new app shell. Everything else is keyed by content and survives a deployment: hashed `/_app/immutable/` files (including the map renderer) share one cache, images are cached by their `?v=` version, and saved albums keep their images in one shared cache. On activation the new worker re-fetches each saved album's page for its own build, so albums stay available offline across updates; an image whose content changed reads as missing until the album is saved again, which downloads only what changed. The shell includes first-party fonts. An unseen uncached record has an explicit offline fallback.
 
 **Trails** offer reading sequences by theme (industry and everyday life, state and army commissions, East and West, faith and remembrance, museums) and by place (Selb, 10th of Ramadan City). An artwork joins a themed trail through its `trails` field (ids in `src/lib/data/trail-themes.ts`). They are not verified walking routes. **Compare two images** preserves dates, captions and credits where documented without asserting chronology.
 
@@ -389,7 +395,7 @@ Still requiring institutional/editorial decisions: reviewed Arabic interface tra
 
 Validation commands for these additions:
 
-- `npm test`: pure unit tests, real derivative integrity checks, and temporary pipeline/RTL-server fixtures.
+- `npm test`: pure unit tests, real derivative integrity checks, and the tooling tests on temporary image-pipeline fixtures.
 - `npm run test:e2e`: production navigation, focus/accessibility, deterministic local map, exports and offline download/eviction scenarios.
 - `npm run test:upgrade`: serves two actual builds on one origin and checks that activation retires incompatible documents; the second build runs in an isolated temporary project.
 - `npm run test:lighthouse`: three cold runs per target; checks optional renderer requests against Vite's manifest as well as transfer and page-performance budgets.
