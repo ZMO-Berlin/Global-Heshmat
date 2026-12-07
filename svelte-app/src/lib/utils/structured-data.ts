@@ -24,12 +24,13 @@ export function entryStructuredData(item: Entry) {
 	const type = recordSchemaType(item);
 	const isWork = type === 'VisualArtwork' || type === 'Collection';
 	const cover = leadImage(item);
+	const url = recordUrl(item);
 	return {
 		'@context': 'https://schema.org',
 		'@type': type,
 		name: item.name,
 		description: plainText(item.desc).slice(0, 300),
-		url: recordUrl(item),
+		url,
 		image: cover ? SITE_URL + webUrl(cover) : undefined,
 		...(isWork
 			? {
@@ -48,7 +49,11 @@ export function entryStructuredData(item: Entry) {
 						? { geo: { '@type': 'GeoCoordinates', latitude: item.lat, longitude: item.lng } }
 						: {})
 				}),
-		isPartOf: site()
+		// Schema.org defines isPartOf on creative works only: a Place is the
+		// subject of a page that is part of the site, like a Person.
+		...(isWork
+			? { isPartOf: site() }
+			: { subjectOf: { '@type': 'WebPage', url, isPartOf: site() } })
 	};
 }
 

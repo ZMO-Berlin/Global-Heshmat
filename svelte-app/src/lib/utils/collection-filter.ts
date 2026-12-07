@@ -44,6 +44,8 @@ function searchableText(item: Artwork | Residence): string {
 				item.district,
 				item.country,
 				'address' in item ? item.address : '',
+				'years' in item ? item.years : '',
+				'movement' in item ? item.movement?.fromName : '',
 				plainText(item.desc),
 				...(item.aliases ?? []),
 				...(item.images ?? []).flatMap((image) => [image.caption, image.credit]),

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { IndexedArtwork } from '#lib/data/types.js';
 import { normalizeSearchText } from './search';
-import { filterArtworks, DEFAULT_FILTERS } from './collection-filter';
+import { filterArtworks, filterResidences, DEFAULT_FILTERS } from './collection-filter';
+import { residences } from '#lib/data/residences.js';
 const searchArtworks = (items: IndexedArtwork[], query: string) =>
 	filterArtworks(items, { ...DEFAULT_FILTERS, query });
 
@@ -62,5 +63,28 @@ describe('artwork search', () => {
 			sources: [{ label: 'Museum catalogue' }]
 		};
 		expect(searchArtworks([item], '1982 catalogue')).toEqual([item]);
+	});
+	it('folds a final taa marbuta into haa', () => {
+		const item = { ...artwork(1, 'Museum'), aliases: ['القاهرة'] };
+		expect(searchArtworks([item], 'القاهره')).toEqual([item]);
+		expect(normalizeSearchText('مدرسة')).toBe(normalizeSearchText('مدرسه'));
+	});
+	it('searches the place a work was moved from', () => {
+		const item = {
+			...artwork(1, 'Statue'),
+			movement: { fromLat: 30, fromLng: 31, fromName: 'Midan Tahrir', year: 1990 }
+		};
+		expect(searchArtworks([item], 'tahrir')).toEqual([item]);
+	});
+});
+
+describe('residence search', () => {
+	it('searches the years of residence', () => {
+		const hotel = residences.find((item) => item.years && item.name.includes('Schmidt'));
+		expect(hotel).toBeDefined();
+		const year = hotel!.years.match(/\d{4}/)![0];
+		expect(
+			filterResidences(residences, { ...DEFAULT_FILTERS, query: year }).map((item) => item.id)
+		).toContain(hotel!.id);
 	});
 });

@@ -3,7 +3,14 @@ import { ARTIST, SITE_URL } from '#lib/config.js';
 import { memoirBook } from '#lib/data/memoir.js';
 import { people } from '#lib/data/people.js';
 import { personExcerpt, personPath } from './people';
-import { bookStructuredData, personStructuredData } from './structured-data';
+import { artworks } from '#lib/data/artworks.js';
+import { residences } from '#lib/data/residences.js';
+import {
+	bookStructuredData,
+	entryStructuredData,
+	personStructuredData,
+	recordSchemaType
+} from './structured-data';
 
 describe('person structured data', () => {
 	const person = people[0];
@@ -52,5 +59,22 @@ describe('book structured data', () => {
 		).replace(/</g, '\\u003c');
 		expect(json).not.toContain('<');
 		expect(JSON.parse(json).name).toBe('</script><b>');
+	});
+});
+
+describe('entry structured data', () => {
+	it('sets isPartOf only on creative works; a place is the subject of a page of the site', () => {
+		for (const item of [...artworks, ...residences]) {
+			const data = entryStructuredData(item);
+			if (recordSchemaType(item) === 'Place') {
+				expect(data).not.toHaveProperty('isPartOf');
+				expect(data).toMatchObject({
+					subjectOf: { '@type': 'WebPage', url: data.url, isPartOf: { url: SITE_URL } }
+				});
+			} else {
+				expect(data).toMatchObject({ isPartOf: { url: SITE_URL } });
+				expect(data).not.toHaveProperty('subjectOf');
+			}
+		}
 	});
 });

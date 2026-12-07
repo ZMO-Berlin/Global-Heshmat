@@ -1,10 +1,11 @@
 import { entries } from '#lib/data/entries.js';
-import { people } from '#lib/data/people.js';
-import { validateEntry, validatePerson } from './validate';
+import { people, peopleContexts } from '#lib/data/people.js';
+import { validateContexts, validateEntry, validatePerson } from './validate';
 export function editorialReport() {
 	const issues = [
 		...entries.flatMap((item) => validateEntry(item)),
-		...people.flatMap((person) => validatePerson(person))
+		...people.flatMap((person) => validatePerson(person)),
+		...validateContexts(peopleContexts, new Set(people.map((person) => person.slug)))
 	];
 	return {
 		generatedOn: new Date().toISOString(),

@@ -115,6 +115,28 @@ describe('trailLocator', () => {
 		expect(Math.abs(a.labelY - b.labelY)).toBeGreaterThan(12.99);
 	});
 
+	it('keeps every label inside the frame, flipping its side or growing the frame', () => {
+		const extent = (p: { x: number; label: string; r: number; anchor: string }) => {
+			const w = p.label.length * 6.2 + p.r + 4;
+			return p.anchor === 'start' ? [p.x, p.x + w] : [p.x - w, p.x];
+		};
+		// A long name just left of the middle, and a stack of nearby labels at the bottom.
+		const { width, height, points } = trailLocator([
+			stop('Alexandria Corniche', 'X', 10, 0.9),
+			stop('West', 'Y', 0, -3),
+			stop('Far east', 'Z', 0, 3.4),
+			stop('Low one', 'Q', -0.2, 1),
+			stop('Low two', 'R', -0.3, 1.6),
+			stop('Low three', 'S', -0.4, 2.2)
+		]);
+		for (const p of points) {
+			const [left, right] = extent(p);
+			expect(left).toBeGreaterThanOrEqual(0);
+			expect(right).toBeLessThanOrEqual(width);
+			expect(p.labelY).toBeLessThanOrEqual(height - 3);
+		}
+	});
+
 	it('draws nothing for an empty trail', () => {
 		expect(trailLocator([]).points).toEqual([]);
 	});

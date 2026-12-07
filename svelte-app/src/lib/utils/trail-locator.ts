@@ -41,6 +41,10 @@ const MERGE = 11;
 const MIN_SPAN = 0.04;
 const LINE = 13;
 const CHAR = 6.2;
+/** Room a label keeps from the frame: its baseline sits this far above the bottom. */
+const MARGIN = 4;
+
+const labelWidth = (p: { label: string; r: number }) => p.label.length * CHAR + p.r + 4;
 
 /** "Cairo (Zamalek)" → "Cairo". */
 export const placeName = (city: string) => city.replace(/\s*\(.*\)\s*$/, '');
@@ -83,6 +87,20 @@ function frameRange(lngs: number[]): [number, number] {
 	}
 	const largest = groups.reduce((best, group) => (group.length > best.length ? group : best));
 	return [largest[0], largest.at(-1)!];
+}
+
+/**
+ * The side a label sits on: towards the middle of the frame by default, the
+ * other side when that one has no room for it.
+ */
+function labelAnchor(x: number, edge: LocatorPoint['edge'], width: number): 'start' | 'end' {
+	if (edge) return edge === 'left' ? 'start' : 'end';
+	const preferred = x <= WIDTH * 0.55 ? 'start' : 'end';
+	const fits = (anchor: 'start' | 'end') =>
+		anchor === 'start' ? x + width <= WIDTH - MARGIN : x - width >= MARGIN;
+	if (fits(preferred)) return preferred;
+	const other = preferred === 'start' ? 'end' : 'start';
+	return fits(other) ? other : preferred;
 }
 
 export function trailLocator(stops: LocatorStop[]): Locator {
@@ -146,7 +164,11 @@ export function trailLocator(stops: LocatorStop[]): Locator {
 			place,
 			edge,
 			label,
-			anchor: edge === 'left' || (!edge && x <= WIDTH * 0.55) ? 'start' : 'end',
+			anchor: labelAnchor(
+				x,
+				edge,
+				labelWidth({ label, r: edge ? 4 : 3.5 + Math.sqrt(steps.length) * 1.5 })
+			),
 			labelY: y + 4
 		};
 	});
@@ -155,7 +177,7 @@ export function trailLocator(stops: LocatorStop[]): Locator {
 	const placed: LocatorPoint[] = [];
 	for (const point of [...points].sort((a, b) => a.y - b.y)) {
 		const extent = (p: LocatorPoint) => {
-			const w = p.label.length * CHAR + p.r + 4;
+			const w = labelWidth(p);
 			return p.anchor === 'start' ? [p.x, p.x + w] : [p.x - w, p.x];
 		};
 		const [left, right] = extent(point);
@@ -167,6 +189,10 @@ export function trailLocator(stops: LocatorStop[]): Locator {
 		placed.push(point);
 	}
 
+	// Labels nudged below the last point would leave the frame: grow it instead.
+	const lowest = Math.max(...points.map((p) => p.labelY));
+	const frameHeight = Math.max(height, Math.ceil(lowest + MARGIN));
+
 	const outside = points.filter((p) => p.edge).map((p) => p.place);
 	const description = onePlace
 		? `The ${stops.length} stops in ${placeName(stops[0].city)}, numbered in trail order.`
@@ -175,5 +201,5 @@ export function trailLocator(stops: LocatorStop[]): Locator {
 				.join(
 					'; '
 				)}.${outside.length ? ` ${outside.join(' and ')} ${outside.length === 1 ? 'is' : 'are'} pinned to the edge, beyond the frame.` : ''}`;
-	return { width: WIDTH, height, points, description };
+	return { width: WIDTH, height: frameHeight, points, description };
 }

@@ -30,6 +30,18 @@ describe('smartQuotes', () => {
 		);
 	});
 
+	it('opens a single quote nested at the start of a double one, and the reverse', () => {
+		expect(smartQuotes(`"'Hello,' he said."`)).toBe('“‘Hello,’ he said.”');
+		expect(smartQuotes(`'"Love" she called it'`)).toBe('‘“Love” she called it’');
+		expect(smartQuotes(`"He said 'hi'"`)).toBe('“He said ‘hi’”');
+	});
+
+	it('opens a quote after a line break but still closes one after an inline tag', () => {
+		expect(smartQuotes('The end.<br>"A new line"')).toBe('The end.<br>“A new line”');
+		expect(smartQuotes('<p>One.</p><p>"Two"</p>')).toBe('<p>One.</p><p>“Two”</p>');
+		expect(smartQuotes('"<em>Love</em>" and more')).toBe('“<em>Love</em>” and more');
+	});
+
 	it('reads quote direction through tags', () => {
 		expect(smartQuotes('"<em>Love</em>"')).toBe('“<em>Love</em>”');
 		expect(smartQuotes('word <em>"Love"</em> word')).toBe('word <em>“Love”</em> word');

@@ -7,12 +7,19 @@
  */
 
 /** Tags are swapped for private-use characters while quotes are converted,
- * so attribute quotes (href="…") are never touched. */
+ * so attribute quotes (href="…") are never touched. A tag that breaks the line
+ * (`<br>`, `<p>`, `<li>`…) gets one from a second range: a quote after it opens,
+ * as after a space, while one after `</em>` still closes. */
 const TAG = /<[^>]*>/g;
+const BREAK_TAG = /^<\/?(?:br|p|div|li|ul|ol|h[1-6]|blockquote)\b/i;
+const INLINE = 0xe000;
+const BREAK = 0xf000;
 const PLACEHOLDER = /[-]/g;
-/** An opening quote follows the start, a space, a bracket, a dash or a slash,
- * optionally through tags (`<em>"Love"</em>`). */
-const OPENS = String.raw`(^|[\s([{—–/])([-]*)`;
+/** An opening quote follows the start, a space, a bracket, a dash, a slash or
+ * a line break, optionally through inline tags (`<em>"Love"</em>`). */
+const BEFORE = String.raw`(^|[\s([{—–/-])([-]*)`;
+/** Through inline tags only. */
+const TAGS = String.raw`([-]*)`;
 
 function convert(text: string): string {
 	return (
@@ -21,8 +28,12 @@ function convert(text: string): string {
 			.replace(/(?<=[\p{L}\p{N}])['`](?=[\p{L}\p{N}])/gu, '’')
 			// Elided decades: ’70s.
 			.replace(/'(?=\d0s\b)/g, '’')
-			.replace(new RegExp(`${OPENS}'`, 'gu'), '$1$2‘')
-			.replace(new RegExp(`${OPENS}"`, 'gu'), '$1$2“')
+			.replace(new RegExp(`${BEFORE}"`, 'gu'), '$1$2“')
+			// A single quote nested at the start of a double one: “‘Hello,’ he said”.
+			.replace(new RegExp(`${BEFORE}'`, 'gu'), '$1$2‘')
+			.replace(new RegExp(`(“)${TAGS}'`, 'gu'), '$1$2‘')
+			// …and the reverse: ‘“Love” she called it’.
+			.replace(new RegExp(`(‘)${TAGS}"`, 'gu'), '$1$2“')
 			// Everything left closes: end quotes and plural possessives (Heshmats’).
 			.replace(/'/g, '’')
 			.replace(/"/g, '”')
@@ -32,8 +43,14 @@ function convert(text: string): string {
 export function smartQuotes(html: string): string {
 	if (!/['"`]/.test(html)) return html;
 	const tags: string[] = [];
-	const text = html.replace(TAG, (tag) => String.fromCharCode(0xe000 + tags.push(tag) - 1));
-	return convert(text).replace(PLACEHOLDER, (c) => tags[c.charCodeAt(0) - 0xe000]);
+	const text = html.replace(TAG, (tag) => {
+		const index = tags.push(tag) - 1;
+		return String.fromCharCode((BREAK_TAG.test(tag) ? BREAK : INLINE) + index);
+	});
+	return convert(text).replace(PLACEHOLDER, (c) => {
+		const code = c.charCodeAt(0);
+		return tags[code - (code >= BREAK ? BREAK : INLINE)];
+	});
 }
 
 /** Fields that hold reader-facing prose, at any depth of a record. */

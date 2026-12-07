@@ -7,13 +7,14 @@ import { entryStructuredData } from './structured-data';
 import { hasEvidence, locationZoom } from './evidence';
 import {
 	trackingParameter,
+	validateContexts,
 	validateEntry,
 	validatePerson,
 	validDate
 } from '#lib/editorial/validate.js';
 import { buildIndex } from './build-index';
 import { artworks } from '#lib/data/artworks.js';
-import { people } from '#lib/data/people.js';
+import { people, peopleContexts } from '#lib/data/people.js';
 const fixture: Entry = {
 	id: 1,
 	name: 'Research & archive',
@@ -161,6 +162,36 @@ describe('editorial validation', () => {
 		expect(issues.map((issue) => issue.message).join(' ')).toMatch(
 			/Source: ….*"utm_source".*"fbclid"/s
 		);
+	});
+	it('rejects tracking parameters in image sources, videos and description links', () => {
+		const messages = validateEntry({
+			...fixture,
+			desc: '<a href="https://example.org/?utm_medium=x">link</a>',
+			video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&fbclid=2',
+			images: [{ src: 'a.jpg', sourceUrl: 'https://example.org/i?gclid=3' }]
+		}).map((issue) => issue.message);
+		for (const key of ['utm_medium', 'fbclid', 'gclid'])
+			expect(messages.some((message) => message.includes(`"${key}"`))).toBe(true);
+	});
+	it('rejects a video link that is not a YouTube video', () => {
+		const messages = (video: string) =>
+			validateEntry({ ...fixture, video }).map((issue) => issue.message);
+		expect(messages('https://vimeo.com/123').join(' ')).toMatch(/not a YouTube video/);
+		expect(messages('https://youtu.be/dQw4w9WgXcQ').join(' ')).not.toMatch(/YouTube/);
+	});
+	it('checks the shared People passages against the profiles', () => {
+		const slugs = new Set(people.map((person) => person.slug));
+		expect(validateContexts(peopleContexts, slugs)).toEqual([]);
+		const [first] = peopleContexts;
+		const messages = validateContexts(
+			[first, { ...first, people: [first.people[0], 'no-such-person'], paragraphs: [''] }],
+			slugs
+		).map((issue) => issue.message);
+		expect(messages).toEqual([
+			'Empty or duplicate context ID',
+			'Unknown People profile: no-such-person',
+			'Empty passage paragraph'
+		]);
 	});
 	it('reports a legacy single-image caption problem once, not again for its derived album', () => {
 		const [legacy] = buildIndex(

@@ -8,8 +8,9 @@ import {
 	isToBeFound,
 	type Entry
 } from '#lib/utils/collection.js';
-import type { Person, SourceReference } from '#lib/data/types.js';
+import type { PeopleContext, Person, SourceReference } from '#lib/data/types.js';
 import { typographyIssues } from '#lib/utils/typography.js';
+import { youTubeId } from '#lib/utils/video.js';
 import { isoToday } from '#lib/utils/date.js';
 /** Image metadata the editorial report counts per record when it is missing. */
 const IMAGE_FIELDS = ['alt', 'credit', 'date', 'rights'] as const;
@@ -79,6 +80,38 @@ export function validatePerson(person: Person, today = isoToday()): DataIssue[] 
 	return issues;
 }
 /**
+ * A passage shared by several profiles (`people/_contexts.ts`): every slug must
+ * name a profile, or the passage silently shows on none.
+ */
+export function validateContexts(
+	contexts: readonly PeopleContext[],
+	slugs: ReadonlySet<string>
+): DataIssue[] {
+	const issues: DataIssue[] = [];
+	const ids = new Set<string>();
+	for (const context of contexts) {
+		const issue: Report = (message, severity = 'error') =>
+			issues.push({ record: `people-context:${context.id}`, severity, message });
+		if (!context.id.trim() || ids.has(context.id)) issue('Empty or duplicate context ID');
+		ids.add(context.id);
+		if (context.people.length < 2) issue('A shared passage must list at least two profiles');
+		for (const slug of context.people)
+			if (!slugs.has(slug)) issue(`Unknown People profile: ${slug}`);
+		if (new Set(context.people).size !== context.people.length) issue('A profile is listed twice');
+		if (!context.paragraphs.length || context.paragraphs.some((text) => !text.trim()))
+			issue('Empty passage paragraph');
+		if (context.sourceParagraphs.some((n) => !Number.isSafeInteger(n) || n < 1))
+			issue('Source paragraph numbers must be positive integers');
+		for (const text of context.paragraphs)
+			for (const url of text.match(/https?:\/\/[^\s)]+/g) ?? []) {
+				const tracking = trackingParameter(url);
+				if (tracking) issue(`Remove the tracking parameter "${tracking}" from ${url}`);
+			}
+		for (const problem of typographyIssues(context)) issue(`Typography — ${problem}`, 'warning');
+	}
+	return issues;
+}
+/**
  * The entry as the editor wrote it: buildIndex derives a legacy record's album
  * from `image` + `imageCaption`, which the entry keeps too, so that caption is
  * checked once, under the field the editor typed.
@@ -139,8 +172,7 @@ export function validateEntry(item: Entry, today = isoToday()): DataIssue[] {
 			identities.set(id, index);
 		}
 		if (image.date && !validDate(image.date)) issue(`Invalid structured image date: ${image.date}`);
-		if (image.sourceUrl && !safeUrl(image.sourceUrl))
-			issue(`Unsafe image source URL: ${image.sourceUrl}`);
+		if (image.sourceUrl) checkUrl(image.sourceUrl, 'image source URL', issue);
 	});
 	// One warning per field, not per image, so the research backlog is not buried
 	// under image metadata no record fills yet. No `id` warning: mediaId() falls
@@ -164,7 +196,12 @@ export function validateEntry(item: Entry, today = isoToday()): DataIssue[] {
 		issue('Cover does not resolve to an album image');
 	if ('links' in item)
 		for (const link of item.links ?? []) checkUrl(link.url, 'external URL', issue);
-	if ('video' in item && item.video && !safeUrl(item.video)) issue('Unsafe video URL');
+	if ('video' in item && item.video) {
+		checkUrl(item.video, 'video URL', issue);
+		// The page embeds YouTube only: any other link would render an empty block.
+		if (safeUrl(item.video) && !youTubeId(item.video))
+			issue(`Video URL is not a YouTube video (use videoFile for a local clip): ${item.video}`);
+	}
 	// Straight quotes and backtick apostrophes are converted at load; these need an editor.
 	for (const problem of typographyIssues(typographyFields(item)))
 		issue(`Typography — ${problem}`, 'warning');
@@ -207,8 +244,7 @@ export function validateEntry(item: Entry, today = isoToday()): DataIssue[] {
 			for (const attr of node.attrs) {
 				if (!['href', 'target', 'rel', 'lang', 'dir', 'title'].includes(attr.name))
 					issue(`Unsupported HTML attribute: ${attr.name}`);
-				if (attr.name === 'href' && !safeUrl(attr.value))
-					issue(`Unsafe description link: ${attr.value}`);
+				if (attr.name === 'href') checkUrl(attr.value, 'description link', issue);
 			}
 			if (
 				node.attrs.some((attr) => attr.name === 'target' && attr.value === '_blank') &&
