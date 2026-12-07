@@ -54,7 +54,7 @@
 	 * Room the camera leaves around the entries. On a phone the sides keep enough
 	 * for a cluster's radius (equal ones, which keep the camera centred when a
 	 * spread is wider than the map can show) and the bottom clears the folded
-	 * legend and the attribution above it.
+	 * legend and the attribution beside it.
 	 */
 	function framePadding(): number | Maplibre.PaddingOptions {
 		if (mapContainer.clientWidth > PHONE_WIDTH) return 60;
@@ -279,12 +279,20 @@
 			height: 44px;
 		}
 	}
-	/* The folded legend (about 47px tall, 14px up from the bottom edge) takes
-	   the bottom-left corner, and on a phone the expanded attribution runs into
-	   it, so the attribution sits on a row of its own above. */
+	/* On a phone the folded legend (about 115px wide, 14px in from the left)
+	   shares the bottom edge with the attribution, which wraps into the room to
+	   its right instead of running under it: 14px + 120px of legend, an 8px gap,
+	   the control's 10px margin and its 36px of side padding (content-box). */
 	@media (max-width: 600px) {
-		.map-container :global(.maplibregl-ctrl-bottom-right) {
-			bottom: calc(var(--space-3-5) + 47px + var(--space-2));
+		.map-container :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) {
+			max-width: calc(100vw - 188px);
+		}
+		/* The open legend is about 165px wide: the attribution wraps onto
+		   narrower lines beside it rather than going under it. */
+		:global(body:has(.legend:not(.collapsed)))
+			.map-container
+			:global(.maplibregl-ctrl-attrib.maplibregl-compact-show) {
+			max-width: calc(100vw - 240px);
 		}
 	}
 </style>
