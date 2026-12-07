@@ -250,24 +250,31 @@ def at_word(text: str, start: int, end: int) -> bool:
 
 
 def find(form: str, text: str) -> list[tuple[int, int]]:
-    """Where a form occurs in a paragraph: exactly if it can, otherwise with spelling variants folded."""
+    """Where a form occurs in a paragraph, exactly and with spelling variants folded.
+
+    Both searches always run: a paragraph can spell the same name both ways
+    (الاستاد and الإستاد), and an exact match must not hide the variant. The
+    spans may overlap; merge() joins them.
+    """
     form = re.sub(r"\s+", " ", form).strip()
-    exact = [(m.start(), m.end()) for m in re.finditer(re.escape(form), text) if at_word(text, m.start(), m.end())]
     # li- before the article drops its alif: الدانمارك → للدانمارك.
-    if form.startswith("ال"):
-        exact += [(m.start(), m.end()) for m in re.finditer(re.escape("ل" + form[1:]), text) if at_word(text, m.start(), m.end())]
-    if exact:
-        return exact
+    forms = [form, "ل" + form[1:]] if form.startswith("ال") else [form]
+    spans = [
+        (m.start(), m.end())
+        for f in forms
+        for m in re.finditer(re.escape(f), text)
+        if at_word(text, m.start(), m.end())
+    ]
     folded, offsets = fold(text)
-    needle = fold(form)[0]
-    # Whitespace in the OCR can be a line break or a doubled space.
-    pattern = r"\s+".join(re.escape(part) for part in needle.split(" "))
-    spans = []
-    for m in re.finditer(pattern, folded):
-        start, end = offsets[m.start()], offsets[m.end() - 1] + 1
-        if at_word(text, start, end):
-            spans.append((start, end))
-    return spans
+    for f in forms:
+        needle = fold(f)[0]
+        # Whitespace in the OCR can be a line break or a doubled space.
+        pattern = r"\s+".join(re.escape(part) for part in needle.split(" "))
+        for m in re.finditer(pattern, folded):
+            start, end = offsets[m.start()], offsets[m.end() - 1] + 1
+            if at_word(text, start, end) and (start, end) not in spans:
+                spans.append((start, end))
+    return sorted(spans)
 
 
 def merge(spans: list[tuple[int, int]]) -> list[list[int]]:

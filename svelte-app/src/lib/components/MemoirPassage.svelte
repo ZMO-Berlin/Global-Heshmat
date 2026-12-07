@@ -190,9 +190,9 @@
 		line-height: 1.9;
 		white-space: pre-line;
 	}
+	/* No inline padding or radius: a mark often starts inside a word, after an
+	   attached ب or ل, and any box edge there breaks Arabic cursive joining. */
 	mark {
-		padding: 0 0.1em;
-		border-radius: 2px;
 		background: var(--color-search-light);
 		color: inherit;
 		text-decoration: underline 2px var(--color-search);

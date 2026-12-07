@@ -259,6 +259,12 @@ class BuildSiteDataTest(unittest.TestCase):
         text = "سافر للدانمارك"
         self.assertEqual(build_site_data.find("الدانمارك", text), [(5, 14)])
 
+    def test_exact_and_variant_spellings_in_one_paragraph(self):
+        # p0185: the exact form must not hide للأستاد and الإستاد in the same paragraph.
+        text = "دخل الاستاد ثم خرج من للأستاد الى الإستاد"
+        spans = build_site_data.find("الاستاد", text)
+        self.assertEqual([text[a:b] for a, b in spans], ["الاستاد", "للأستاد", "الإستاد"])
+
     def test_folded_match_for_spelling_variants_and_vowels(self):
         text = "في مدرسه الفنون"
         self.assertEqual(build_site_data.find("مدرسة", text), [(3, 8)])
