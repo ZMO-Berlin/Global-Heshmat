@@ -107,6 +107,19 @@ test('search results open above the 404 screen', async ({ page }) => {
 	await option.click();
 	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
 });
+test('search works on a 404 at a path that matches no route', async ({ page }) => {
+	await page.goto('/not-a-real-record/');
+	await expect(page.getByRole('alert')).toBeVisible();
+	const search = page.getByRole('combobox', { name: 'Search the collection', exact: true });
+	await search.fill(haude.name);
+	// The query moves to a real page; the focus stays in the search box.
+	await expect(page).toHaveURL(/\/collection\/\?q=/);
+	await expect(search).toBeFocused();
+	const option = page.getByRole('listbox').getByRole('option').first();
+	await expect(option).toContainText(haude.name);
+	await option.click();
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
+});
 test('citation export, comparison and fieldbook persist without fabricating metadata', async ({
 	page
 }) => {

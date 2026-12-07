@@ -3,6 +3,7 @@ import { SvelteURLSearchParams } from 'svelte/reactivity';
 import { browser } from '$app/env';
 import { page } from '$app/state';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { entryImages, matchesMediaId, type Entry, type Selection } from '#lib/utils/collection.js';
 import {
 	readFilters,
@@ -49,15 +50,35 @@ export function createBrowseStore() {
 	});
 	const context = (): hrefs.BrowseContext =>
 		hrefs.browseContext(params(), page.route.id, () => selection() !== null, filters);
+	/**
+	 * Shallow routing needs a route: on a 404 at a path that matches none
+	 * (`/not-a-real-record/`), a shallow `goto` to that path throws. There the
+	 * change is sent to a real page instead, as a full navigation that keeps the
+	 * focus in the filter bar, which stays mounted.
+	 */
+	function navigate(
+		next: URLSearchParams,
+		options: { push: boolean; fallback: string; extra?: App.PageState }
+	) {
+		const query = next.size ? `?${next}` : '';
+		if (page.route.id === null) {
+			void goto(options.fallback + query, { reset: false });
+			return;
+		}
+		const state = { ...page.state, browseSearch: next.toString(), ...options.extra };
+		void goto(page.url.pathname + query + page.url.hash, {
+			shallow: true,
+			replace: !options.push,
+			state
+		});
+	}
 	function patch(patch: Record<string, string | null>, push = false, extra: App.PageState = {}) {
 		const next = new SvelteURLSearchParams(params());
 		for (const [key, value] of Object.entries(patch)) {
 			if (value === null) next.delete(key);
 			else next.set(key, value);
 		}
-		const target = page.url.pathname + (next.size ? `?${next}` : '') + page.url.hash;
-		const state = { ...page.state, browseSearch: next.toString(), ...extra };
-		void goto(target, { shallow: true, replace: !push, state });
+		navigate(next, { push, fallback: resolve('/'), extra });
 	}
 	function modal(key: 'photo' | 'about', value: string | null, push = false) {
 		if (value === null) {
@@ -101,11 +122,7 @@ export function createBrowseStore() {
 		},
 		setFilters(value: Partial<CollectionFilters>) {
 			const next = writeFilters(params(), { ...readFilters(params()), ...value });
-			void goto(page.url.pathname + (next.size ? `?${next}` : '') + page.url.hash, {
-				shallow: true,
-				replace: true,
-				state: { ...page.state, browseSearch: next.toString() }
-			});
+			navigate(next, { push: false, fallback: resolve('/collection') });
 		},
 		resetFilters() {
 			this.setFilters({ ...DEFAULT_FILTERS, group: '', place: '' });
