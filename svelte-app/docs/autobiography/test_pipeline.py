@@ -19,6 +19,7 @@ import build_review
 import build_site_data
 import consolidate
 import extract_entities
+import geocode
 import segment
 
 HERE = Path(__file__).parent
@@ -355,9 +356,86 @@ class OverridesTest(unittest.TestCase):
             {"person: Hussein Bicar": {"lat": 1, "lng": 2}},
             {"place: Masr": {"drop": "x", "merge": "place: Cairo"}},
             {"place: Masr": {"merge": "person: Gamal"}},
+            {"place: Cairo": {"lat": 91, "lng": 31}},
+            {"place: Cairo": {"lat": 30, "lng": "31"}},
         ):
             with self.subTest(overrides=overrides), self.assertRaises(build_site_data.OverrideError):
                 self.apply(overrides)
+
+    def test_drop_false_is_no_drop(self):
+        kept, _, _ = self.apply({"place: Masr": {"drop": False, "note": "checked"}})
+        self.assertIn("Masr", [e["name_en"] for e in kept])
+
+    def test_repeated_keys_stop_the_build(self):
+        self.entities.append(dict(self.entities[-1], id="e0099"))
+        with self.assertRaises(build_site_data.OverrideError):
+            self.apply({})
+
+    def test_merge_into_an_unlinked_organisation_stops_the_build(self):
+        org = dict(self.entities[-1], id="e0099", type="organisation", name_en="Ministry", record=None)
+        self.entities.append(org)
+        with self.assertRaises(build_site_data.OverrideError):
+            self.apply({"place: Masr": {"merge": "organisation: Ministry"}})
+
+
+class GeocodeTest(unittest.TestCase):
+    ENTITIES = [
+        {"type": "place", "name_en": "Cairo"},
+        {"type": "place", "name_en": "Haram", "consolidation": {"action": "drop"}},
+        {"type": "place", "name_en": "Giza", "consolidation": {"action": "drop"}},
+        {"type": "place", "name_en": "Masr"},
+        {"type": "person", "name_en": "Bicar"},
+    ]
+
+    def test_kept_places_read_the_overrides(self):
+        overrides = {"place: Haram": {"keep": True}, "place: Masr": {"merge": "place: Cairo"}}
+        names = [p["name_en"] for p in geocode.kept_places(self.ENTITIES, overrides)]
+        self.assertEqual(names, ["Cairo", "Haram"])
+
+    def test_nominatim_retries_with_backoff_then_answers(self):
+        import urllib.error
+        from unittest import mock
+
+        calls, pauses = [], []
+
+        class Answer(StringIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        def urlopen(request, timeout):
+            calls.append(request.full_url)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(request.full_url, 503, "busy", {}, StringIO())
+            return Answer('[{"lat": "30.0", "lon": "31.2", "osm_type": "node", "osm_id": 1, "display_name": "Cairo"}]')
+
+        with mock.patch.object(geocode.urllib.request, "urlopen", urlopen):
+            result = geocode.nominatim("Cairo", sleep=pauses.append)
+        self.assertEqual(result["osm"], "node/1")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(pauses, [2, 4, 1.1])
+
+    def test_nominatim_raises_a_client_error_at_once(self):
+        import urllib.error
+        from unittest import mock
+
+        def urlopen(request, timeout):
+            raise urllib.error.HTTPError(request.full_url, 400, "bad", {}, StringIO())
+
+        with mock.patch.object(geocode.urllib.request, "urlopen", urlopen), self.assertRaises(urllib.error.HTTPError):
+            geocode.nominatim("x", sleep=lambda s: None)
+
+
+class WriteAtomicTest(unittest.TestCase):
+    def test_writes_whole_files_and_leaves_no_temporary_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.json"
+            extract_entities.write_atomic(path, "{}\n")
+            extract_entities.write_atomic(path, '{"b": 1}\n')
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"b": 1}\n')
+            self.assertEqual([p.name for p in Path(folder).iterdir()], ["a.json"])
 
 
 class SelectSectionsTest(unittest.TestCase):

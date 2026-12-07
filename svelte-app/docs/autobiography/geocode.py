@@ -23,12 +23,13 @@ Requires the `anthropic` package and ANTHROPIC_API_KEY.
 import json
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 from build_review import OUT
-from extract_entities import MODEL
+from extract_entities import MODEL, write_atomic
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "GlobalHeshmat/1.0 (https://heshmat.zmo.de; autobiography places)"
@@ -103,12 +104,28 @@ def queries(places: list[dict]) -> dict[str, dict]:
     return {p["id"]: p for p in json.loads(text)["places"]}
 
 
-def nominatim(query: str) -> dict | None:
+RETRIES = 4
+
+
+def nominatim(query: str, retries: int = RETRIES, sleep=time.sleep) -> dict | None:
+    """The first result for a query. A network error or a 429/5xx answer is retried with a
+    growing pause (2, 4, 8 s); another HTTP error, or the last failure, is raised."""
     url = f"{NOMINATIM}?{urllib.parse.urlencode({'q': query, 'format': 'jsonv2', 'limit': 1})}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        results = json.load(response)
-    time.sleep(1.1)
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                results = json.load(response)
+            break
+        except urllib.error.HTTPError as error:
+            if (error.code != 429 and error.code < 500) or attempt == retries - 1:
+                raise
+            error.close()
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == retries - 1:
+                raise
+        sleep(2 ** (attempt + 1))
+    sleep(1.1)
     if not results:
         return None
     hit = results[0]
@@ -120,16 +137,36 @@ def nominatim(query: str) -> dict | None:
     }
 
 
+def kept_places(entities: list[dict], overrides: dict) -> list[dict]:
+    """The places to locate: those the consolidation kept, and proposed drops an editor
+    restored with `keep: true` in overrides.json; not those an editor dropped or merged."""
+
+    def wanted(entity: dict) -> bool:
+        fields = overrides.get(f"{entity['type']}: {entity['name_en']}", {})
+        if fields.get("drop") or "merge" in fields:
+            return False
+        return bool(fields.get("keep")) or (entity.get("consolidation") or {}).get("action") != "drop"
+
+    return [e for e in entities if e["type"] == "place" and wanted(e)]
+
+
+def save(path, cache: dict) -> None:
+    write_atomic(path, json.dumps(cache, ensure_ascii=False, indent=1) + "\n")
+
+
 def main() -> None:
     entities = json.loads((OUT / "entities.json").read_text(encoding="utf-8"))
-    places = [
-        e
-        for e in entities
-        if e["type"] == "place" and (e.get("consolidation") or {}).get("action") != "drop"
-    ]
+    overrides_path = OUT / "overrides.json"
+    overrides = (
+        json.loads(overrides_path.read_text(encoding="utf-8")).get("entities", {})
+        if overrides_path.exists()
+        else {}
+    )
+    places = kept_places(entities, overrides)
     path = OUT / "geocoding.json"
     cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"places": {}}
     known = cache["places"]
+    cache.update(model=MODEL, service=NOMINATIM)
 
     # Entity ids are renumbered when the extraction changes, so the cache is keyed by name.
     missing = [p for p in places if p["name_en"] not in known]
@@ -144,6 +181,8 @@ def main() -> None:
                 "result": None,
                 "geocodedAt": None,
             }
+        # The paid answer is kept at once, whatever happens to the geocoding after it.
+        save(path, cache)
 
     for name, query in MANUAL_QUERIES.items():
         entry = known.get(name)
@@ -156,9 +195,10 @@ def main() -> None:
             entry["geocodedAt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
             status = "found" if entry["result"] else "NOT FOUND"
             print(f"  {name}: {entry['query']} -> {status}")
+            # Saved after every place: a re-run after a failure resumes where this one stopped.
+            save(path, cache)
 
-    cache.update(model=MODEL, service=NOMINATIM)
-    path.write_text(json.dumps(cache, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    save(path, cache)
     found = sum(1 for p in places if (known.get(p["name_en"]) or {}).get("result"))
     print(f"{found} of {len(places)} places have coordinates -> {path.name}")
 

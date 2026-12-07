@@ -25,6 +25,8 @@ import hashlib
 import json
 import re
 import sys
+import os
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -126,6 +128,18 @@ FIELD = r"""^\s*{name}\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`((?:[^`
 STRING = r"""'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)\""""
 
 
+def write_atomic(path: Path, text: str) -> None:
+    """Write a file whole or not at all: an interrupted run never leaves half a JSON file."""
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
+            file.write(text)
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
 def unescape(value: str) -> str:
     return value.replace("\\'", "'").replace('\\"', '"').replace("\\`", "`")
 
@@ -224,7 +238,10 @@ def extract(client, system, section, effort) -> dict:
         response = stream.get_final_message()
     if response.stop_reason != "end_turn":
         raise RuntimeError(f"stop_reason {response.stop_reason}")
-    text = next(b.text for b in response.content if b.type == "text")
+    text = next((b.text for b in response.content if b.type == "text"), None)
+    if text is None:
+        # Caught with the other failures in run(), not a StopIteration that escapes it.
+        raise RuntimeError("no text block in the response")
     return {"mentions": json.loads(text)["mentions"], "usage": response.usage.model_dump()}
 
 
@@ -312,9 +329,7 @@ def main() -> None:
             "usage": result["usage"],
             "mentions": result["mentions"],
         }
-        (SECTIONS_OUT / f"{section['id']}.json").write_text(
-            json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-        )
+        write_atomic(SECTIONS_OUT / f"{section['id']}.json", json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
         flagged = sum(1 for m in result["mentions"] if m["problems"])
         usage = result["usage"]
         print(
@@ -341,9 +356,7 @@ def merge(book: dict) -> None:
         path = SECTIONS_OUT / f"{section['id']}.json"
         if path.exists():
             mentions.extend(json.loads(path.read_text(encoding="utf-8"))["mentions"])
-    (OUT / "mentions.json").write_text(
-        json.dumps(mentions, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-    )
+    write_atomic(OUT / "mentions.json", json.dumps(mentions, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(mentions)} mentions -> {OUT.name}/mentions.json")
 
 

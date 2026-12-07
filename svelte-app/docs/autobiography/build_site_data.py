@@ -59,7 +59,15 @@ def check_overrides(overrides: dict, by_key: dict) -> None:
             raise OverrideError(f"overrides.json: {name!r} needs both lat and lng")
         if "lat" in fields and by_key[name]["type"] != "place":
             raise OverrideError(f"overrides.json: {name!r} is not a place")
-        if "drop" in fields and ("keep" in fields or "merge" in fields):
+        if "lat" in fields and not (
+            isinstance(fields["lat"], (int, float))
+            and isinstance(fields["lng"], (int, float))
+            and -90 <= fields["lat"] <= 90
+            and -180 <= fields["lng"] <= 180
+        ):
+            raise OverrideError(f"overrides.json: {name!r} has lat/lng outside -90..90 / -180..180")
+        # "drop": false is no drop; only a reason (or true) drops.
+        if fields.get("drop") and (fields.get("keep") or "merge" in fields):
             raise OverrideError(f"overrides.json: {name!r} cannot be dropped and also kept or merged")
 
 
@@ -75,13 +83,17 @@ def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> 
     extraction's; `lat` and `lng` place a place by hand.
     """
     by_key = {key(e): e for e in entities}
+    if len(by_key) != len(entities):
+        repeated = sorted(k for k, n in Counter(key(e) for e in entities).items() if n > 1)
+        # An override could not say which of them it means.
+        raise OverrideError(f"entities.json: keys used by more than one entity: {repeated}")
     check_overrides(overrides, by_key)
 
     def published(entity: dict) -> bool:
         fields = overrides.get(key(entity), {})
-        if "drop" in fields or "merge" in fields:
+        if fields.get("drop") or "merge" in fields:
             return False
-        return fields.get("keep", False) or not dropped(entity)
+        return bool(fields.get("keep")) or not dropped(entity)
 
     kept = {key(e): e for e in entities if published(e)}
     for name, fields in overrides.items():
@@ -90,6 +102,11 @@ def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> 
         target = kept.get(fields["merge"])
         if target is None:
             raise OverrideError(f"overrides.json: {name!r} merges into {fields['merge']!r}, which is not published")
+        if target["type"] == "organisation" and not target["record"]:
+            # build() leaves out an organisation with no catalogue link: both would vanish.
+            raise OverrideError(
+                f"overrides.json: {name!r} merges into {fields['merge']!r}, an organisation the page does not show"
+            )
         pooled = aggregate(target["type"], target["mentions"] + by_key[name]["mentions"], paragraphs)
         pooled.update({f: target[f] for f in ("id", "name_en", "name_ar", "record", "consolidation") if f in target})
         kept[fields["merge"]] = pooled
