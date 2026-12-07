@@ -28,20 +28,28 @@ function deriveRelations(people) {
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 try {
 	const { people } = await server.ssrLoadModule('/src/lib/data/people.ts');
-	const options = { ...(await resolveConfig(FILE)), filepath: FILE };
-	const expected = await format(JSON.stringify(deriveRelations(people)), options);
+	const relations = JSON.stringify(deriveRelations(people));
 	const current = await readFile(FILE, 'utf8').catch(() => '');
+	// Compare the data, not its layout: the formatting is Prettier's to check, and
+	// a copy of the project without .prettierrc (test:upgrade) formats differently.
+	let upToDate = false;
+	try {
+		upToDate = JSON.stringify(JSON.parse(current)) === relations;
+	} catch {
+		// Missing or unreadable: out of date.
+	}
 	if (check) {
-		if (current.replace(/\r\n/g, '\n') !== expected) {
+		if (!upToDate) {
 			console.error(
 				'people-relations.json does not match the relatedEntries of the People profiles. Run: npm run data:relations'
 			);
 			process.exitCode = 1;
 		} else console.log('People relations: people-relations.json is up to date.');
-	} else if (current.replace(/\r\n/g, '\n') === expected) {
+	} else if (upToDate) {
 		console.log('people-relations.json is already up to date.');
 	} else {
-		await writeFile(FILE, expected);
+		const options = { ...(await resolveConfig(FILE)), filepath: FILE };
+		await writeFile(FILE, await format(relations, options));
 		console.log('Wrote src/lib/data/people-relations.json.');
 	}
 } finally {
