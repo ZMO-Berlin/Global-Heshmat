@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import type * as Maplibre from 'maplibre-gl';
 	import { createMap, type MapHandle, type MapStatus } from '#lib/map/create-map.js';
 	import { mentionLabel, type MemoirEntity } from '#lib/data/memoir.js';
@@ -8,9 +8,18 @@
 
 	let {
 		places,
+		frame,
+		weight = (place) => place.mentions,
+		describe = (place) => mentionLabel(place, 8),
 		onselect
 	}: {
 		places: MemoirEntity[];
+		/** Places the map is fitted to, when they are more than those drawn; by default those drawn. */
+		frame?: MemoirEntity[];
+		/** What a circle's area follows: by default the number of mentions. */
+		weight?: (place: MemoirEntity) => number;
+		/** The popup's line under the names. */
+		describe?: (place: MemoirEntity) => string;
 		/** A place was chosen on the map. */
 		onselect?: (place: MemoirEntity) => void;
 	} = $props();
@@ -44,17 +53,26 @@
 
 	function geojson(): FeatureCollection<
 		{ type: 'Point'; coordinates: [number, number] },
-		{ id: string; mentions: number }
+		{ id: string; weight: number }
 	> {
 		return {
 			type: 'FeatureCollection',
 			features: places.map((place) => ({
 				type: 'Feature',
 				geometry: { type: 'Point', coordinates: [place.lng!, place.lat!] },
-				properties: { id: place.id, mentions: place.mentions }
+				properties: { id: place.id, weight: weight(place) }
 			}))
 		};
 	}
+
+	// New places (another decade of the itinerary) redraw the circles in the same frame.
+	$effect(() => {
+		const data = geojson();
+		if (status !== 'ready' || !map) return;
+		(map.getSource('places') as Maplibre.GeoJSONSource | undefined)?.setData(data);
+		const open = untrack(() => selected);
+		if (open && !places.some((place) => place.id === open.id)) popup?.remove();
+	});
 
 	function install(instance: Maplibre.Map, maplibregl: typeof Maplibre) {
 		map = instance;
@@ -64,8 +82,8 @@
 			type: 'circle',
 			source: 'places',
 			paint: {
-				// Area, not radius, follows the number of mentions.
-				'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'mentions']], 1, 5, 5, 18],
+				// Area, not radius, follows the weight (by default the number of mentions).
+				'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'weight']], 1, 5, 5, 18],
 				'circle-color': css('--color-header-bg'),
 				'circle-opacity': 0.72,
 				'circle-stroke-color': css('--color-accent'),
@@ -73,15 +91,14 @@
 			}
 		});
 		const bounds = new maplibregl.LngLatBounds();
-		for (const place of places) bounds.extend([place.lng!, place.lat!]);
+		for (const place of frame ?? places) bounds.extend([place.lng!, place.lat!]);
 		instance.fitBounds(bounds, { padding: 40, duration: 0 });
 
-		const byId = new Map(places.map((place) => [place.id, place]));
 		popup = new maplibregl.Popup({ closeButton: false, maxWidth: '280px' });
 		popup.on('close', () => (selected = undefined));
 		instance.on('click', 'places', (event) => {
 			const feature = event.features?.[0];
-			const place = feature && byId.get(String(feature.properties.id));
+			const place = feature && places.find((p) => p.id === String(feature.properties.id));
 			if (!place) return;
 			open(place);
 			onselect?.(place);
@@ -131,7 +148,7 @@
 					</button>
 				</div>
 				<span class="popup-ar" lang="ar" dir="rtl">{selected.nameAr}</span>
-				<span class="popup-meta">{mentionLabel(selected, 8)}</span>
+				<span class="popup-meta">{describe(selected)}</span>
 			{/if}
 		</div>
 	</div>

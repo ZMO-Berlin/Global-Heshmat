@@ -371,6 +371,31 @@ class OverridesTest(unittest.TestCase):
         with self.assertRaises(build_site_data.OverrideError):
             self.apply({})
 
+    def test_exhibition_places_follow_the_link_or_the_editor(self):
+        show = dict(self.entities[0], id="e0099", type="exhibition", name_en="Show, 1960", places=["Masr", "China"])
+        self.entities.append(show)
+        overrides = {"place: Masr": {"merge": "place: Cairo"}}
+        kept, _, _ = self.apply(overrides)
+        ids = build_site_data.place_ids(kept, overrides)
+        self.assertEqual(ids, {"place: Cairo": "e0003", "place: Masr": "e0003"})
+        # The merged Masr gives Cairo; China, not published, is left out.
+        self.assertEqual(build_site_data.exhibition_places(show, {}, ids), ["e0003"])
+        self.assertEqual(build_site_data.exhibition_places(show, {"places": ["place: Cairo"]}, ids), ["e0003"])
+        with self.assertRaises(build_site_data.OverrideError):
+            build_site_data.exhibition_places(show, {"places": ["place: China"]}, ids)
+
+    def test_places_override_is_for_exhibitions_only(self):
+        self.entities.append(dict(self.entities[0], id="e0099", type="exhibition", name_en="Show", places=[]))
+        self.apply({"exhibition: Show": {"places": ["place: Cairo"]}})
+        for overrides in (
+            {"place: Cairo": {"places": ["place: Masr"]}},
+            {"exhibition: Show": {"places": "place: Cairo"}},
+            {"exhibition: Show": {"places": []}},
+            {"exhibition: Show": {"places": ["Cairo"]}},
+        ):
+            with self.subTest(overrides=overrides), self.assertRaises(build_site_data.OverrideError):
+                self.apply(overrides)
+
     def test_merge_into_an_unlinked_organisation_stops_the_build(self):
         org = dict(self.entities[-1], id="e0099", type="organisation", name_en="Ministry", record=None)
         self.entities.append(org)

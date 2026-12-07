@@ -34,7 +34,7 @@ RECORDS = TARGET.with_name("memoir-records.json")
 OVERRIDES = OUT / "overrides.json"
 YEAR = re.compile(r"^(\d{4})")
 # What an editor can set for one entity in overrides.json; "note" says why, for the next editor.
-OVERRIDE_FIELDS = {"name", "nameAr", "description", "lat", "lng", "drop", "keep", "merge", "note"}
+OVERRIDE_FIELDS = {"name", "nameAr", "description", "lat", "lng", "places", "drop", "keep", "merge", "note"}
 
 
 class OverrideError(ValueError):
@@ -68,6 +68,12 @@ def check_overrides(overrides: dict, by_key: dict) -> None:
             and -180 <= fields["lng"] <= 180
         ):
             raise OverrideError(f"overrides.json: {name!r} has lat/lng outside -90..90 / -180..180")
+        if "places" in fields:
+            if by_key[name]["type"] != "exhibition":
+                raise OverrideError(f"overrides.json: {name!r} is not an exhibition")
+            places = fields["places"]
+            if not (isinstance(places, list) and places and all(str(p).startswith("place: ") for p in places)):
+                raise OverrideError(f"overrides.json: {name!r} needs places as a list of \"place: …\" keys")
         # "drop": false is no drop; only a reason (or true) drops.
         if fields.get("drop") and (fields.get("keep") or "merge" in fields):
             raise OverrideError(f"overrides.json: {name!r} cannot be dropped and also kept or merged")
@@ -82,7 +88,8 @@ def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> 
     being skipped. `drop` (the reason) leaves an entity out and `keep: true` publishes a
     proposed drop; `merge` names the entity this one belongs to, whose name, type and record
     are kept while the mentions are pooled; `name`, `nameAr` and `description` replace the
-    extraction's; `lat` and `lng` place a place by hand.
+    extraction's; `lat` and `lng` place a place by hand; `places` names where an exhibition
+    was held (see exhibition_places).
     """
     by_key = {key(e): e for e in entities}
     if len(by_key) != len(entities):
@@ -118,6 +125,32 @@ def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> 
     return [kept[key(e)] for e in entities if key(e) in kept], edits, placed
 
 
+def place_ids(kept: list[dict], overrides: dict) -> dict[str, str]:
+    """The published id of each place key, a key merged into another place giving that one's."""
+    ids = {key(e): e["id"] for e in kept if e["type"] == "place"}
+    for name, fields in overrides.items():
+        if name.startswith("place: ") and fields.get("merge") in ids:
+            ids[name] = ids[fields["merge"]]
+    return ids
+
+
+def exhibition_places(entity: dict, fields: dict, ids: dict[str, str]) -> list[str]:
+    """The published places an exhibition was held in, as ids.
+
+    The extraction's link is often the country where the book names the city ("Budapest,
+    1957" → Hungary); an editor's `places` replaces it and must name published places.
+    Places of the extraction that are not published (a proposed drop) are left out.
+    """
+    if "places" in fields:
+        missing = [p for p in fields["places"] if p not in ids]
+        if missing:
+            raise OverrideError(f"overrides.json: {key(entity)!r} names places that are not published: {missing}")
+        wanted = [ids[p] for p in fields["places"]]
+    else:
+        wanted = [ids[k] for name in entity["places"] if (k := f"place: {name}") in ids]
+    return list(dict.fromkeys(wanted))
+
+
 def build(inputs: dict) -> tuple[dict, dict]:
     """memoir.json and memoir-passages.json, as data, from the pipeline's committed files."""
     entities, geocoding, book = inputs["entities"], inputs["geocoding"], inputs["book"]
@@ -125,6 +158,7 @@ def build(inputs: dict) -> tuple[dict, dict]:
     paragraphs = {p["id"]: p for p in book["paragraphs"]}
 
     kept, edits, placed = apply_overrides(entities, inputs["overrides"], paragraphs)
+    ids = place_ids(kept, inputs["overrides"])
     items = []
     for entity in kept:
         # Organisations appear on the page only through the collection record they are linked to.
@@ -147,6 +181,8 @@ def build(inputs: dict) -> tuple[dict, dict]:
         years = sorted({int(m.group(1)) for d in entity["dates"] if (m := YEAR.match(d))})
         if years:
             item["years"] = years
+        if entity["type"] == "exhibition" and (held := exhibition_places(entity, fields, ids)):
+            item["places"] = held
         if entity["type"] == "place":
             geo = geocoding.get(entity["name_en"]) or {}
             if "lat" in fields:

@@ -54,6 +54,60 @@ export function exhibitionTimeline(exhibitions: MemoirEntity[]) {
 	};
 }
 
+/** A place on the itinerary map and the exhibitions held there in one decade, in date order. */
+export interface ItineraryStop {
+	place: MemoirEntity;
+	exhibitions: MemoirEntity[];
+}
+
+export interface ItineraryDecade {
+	decade: number;
+	/** Every dated exhibition of the decade, in date order. */
+	exhibitions: MemoirEntity[];
+	/** Places drawn on the map, in the order the decade first reaches them. */
+	stops: ItineraryStop[];
+	/** Exhibitions of the decade with no drawn place: held in a country or region only, or unplaced. */
+	unmapped: { exhibition: MemoirEntity; places: MemoirEntity[] }[];
+}
+
+/**
+ * Dated exhibitions by decade of their first year, with the cities, districts
+ * and sites they were held in. `everywhere` holds every drawn place of every
+ * decade, so the map can keep one frame while it steps through them.
+ */
+export function exhibitionItinerary(exhibitions: MemoirEntity[], places: MemoirEntity[]) {
+	const byId = new Map(places.map((place) => [place.id, place]));
+	const drawn = (p: MemoirEntity) =>
+		p.lat !== undefined &&
+		p.lng !== undefined &&
+		p.level !== undefined &&
+		MAPPED_LEVELS.has(p.level);
+	const dated = exhibitions
+		.filter((e) => e.years?.length)
+		.sort((a, b) => a.years![0] - b.years![0] || a.name.localeCompare(b.name));
+	const decadeOf = (e: MemoirEntity) => Math.floor(e.years![0] / 10) * 10;
+	const decades: ItineraryDecade[] = [...new Set(dated.map(decadeOf))].map((decade) => {
+		const held = dated.filter((e) => decadeOf(e) === decade);
+		const stops = new Map<string, ItineraryStop>();
+		const unmapped: ItineraryDecade['unmapped'] = [];
+		for (const exhibition of held) {
+			const known = (exhibition.places ?? []).flatMap((id) => byId.get(id) ?? []);
+			const onMap = known.filter(drawn);
+			for (const place of onMap) {
+				const stop = stops.get(place.id) ?? { place, exhibitions: [] };
+				stop.exhibitions.push(exhibition);
+				stops.set(place.id, stop);
+			}
+			if (!onMap.length) unmapped.push({ exhibition, places: known });
+		}
+		return { decade, exhibitions: held, stops: [...stops.values()], unmapped };
+	});
+	const everywhere = [
+		...new Map(decades.flatMap((d) => d.stops.map((s) => [s.place.id, s.place]))).values()
+	];
+	return { decades, everywhere };
+}
+
 /** People ranked by how often the book names them, and the top count the tally bars scale to. */
 export function rankPeople(persons: MemoirEntity[]) {
 	const ranked = [...persons].sort(byMentions);

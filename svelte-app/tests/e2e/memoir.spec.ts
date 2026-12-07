@@ -15,6 +15,7 @@ const memoir: {
 		pages: number[];
 		years?: number[];
 		record?: string;
+		places?: string[];
 	}[];
 } = JSON.parse(readFileSync(new URL('../../src/lib/data/memoir.json', import.meta.url), 'utf8'));
 const passages: {
@@ -160,8 +161,12 @@ test('the map loads only once it scrolls into view on phones', async ({ page }) 
 	await expect(page.getByRole('heading', { name: 'Places', exact: true })).toBeVisible();
 	await page.waitForLoadState('networkidle');
 	await expect(page.locator('.memoir-map')).toHaveCount(0);
-	await page.locator('.map-frame').scrollIntoViewIfNeeded();
-	await expect(page.locator('.memoir-map')).toHaveCount(1);
+	await page.locator('#places .map-frame').scrollIntoViewIfNeeded();
+	await expect(page.locator('#places .memoir-map')).toHaveCount(1);
+	// The itinerary map, further down, waits for its own turn.
+	await expect(page.locator('#exhibitions .memoir-map')).toHaveCount(0);
+	await page.locator('#exhibitions .map-frame').scrollIntoViewIfNeeded();
+	await expect(page.locator('#exhibitions .memoir-map')).toHaveCount(1);
 });
 
 test('the memoir tab is within thumb reach on phones', async ({ page }) => {
@@ -356,4 +361,31 @@ test('a page number beside a place opens the paragraph naming both', async ({ pa
 	await expect(
 		dialog.getByRole('navigation', { name: `Passages naming ${name.name}` }).getByRole('status')
 	).toHaveText(`Passage ${at + 1} of ${total}`);
+});
+
+test('the exhibition itinerary steps through the decades', async ({ page }) => {
+	const decadeOf = (e: { years?: number[] }) => Math.floor(e.years![0] / 10) * 10;
+	const dated = ofType('exhibition').filter((e) => e.years?.length);
+	const decades = [...new Set(dated.map(decadeOf))].sort((a, b) => a - b);
+	await page.goto('/memoir/');
+	const stepper = page.getByRole('group', { name: 'Itinerary by decade' });
+	const summary = page.locator('#exhibitions .summary');
+	const shows = (decade: number) => dated.filter((e) => decadeOf(e) === decade).length;
+	const label = (n: number) => `${n} ${n === 1 ? 'exhibition' : 'exhibitions'}`;
+	await expect(stepper.getByRole('button', { name: `${decades[0]}s` })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(stepper.getByRole('button', { name: 'Previous decade' })).toBeDisabled();
+	await expect(summary).toContainText(`${decades[0]}s: ${label(shows(decades[0]))}`);
+	await stepper.getByRole('button', { name: 'Next decade' }).click();
+	await expect(stepper.getByRole('button', { name: `${decades[1]}s` })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(summary).toContainText(`${decades[1]}s: ${label(shows(decades[1]))}`);
+	const last = decades.at(-1)!;
+	await stepper.getByRole('button', { name: `${last}s` }).click();
+	await expect(stepper.getByRole('button', { name: 'Next decade' })).toBeDisabled();
+	await expect(summary).toContainText(`${last}s: ${label(shows(last))}`);
 });
