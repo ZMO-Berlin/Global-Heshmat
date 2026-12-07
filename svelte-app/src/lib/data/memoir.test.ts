@@ -11,6 +11,7 @@ import {
 } from './memoir.js';
 import { people } from './people.js';
 import {
+	exhibitionItinerary,
 	exhibitionTimeline,
 	linkedRecords,
 	pageCount,
@@ -48,6 +49,46 @@ describe('splitPlaces', () => {
 		expect(names(places)).toEqual(['Egypt', 'Unplaced', 'Ain Shams', 'Cairo', 'Nowhere']);
 		expect(names(mapped)).toEqual(['Ain Shams', 'Cairo']);
 		expect(names(wider)).toEqual(['Egypt', 'Unplaced', 'Nowhere']);
+	});
+});
+
+describe('exhibitionItinerary', () => {
+	it('steps by decade through the drawn places and lists the rest', () => {
+		const at = { lat: 30, lng: 31 };
+		const cairo = entity({ type: 'place', name: 'Cairo', level: 'city', ...at });
+		const paris = entity({ type: 'place', name: 'Paris', level: 'city', ...at });
+		const sweden = entity({ type: 'place', name: 'Sweden', level: 'country', ...at });
+		const show = (name: string, year: number | undefined, ...held: MemoirEntity[]) =>
+			entity({
+				type: 'exhibition',
+				name,
+				years: year === undefined ? undefined : [year],
+				places: held.map((p) => p.id)
+			});
+		const { decades, everywhere } = exhibitionItinerary(
+			[
+				show('Paris 1956', 1956, paris),
+				show('Cairo 1953', 1953, cairo),
+				show('Cairo 1959', 1959, cairo),
+				show('Stockholm 1968', 1968, sweden),
+				show('Nowhere 1962', 1962),
+				show('Undated', undefined, cairo)
+			],
+			[cairo, paris, sweden]
+		);
+		expect(decades.map((d) => d.decade)).toEqual([1950, 1960]);
+		const [fifties, sixties] = decades;
+		expect(names(fifties.exhibitions)).toEqual(['Cairo 1953', 'Paris 1956', 'Cairo 1959']);
+		expect(fifties.stops.map((s) => [s.place.name, names(s.exhibitions)])).toEqual([
+			['Cairo', ['Cairo 1953', 'Cairo 1959']],
+			['Paris', ['Paris 1956']]
+		]);
+		expect(sixties.stops).toEqual([]);
+		expect(sixties.unmapped.map((u) => [u.exhibition.name, names(u.places)])).toEqual([
+			['Nowhere 1962', []],
+			['Stockholm 1968', ['Sweden']]
+		]);
+		expect(names(everywhere)).toEqual(['Cairo', 'Paris']);
 	});
 });
 
@@ -188,6 +229,16 @@ describe('the extracted data', () => {
 		expect(t.years[0]).toBeGreaterThanOrEqual(1930);
 		expect(t.years.at(-1)).toBeLessThanOrEqual(2000);
 		expect(t.byYear.reduce((sum, y) => sum + y.items.length, 0)).toBe(t.dated.length);
+	});
+
+	it('holds its exhibitions in published places, every dated one in one decade', () => {
+		const places = new Set(ofType('place').map((p) => p.id));
+		for (const e of ofType('exhibition'))
+			for (const id of e.places ?? []) expect(places).toContain(id);
+		const { decades } = exhibitionItinerary(ofType('exhibition'), ofType('place'));
+		const dated = ofType('exhibition').filter((e) => e.years?.length);
+		expect(decades.reduce((sum, d) => sum + d.exhibitions.length, 0)).toBe(dated.length);
+		expect(decades.some((d) => d.stops.length)).toBe(true);
 	});
 
 	it('links only to records that exist on the site', () => {

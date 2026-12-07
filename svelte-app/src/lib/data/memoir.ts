@@ -17,6 +17,8 @@ export interface MemoirEntity extends MemoirName {
 	lng?: number;
 	/** OpenStreetMap object the coordinates come from ("relation/123"). */
 	osm?: string;
+	/** Exhibitions only: ids of the places it was held in. */
+	places?: string[];
 }
 
 export const memoirBook = data.book;

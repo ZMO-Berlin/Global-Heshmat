@@ -1,5 +1,5 @@
 {
-	"about": "Editors' corrections to the Memoir data, applied last by build_site_data.py. Keys are \"type: name\" as in entities.json. Fields: name, nameAr, description (people), lat and lng (places), drop (the reason), keep (true, to publish a proposed drop), merge (the key of the entity this one belongs to), note (why, for the next editor). See the README.",
+	"about": "Editors' corrections to the Memoir data, applied last by build_site_data.py. Keys are \"type: name\" as in entities.json. Fields: name, nameAr, description (people), lat and lng (places), places (exhibitions: the \"place: name\" keys of where it was held), drop (the reason), keep (true, to publish a proposed drop), merge (the key of the entity this one belongs to), note (why, for the next editor). See the README.",
 	"entities": {
 		"person: Ahmed Hegazy": {
 			"description": "This issue of the book is dedicated in handwriting to Ahmed Hegazy, who is addressed as ‘dear brother’.",
@@ -14,6 +14,66 @@
 			"lat": 52.535716,
 			"lng": 13.424909,
 			"note": "Placed in East Berlin by hand on 18 November 2026 (commit 13cd638). The query 'Berlin, Germany' returns the centre of present-day Berlin."
+		},
+		"exhibition: Budapest, 1957": {
+			"places": [
+				"place: Budapest"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘معرضه الأول فى بودابست’. Linked to the place Budapest on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Bengtsson Hall, Stockholm, 1970": {
+			"places": [
+				"place: Stockholm"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘معرضه الثانى فى استكهلم’. Linked to the place Stockholm on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Roskilde, 1978": {
+			"places": [
+				"place: Roskilde"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘وسط مدينة (روسكيلده)’. Linked to the place Roskilde on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Cultural Centre, Bad Godesberg, 1970": {
+			"places": [
+				"place: Bad Godesberg"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘المركز الثقافى فى باد جودسبرج’. Linked to the place Bad Godesberg on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Warsaw, 1955": {
+			"places": [
+				"place: Warsaw"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘مهرجان الشباب الدولى بوارسو’. Linked to the place Warsaw on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Bavaria, 1958": {
+			"places": [
+				"place: Bavaria"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘الثانى فى بافاريا بالمانيا’. Linked to the place Bavaria on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Florence": {
+			"places": [
+				"place: Florence"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘المعرض الدولى بفلورنسا’. Linked to the place Florence on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Palermo": {
+			"places": [
+				"place: Palermo"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘معرض فلورانسا وباليرمو الدوليين’. Linked to the place Palermo on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Susteren": {
+			"places": [
+				"place: Susteren"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘معرضى الذي أقمته في سوسترين’. Linked to the place Susteren on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
+		},
+		"exhibition: Beijing": {
+			"places": [
+				"place: Beijing"
+			],
+			"note": "The book names the city or region where the extraction linked only the country: ‘معرض بكين’. Linked to the place Beijing on 7 December 2026 by Claude Code from that wording; to be confirmed by an editor."
 		}
 	}
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MemoirItinerary from './MemoirItinerary.svelte';
 	import MemoirPages from './MemoirPages.svelte';
 	import { ofType, type MemoirEntity } from '#lib/data/memoir.js';
 	import { exhibitionTimeline } from '#lib/data/memoir-view.js';
@@ -51,6 +52,8 @@
 				</span>{/each}
 		</div>
 	</figure>
+	<MemoirItinerary />
+	<h4>By year</h4>
 	<ol class="timeline">
 		{#each byYear as { year, items } (year)}<li>
 				<span class="year">{year}</span>
@@ -91,6 +94,13 @@
 	}
 	.axis span:last-child {
 		transform: translateX(-100%);
+	}
+	h4 {
+		margin: var(--space-6) 0 var(--space-3);
+		font: var(--weight-semibold) var(--text-sm) var(--font-body);
+		letter-spacing: var(--tracking-wider);
+		text-transform: uppercase;
+		color: var(--color-accent-text);
 	}
 	.timeline {
 		list-style: none;

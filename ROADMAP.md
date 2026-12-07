@@ -23,9 +23,8 @@ The data for these views is in `svelte-app/docs/autobiography/extraction/` but n
 | Order | Issue                                                           | What                                                                                                           |
 | ----- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | 1     | [#123](https://github.com/ZMO-Berlin/Global-Heshmat/issues/123) | Record the rights and review decisions (follows [#80](https://github.com/ZMO-Berlin/Global-Heshmat/issues/80)) |
-| 2     | [#120](https://github.com/ZMO-Berlin/Global-Heshmat/issues/120) | Exhibition itinerary: 37 dated exhibitions on a map, by decade                                                 |
-| 3     | [#119](https://github.com/ZMO-Berlin/Global-Heshmat/issues/119) | The memoir in reading order (chapter strip)                                                                    |
-| 4     | [#121](https://github.com/ZMO-Berlin/Global-Heshmat/issues/121) | Chronology of residences, exhibitions and works                                                                |
+| 2     | [#119](https://github.com/ZMO-Berlin/Global-Heshmat/issues/119) | The memoir in reading order (chapter strip)                                                                    |
+| 3     | [#121](https://github.com/ZMO-Berlin/Global-Heshmat/issues/121) | Chronology of residences, exhibitions and works                                                                |
 
 #123 is a decision, not code, and #119 depends on its answer about ranking people.
 
