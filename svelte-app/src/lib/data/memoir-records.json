@@ -12,7 +12,9 @@
 				"name": "Egypt, a Blooming Rose",
 				"nameAr": "مصر وردة متفتحة",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			},
 			{
 				"id": "e0277",
@@ -20,7 +22,9 @@
 				"name": "Agricultural Museum",
 				"nameAr": "المتحف الزراعي",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			}
 		],
 		"artwork:10": [
@@ -30,7 +34,9 @@
 				"name": "Statue of Spinning",
 				"nameAr": "تمثال الغزل",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			},
 			{
 				"id": "e0272",
@@ -38,7 +44,10 @@
 				"name": "Sheraton Gezirah Hotel",
 				"nameAr": "فندق شيراتون الجزيرة",
 				"mentions": 2,
-				"pages": [55, 117]
+				"pages": [
+					55,
+					117
+				]
 			}
 		],
 		"artwork:11": [
@@ -48,7 +57,10 @@
 				"name": "Welcome",
 				"nameAr": "الترحيب",
 				"mentions": 2,
-				"pages": [117, 118]
+				"pages": [
+					117,
+					118
+				]
 			},
 			{
 				"id": "e0243",
@@ -56,7 +68,11 @@
 				"name": "Sheraton Heliopolis",
 				"nameAr": "فندق شيراتون هليوبوليس",
 				"mentions": 3,
-				"pages": [55, 117, 118]
+				"pages": [
+					55,
+					117,
+					118
+				]
 			}
 		],
 		"artwork:12": [
@@ -66,7 +82,9 @@
 				"name": "Daughter of the Nile",
 				"nameAr": "بنت النيل",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			},
 			{
 				"id": "e0263",
@@ -74,7 +92,10 @@
 				"name": "Jollyville Mövenpick Hotel",
 				"nameAr": "فندق جولي فيل بالهرم",
 				"mentions": 2,
-				"pages": [55, 117]
+				"pages": [
+					55,
+					117
+				]
 			}
 		],
 		"artwork:13": [
@@ -84,7 +105,9 @@
 				"name": "Stone panel on the Officers Club theatre, Zamalek",
 				"nameAr": "لوحة حجرية على مسرح نادي الضباط بالزمالك",
 				"mentions": 1,
-				"pages": [54]
+				"pages": [
+					54
+				]
 			},
 			{
 				"id": "e0248",
@@ -92,7 +115,9 @@
 				"name": "Armed Forces Officers Club",
 				"nameAr": "نادي الضباط بالزمالك",
 				"mentions": 2,
-				"pages": [54]
+				"pages": [
+					54
+				]
 			}
 		],
 		"artwork:14": [
@@ -102,7 +127,12 @@
 				"name": "Agiba Statue",
 				"nameAr": "تمثال عجيبة",
 				"mentions": 5,
-				"pages": [10, 52, 53, 118]
+				"pages": [
+					10,
+					52,
+					53,
+					118
+				]
 			}
 		],
 		"artwork:15": [
@@ -112,7 +142,9 @@
 				"name": "Horus Statue",
 				"nameAr": "تمثال حورس",
 				"mentions": 1,
-				"pages": [118]
+				"pages": [
+					118
+				]
 			},
 			{
 				"id": "e0264",
@@ -120,7 +152,10 @@
 				"name": "Le Méridien Heliopolis",
 				"nameAr": "فندق ميريديان هليوبوليس",
 				"mentions": 2,
-				"pages": [55, 118]
+				"pages": [
+					55,
+					118
+				]
 			}
 		],
 		"artwork:16": [
@@ -130,7 +165,9 @@
 				"name": "Crossing the Impossible",
 				"nameAr": "عبور المستحيل",
 				"mentions": 1,
-				"pages": [118]
+				"pages": [
+					118
+				]
 			},
 			{
 				"id": "e0356",
@@ -138,7 +175,9 @@
 				"name": "Panorama October",
 				"nameAr": "بانوراما أكتوبر",
 				"mentions": 1,
-				"pages": [118]
+				"pages": [
+					118
+				]
 			}
 		],
 		"artwork:17": [
@@ -148,7 +187,9 @@
 				"name": "Statues of the creators of the Armenian script",
 				"nameAr": "تمثالان لمبدعي الخط الأرمني",
 				"mentions": 1,
-				"pages": [55]
+				"pages": [
+					55
+				]
 			},
 			{
 				"id": "e0367",
@@ -156,7 +197,9 @@
 				"name": "St. Therese Armenian Catholic Church",
 				"nameAr": "كنيسة الأرمن بمصر الجديدة",
 				"mentions": 1,
-				"pages": [55]
+				"pages": [
+					55
+				]
 			}
 		],
 		"artwork:18": [
@@ -166,7 +209,11 @@
 				"name": "Memorial for a church in Belgium",
 				"nameAr": "النصب التذكارى لكنيسة بلجيكا",
 				"mentions": 6,
-				"pages": [40, 45, 117]
+				"pages": [
+					40,
+					45,
+					117
+				]
 			},
 			{
 				"id": "e0259",
@@ -174,7 +221,9 @@
 				"name": "Heilig Kruiskerk",
 				"nameAr": "كنيسة بلجيكا",
 				"mentions": 2,
-				"pages": [45]
+				"pages": [
+					45
+				]
 			}
 		],
 		"artwork:19": [
@@ -184,7 +233,9 @@
 				"name": "Ceramic Panels at a Swimming Pool",
 				"nameAr": "لوحات خزفية على حائط حمام سباحة",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			}
 		],
 		"artwork:2": [
@@ -194,7 +245,9 @@
 				"name": "Museum of Egyptian Modern Art",
 				"nameAr": "متحف الفن الحديث بالقاهرة",
 				"mentions": 4,
-				"pages": [53]
+				"pages": [
+					53
+				]
 			}
 		],
 		"artwork:20": [
@@ -204,7 +257,10 @@
 				"name": "Female Peasants with Breadbasket",
 				"nameAr": "تمثال الفلاحتين",
 				"mentions": 3,
-				"pages": [51, 117]
+				"pages": [
+					51,
+					117
+				]
 			}
 		],
 		"artwork:22": [
@@ -214,7 +270,9 @@
 				"name": "National Museum in Warsaw",
 				"nameAr": "المتحف الأهلي بوارسو",
 				"mentions": 4,
-				"pages": [26]
+				"pages": [
+					26
+				]
 			}
 		],
 		"artwork:24": [
@@ -224,7 +282,10 @@
 				"name": "State College of Porcelain, Selb",
 				"nameAr": "أكاديمية البورسلين",
 				"mentions": 2,
-				"pages": [30, 66]
+				"pages": [
+					30,
+					66
+				]
 			}
 		],
 		"artwork:28": [
@@ -234,7 +295,10 @@
 				"name": "Mermaid with Wings",
 				"nameAr": "عروس البحر",
 				"mentions": 4,
-				"pages": [54, 117]
+				"pages": [
+					54,
+					117
+				]
 			}
 		],
 		"artwork:3": [
@@ -244,7 +308,17 @@
 				"name": "Hassan Heshmat Museum",
 				"nameAr": "متحف حسن حشمت",
 				"mentions": 22,
-				"pages": [34, 35, 47, 48, 51, 56, 116, 117, 118]
+				"pages": [
+					34,
+					35,
+					47,
+					48,
+					51,
+					56,
+					116,
+					117,
+					118
+				]
 			}
 		],
 		"artwork:31": [
@@ -254,7 +328,9 @@
 				"name": "Mykerinos Triad",
 				"nameAr": "ثلاثي منقرع",
 				"mentions": 2,
-				"pages": [116]
+				"pages": [
+					116
+				]
 			},
 			{
 				"id": "e0410",
@@ -262,7 +338,9 @@
 				"name": "Stone facade and statue at the airline's Paris office",
 				"nameAr": "واجهة حجرية وتمثال حجري لمكتب الشركة بباريس",
 				"mentions": 1,
-				"pages": [34]
+				"pages": [
+					34
+				]
 			}
 		],
 		"artwork:32": [
@@ -272,7 +350,10 @@
 				"name": "The Stable Family",
 				"nameAr": "الأسرة المستقرة",
 				"mentions": 3,
-				"pages": [55, 117]
+				"pages": [
+					55,
+					117
+				]
 			}
 		],
 		"artwork:33": [
@@ -282,7 +363,9 @@
 				"name": "Stone panel at Nasser Military Academy entrance",
 				"nameAr": "لوحة حجرية بمدخل أكاديمية ناصر العسكرية",
 				"mentions": 1,
-				"pages": [54]
+				"pages": [
+					54
+				]
 			},
 			{
 				"id": "e0267",
@@ -290,7 +373,9 @@
 				"name": "Nasser Military Academy",
 				"nameAr": "أكاديمية ناصر العسكرية",
 				"mentions": 2,
-				"pages": [54]
+				"pages": [
+					54
+				]
 			}
 		],
 		"artwork:34": [
@@ -300,7 +385,9 @@
 				"name": "The Gift of Motherhood",
 				"nameAr": "عطاء الأمومة",
 				"mentions": 1,
-				"pages": [117]
+				"pages": [
+					117
+				]
 			}
 		],
 		"artwork:36": [
@@ -320,7 +407,9 @@
 				"name": "Musée de l'Homme",
 				"nameAr": "متحف الإنسان",
 				"mentions": 3,
-				"pages": [27]
+				"pages": [
+					27
+				]
 			}
 		],
 		"artwork:38": [
@@ -350,7 +439,9 @@
 				"name": "Midan Galaa",
 				"nameAr": "ميدان الجلاء",
 				"mentions": 2,
-				"pages": [118]
+				"pages": [
+					118
+				]
 			}
 		],
 		"artwork:41": [
@@ -360,7 +451,11 @@
 				"name": "Cairo International Stadium",
 				"nameAr": "استاد القاهرة الدولي",
 				"mentions": 3,
-				"pages": [47, 48, 117]
+				"pages": [
+					47,
+					48,
+					117
+				]
 			}
 		],
 		"artwork:43": [
@@ -370,7 +465,9 @@
 				"name": "Ceramic panel, Dayton Ohio",
 				"nameAr": "لوحة خزفية في ديتون أوهايو",
 				"mentions": 1,
-				"pages": [55]
+				"pages": [
+					55
+				]
 			}
 		],
 		"artwork:5": [
@@ -380,7 +477,10 @@
 				"name": "The Dawn of Egypt",
 				"nameAr": "انطلاقة مصر",
 				"mentions": 3,
-				"pages": [55, 118]
+				"pages": [
+					55,
+					118
+				]
 			}
 		],
 		"artwork:6": [
@@ -390,7 +490,10 @@
 				"name": "Launch of Industry in Egypt",
 				"nameAr": "انطلاق الصناعة بمصر",
 				"mentions": 6,
-				"pages": [52, 118]
+				"pages": [
+					52,
+					118
+				]
 			}
 		],
 		"artwork:8": [
@@ -400,7 +503,10 @@
 				"name": "Obelisk Body of Egypt",
 				"nameAr": "المسلة جسم مصر",
 				"mentions": 2,
-				"pages": [56, 118]
+				"pages": [
+					56,
+					118
+				]
 			},
 			{
 				"id": "e0418",
@@ -408,7 +514,9 @@
 				"name": "The Lion",
 				"nameAr": "الأسد",
 				"mentions": 1,
-				"pages": [118]
+				"pages": [
+					118
+				]
 			}
 		],
 		"artwork:9": [
@@ -418,7 +526,9 @@
 				"name": "Open-air sculpture museum, 10th of Ramadan City",
 				"nameAr": "المتحف المفتوح بمدينة العاشر من رمضان",
 				"mentions": 1,
-				"pages": [55]
+				"pages": [
+					55
+				]
 			},
 			{
 				"id": "e0333",
@@ -434,7 +544,9 @@
 				"name": "Small museum in the public park of 10th of Ramadan City",
 				"nameAr": "المتحف الصغير بالحديقة العامة بمدينة العاشر من رمضان",
 				"mentions": 1,
-				"pages": [10]
+				"pages": [
+					10
+				]
 			}
 		],
 		"person:gamal-as-sigini": [
@@ -444,7 +556,9 @@
 				"name": "Gamal as-Sigini",
 				"nameAr": "جمال السجيني",
 				"mentions": 2,
-				"pages": [21]
+				"pages": [
+					21
+				]
 			}
 		],
 		"person:hussein-bicar": [
@@ -454,7 +568,9 @@
 				"name": "Hussein Bicar",
 				"nameAr": "حسين بيكار",
 				"mentions": 1,
-				"pages": [21]
+				"pages": [
+					21
+				]
 			}
 		],
 		"person:sabry-ragheb": [
@@ -464,7 +580,10 @@
 				"name": "Sabry Ragheb",
 				"nameAr": "صبري راغب",
 				"mentions": 1,
-				"pages": [47, 48]
+				"pages": [
+					47,
+					48
+				]
 			}
 		],
 		"person:saeed-sadr": [
@@ -474,7 +593,12 @@
 				"name": "Saeed Sadr",
 				"nameAr": "سعيد الصدر",
 				"mentions": 5,
-				"pages": [11, 13, 19, 20]
+				"pages": [
+					11,
+					13,
+					19,
+					20
+				]
 			}
 		],
 		"person:tharwat-okasha": [
@@ -484,7 +608,17 @@
 				"name": "Tharwat Okasha",
 				"nameAr": "ثروت عكاشة",
 				"mentions": 13,
-				"pages": [8, 31, 32, 53, 54, 56, 60, 61, 66]
+				"pages": [
+					8,
+					31,
+					32,
+					53,
+					54,
+					56,
+					60,
+					61,
+					66
+				]
 			}
 		],
 		"residence:4": [
@@ -494,7 +628,16 @@
 				"name": "Ezbet El Nakhl",
 				"nameAr": "عزبة النخل",
 				"mentions": 5,
-				"pages": [11, 12, 13, 16, 58, 59, 60, 61]
+				"pages": [
+					11,
+					12,
+					13,
+					16,
+					58,
+					59,
+					60,
+					61
+				]
 			}
 		]
 	}

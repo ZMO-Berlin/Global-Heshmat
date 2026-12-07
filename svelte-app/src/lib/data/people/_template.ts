@@ -35,7 +35,8 @@
  *  OPTIONAL (omit when empty)
  *  relatedEntries    Collection records the passage explicitly mentions,
  *                    as 'artwork:<id>' or 'residence:<id>'. Each record then
- *                    links back to this profile.
+ *                    links back to this profile. After changing it, run
+ *                    `npm run data:relations` to update people-relations.json.
  *  seeAlso           Slugs of profiles the passage refers to ("see above").
  *  notes             Footnotes from the source document.
  *  sources           Articles or books cited for the passage, shown under

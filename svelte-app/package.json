@@ -46,7 +46,8 @@
 		"validate": "npm run lint && npm run check && npm run test && npm run build && npm run verify:build && npm run test:e2e && npm run test:upgrade && npm run test:lighthouse",
 		"images:manifest": "node scripts/image-manifest.mjs",
 		"verify:images": "node scripts/image-manifest.mjs --check",
-		"validate:data": "node scripts/validate-data.mjs",
+		"validate:data": "node scripts/validate-data.mjs && node scripts/people-relations.mjs --check",
+		"data:relations": "node scripts/people-relations.mjs",
 		"report:editorial": "node scripts/validate-data.mjs --report editorial-report.json",
 		"test:upgrade": "node scripts/test-offline-upgrade.mjs",
 		"test:smoke": "node scripts/smoke-live.mjs"

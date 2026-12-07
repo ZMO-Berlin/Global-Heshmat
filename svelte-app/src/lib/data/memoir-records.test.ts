@@ -1,46 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { format, resolveConfig } from 'prettier';
 import { memoirBook, memoirEntities } from './memoir';
 import index from './memoir-records.json';
 import { memoirNamesFor } from './memoir-records';
 
-const FILE = fileURLToPath(new URL('./memoir-records.json', import.meta.url));
-
 // The work's own names before those of the building or site it stands in.
 const rank = (type: string) => (type === 'artwork' || type === 'person' ? 0 : 1);
 
-function derive() {
-	const records: Record<string, object[]> = {};
-	const linked = memoirEntities
-		.filter((entity) => entity.record)
-		.sort(
-			(a, b) =>
-				rank(a.type) - rank(b.type) || b.mentions - a.mentions || a.name.localeCompare(b.name, 'en')
-		);
-	for (const { id, type, name, nameAr, mentions, pages, record } of linked)
-		(records[record!] ??= []).push({ id, type, name, nameAr, mentions, pages });
-	return {
-		book: { title: memoirBook.title, year: memoirBook.year, doi: memoirBook.doi },
-		records: Object.fromEntries(
-			Object.entries(records).sort(([a], [b]) => a.localeCompare(b, 'en'))
-		)
-	};
-}
-
+// memoir-records.json is written by docs/autobiography/build_site_data.py beside
+// memoir.json (and checked against a rebuild by test_pipeline.py). This test only
+// reads both files: the record pages' small index must say what memoir.json says.
 describe('memoir-records.json', () => {
-	it('matches the record links in memoir.json', async () => {
-		const expected = derive();
-		if (process.env.UPDATE_MEMOIR_RECORDS) {
-			const options = { ...(await resolveConfig(FILE)), filepath: FILE };
-			writeFileSync(FILE, await format(JSON.stringify(expected), options));
-			return;
-		}
+	it('matches the record links in memoir.json', () => {
+		const linked = memoirEntities.filter((entity) => entity.record);
+		const indexed = Object.entries(index.records).flatMap(([record, names]) =>
+			names.map((name) => ({ ...name, record }))
+		);
 		expect(
-			index,
-			'Regenerate with: UPDATE_MEMOIR_RECORDS=1 npx vitest run src/lib/data/memoir-records.test.ts'
-		).toEqual(expected);
+			indexed.map((name) => name.id).sort(),
+			'Regenerate with: python build_site_data.py (in docs/autobiography)'
+		).toEqual(linked.map((entity) => entity.id).sort());
+		for (const name of indexed) {
+			const entity = linked.find((candidate) => candidate.id === name.id)!;
+			const { id, type, name: english, nameAr, mentions, pages, record } = entity;
+			expect(name).toEqual({ id, type, name: english, nameAr, mentions, pages, record });
+		}
+		expect(index.book).toEqual({
+			title: memoirBook.title,
+			year: memoirBook.year,
+			doi: memoirBook.doi
+		});
 	});
 
 	it('lists a work’s own names before its site’s, most mentioned first', () => {

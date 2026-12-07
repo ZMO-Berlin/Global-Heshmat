@@ -20,6 +20,7 @@ import csv
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -29,6 +30,7 @@ from build_review import entity as aggregate
 HERE = Path(__file__).parent
 TARGET = HERE.parent.parent / "src" / "lib" / "data" / "memoir.json"
 PASSAGES = TARGET.with_name("memoir-passages.json")
+RECORDS = TARGET.with_name("memoir-records.json")
 OVERRIDES = OUT / "overrides.json"
 YEAR = re.compile(r"^(\d{4})")
 # What an editor can set for one entity in overrides.json; "note" says why, for the next editor.
@@ -210,6 +212,39 @@ def load_inputs() -> dict:
     }
 
 
+def collation(text: str) -> tuple[str, str]:
+    """Sort like the site's `localeCompare(…, 'en')`: accents and case second."""
+    bare = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+    return bare.casefold(), text
+
+
+def records_index(data: dict) -> dict:
+    """memoir-records.json: for each catalogue record, the names the memoir gives it.
+
+    Record pages ("In the memoir") import this small file rather than memoir.json. A
+    work's or person's own names come before those of the building or site it stands
+    in, then the most mentioned first.
+    """
+
+    def rank(entity: dict) -> int:
+        return 0 if entity["type"] in ("artwork", "person") else 1
+
+    linked = sorted(
+        (e for e in data["entities"] if e.get("record")),
+        key=lambda e: (rank(e), -e["mentions"], collation(e["name"])),
+    )
+    records: dict[str, list[dict]] = {}
+    for e in linked:
+        records.setdefault(e["record"], []).append(
+            {f: e[f] for f in ("id", "type", "name", "nameAr", "mentions", "pages")}
+        )
+    book = data["book"]
+    return {
+        "book": {"title": book["title"], "year": book["year"], "doi": book["doi"]},
+        "records": dict(sorted(records.items(), key=lambda item: collation(item[0]))),
+    }
+
+
 def memoir_json(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent="\t") + "\n"
 
@@ -228,6 +263,9 @@ def main() -> None:
         f"{len(data['entities'])} entities ({dict(data['counts'])}), {data['method']['corrections']} corrected by hand"
         f" -> {TARGET.relative_to(HERE.parent.parent)}"
     )
+    records = records_index(data)
+    RECORDS.write_text(memoir_json(records), encoding="utf-8", newline="\n")
+    print(f"{len(records['records'])} catalogue records named -> {RECORDS.relative_to(HERE.parent.parent)}")
     PASSAGES.write_text(passages_json(passages), encoding="utf-8", newline="\n")
     missing = sum(len(p["missing"]) for ps in passages["entities"].values() for p in ps)
     print(

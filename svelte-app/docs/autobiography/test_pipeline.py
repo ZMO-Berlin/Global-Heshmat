@@ -481,6 +481,11 @@ class RebuildTest(unittest.TestCase):
         self.assertTrue(
             build_site_data.passages_json(passages) == committed, "memoir-passages.json differs from a rebuild"
         )
+        committed = build_site_data.RECORDS.read_text(encoding="utf-8")
+        self.assertTrue(
+            build_site_data.memoir_json(build_site_data.records_index(data)) == committed,
+            "memoir-records.json differs from a rebuild",
+        )
 
 
 if __name__ == "__main__":

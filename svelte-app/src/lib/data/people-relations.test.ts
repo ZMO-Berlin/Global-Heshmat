@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { format, resolveConfig } from 'prettier';
 import { people } from './people';
 import index from './people-relations.json';
 import { relatedPeople } from './people-relations';
-
-const FILE = fileURLToPath(new URL('./people-relations.json', import.meta.url));
 
 function derive() {
 	const relations: Record<string, { slug: string; name: string }[]> = {};
@@ -17,17 +12,9 @@ function derive() {
 }
 
 describe('people-relations.json', () => {
-	it('matches the relatedEntries of the People profiles', async () => {
-		const expected = derive();
-		if (process.env.UPDATE_PEOPLE_RELATIONS) {
-			const options = { ...(await resolveConfig(FILE)), filepath: FILE };
-			writeFileSync(FILE, await format(JSON.stringify(expected), options));
-			return;
-		}
-		expect(
-			index,
-			'Regenerate with: UPDATE_PEOPLE_RELATIONS=1 npx vitest run src/lib/data/people-relations.test.ts'
-		).toEqual(expected);
+	// Written by scripts/people-relations.mjs (npm run data:relations); this only reads it.
+	it('matches the relatedEntries of the People profiles', () => {
+		expect(index, 'Regenerate with: npm run data:relations').toEqual(derive());
 	});
 
 	it('lists an entry’s profiles in source-document order', () => {
