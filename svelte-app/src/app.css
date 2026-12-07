@@ -85,6 +85,42 @@ body {
 	background: var(--color-close-bg-hover);
 	color: var(--color-text);
 }
+/* Shared <details> disclosure: a bordered button-like summary whose chevron
+   turns when open (Save or export, the People introduction and groups). */
+.disclosure > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	background: var(--color-surface);
+	color: var(--color-primary-text);
+	font: inherit;
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	list-style: none;
+	cursor: pointer;
+	transition:
+		border-color var(--duration-fast) var(--ease-out),
+		background-color var(--duration-fast) var(--ease-out);
+}
+.disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+.disclosure > summary:hover,
+.disclosure[open] > summary {
+	border-color: var(--color-primary-text);
+	background: var(--color-primary-light);
+}
+.disclosure > summary .chevron {
+	transition: transform var(--duration-fast) var(--ease-out);
+}
+.disclosure[open] > summary .chevron {
+	transform: rotate(180deg);
+}
+
 @keyframes fadeIn {
 	from {
 		opacity: 0;

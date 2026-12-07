@@ -20,7 +20,7 @@
 </script>
 
 <details
-	class="circle"
+	class="circle disclosure"
 	ontoggle={(event) => {
 		if (event.currentTarget.open && !Figure) load();
 	}}
@@ -59,38 +59,5 @@
 	}
 	.circle {
 		margin-bottom: var(--space-6);
-	}
-	/* The look of the introduction's own disclosure on phones. */
-	summary {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: 44px;
-		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--color-surface);
-		color: var(--color-primary-text);
-		font-size: var(--text-sm);
-		font-weight: var(--weight-medium);
-		list-style: none;
-		cursor: pointer;
-		transition:
-			border-color var(--duration-fast) var(--ease-out),
-			background-color var(--duration-fast) var(--ease-out);
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary:hover,
-	.circle[open] summary {
-		border-color: var(--color-primary-text);
-		background: var(--color-primary-light);
-	}
-	summary :global(.chevron) {
-		transition: transform var(--duration-fast) var(--ease-out);
-	}
-	.circle[open] summary :global(.chevron) {
-		transform: rotate(180deg);
 	}
 </style>

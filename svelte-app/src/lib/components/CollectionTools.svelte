@@ -32,7 +32,7 @@
 
 <div class="collection-tools">
 	<!-- A disclosure, not a link: it acts on the entries currently shown. -->
-	<details class="save" bind:this={menu}>
+	<details class="save disclosure" bind:this={menu}>
 		<summary bind:this={summary}>
 			Save or export {scope}<ChevronDown class="chevron" size={16} aria-hidden="true" />
 		</summary>
@@ -66,43 +66,6 @@
 		gap: var(--space-2);
 		align-items: center;
 		margin-bottom: var(--space-4);
-	}
-	summary {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: 44px;
-		padding: var(--space-2) var(--space-3);
-		font: inherit;
-		font-size: var(--text-sm);
-		font-weight: var(--weight-medium);
-		color: var(--color-primary-text);
-		text-decoration: none;
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		transition:
-			border-color var(--duration-fast) var(--ease-out),
-			background-color var(--duration-fast) var(--ease-out);
-	}
-	summary:hover,
-	.save[open] summary {
-		border-color: var(--color-primary-text);
-		background: var(--color-primary-light);
-	}
-	/* Hide the native disclosure triangle; the chevron replaces it. */
-	summary {
-		list-style: none;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary :global(.chevron) {
-		transition: transform var(--duration-fast) var(--ease-out);
-	}
-	.save[open] summary :global(.chevron) {
-		transform: rotate(180deg);
 	}
 	.save {
 		position: relative;

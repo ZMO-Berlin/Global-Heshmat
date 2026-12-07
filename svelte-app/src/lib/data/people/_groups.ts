@@ -5,11 +5,6 @@
  */
 import type { PeopleGroup } from '../types';
 
-export const peopleSource = {
-	file: 'Akteurs_draft.docx',
-	sha256: '81df5b1335582bf243afd14ebbe203d9d90a14de8a1708c5d87bca26fe88aab2'
-};
-
 export const peopleGroups = [
 	{ id: 'teachers', name: 'Teachers and Political Sponsors', sourceParagraph: 7 },
 	{

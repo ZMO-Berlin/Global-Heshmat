@@ -49,8 +49,6 @@ export const aboutContent = {
 		}
 	],
 
-	missingWorksText:
-		'Several art pieces have not been located yet. If you recognize a statue or monument, please let us know its exact location. If you know of additional works by the artist Hassan Heshmat in the public space, please write to',
 	contactEmail: 'sonja.hegasy@zmo.de',
 
 	impressum: {

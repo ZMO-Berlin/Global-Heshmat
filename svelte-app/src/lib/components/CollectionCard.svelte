@@ -177,9 +177,4 @@
 		font-size: var(--text-sm);
 		text-underline-offset: 3px;
 	}
-	@media (max-width: 600px) {
-		.card-figure {
-			height: 280px;
-		}
-	}
 </style>

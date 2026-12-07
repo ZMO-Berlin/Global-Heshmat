@@ -34,7 +34,7 @@
 				of individuals. Many are connected to one another and collectively represent important
 				social and institutional constituencies. <span class="intro-wide">{@render rest()}</span>
 			</p>
-			<details class="intro-more">
+			<details class="intro-more disclosure">
 				<summary>
 					<span class="closed">Read the full introduction</span><span class="opened">
 						Show less
@@ -94,39 +94,6 @@
 	}
 	.intro-more {
 		display: none;
-	}
-	/* The look of the Save or export disclosure in CollectionTools.svelte. */
-	summary {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: 44px;
-		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--color-surface);
-		color: var(--color-primary-text);
-		font-size: var(--text-sm);
-		font-weight: var(--weight-medium);
-		list-style: none;
-		cursor: pointer;
-		transition:
-			border-color var(--duration-fast) var(--ease-out),
-			background-color var(--duration-fast) var(--ease-out);
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	summary:hover,
-	.intro-more[open] summary {
-		border-color: var(--color-primary-text);
-		background: var(--color-primary-light);
-	}
-	summary :global(.chevron) {
-		transition: transform var(--duration-fast) var(--ease-out);
-	}
-	.intro-more[open] summary :global(.chevron) {
-		transform: rotate(180deg);
 	}
 	.intro-more[open] .closed,
 	.intro-more:not([open]) .opened {
