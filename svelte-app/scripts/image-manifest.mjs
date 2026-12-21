@@ -3,14 +3,14 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { VARIANTS, imageStem, assertUniqueStems } from './image-variants.mjs';
+import { VARIANTS, imageStem, assertUniqueStems, scaledSize } from './image-variants.mjs';
 
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
 export async function generateImageManifest(
 	check = false,
 	{ root = defaultRoot, logger = console } = {}
 ) {
-	const manifest = {};
+	const measured = {};
 	// One content version per image, over all its variants: it becomes the
 	// ?v= of every derivative URL, so browsers and the service worker can cache
 	// an image for as long as it is unchanged, across deployments.
@@ -31,17 +31,34 @@ export async function generateImageManifest(
 					`Oversized ${dir} derivative: ${file} (${width} × ${height}; maximum ${size})`
 				);
 			const stem = imageStem(file);
-			manifest[stem] ??= {};
-			manifest[stem][dir] = { width, height, bytes: bytes.length };
+			measured[stem] ??= {};
+			measured[stem][dir] = { size: [width, height], bytes: bytes.length };
 			(versions[stem] ??= createHash('sha256')).update(bytes);
 		}
 	}
-	for (const [stem, variants] of Object.entries(manifest)) {
+	/** @type {Record<string, import('../src/lib/media/variants.js').ManifestEntry>} */
+	const manifest = {};
+	for (const [stem, variants] of Object.entries(measured)) {
 		if (VARIANTS.some(({ dir }) => !variants[dir]))
 			throw new Error(`Incomplete derivatives: ${stem}`);
-		variants.v = versions[stem].digest('hex').slice(0, 8);
+		const { size } = variants.full;
+		const exact = Object.fromEntries(
+			Object.entries(variants)
+				.filter(([dir, variant]) => String(variant.size) !== String(scaledSize(size, dir)))
+				.map(([dir, variant]) => [dir, variant.size])
+		);
+		manifest[stem] = {
+			v: versions[stem].digest('hex').slice(0, 8),
+			size,
+			saved: variants.thumb.bytes + variants.web.bytes,
+			...(Object.keys(exact).length && { exact })
+		};
 	}
-	const output = JSON.stringify(manifest, null, '\t') + '\n';
+	// One image per line: short, and a readable diff.
+	const lines = Object.entries(manifest).map(
+		([stem, entry]) => `\t${JSON.stringify(stem)}: ${JSON.stringify(entry)}`
+	);
+	const output = `{\n${lines.join(',\n')}\n}\n`;
 	const destination = join(root, 'src/lib/data/image-manifest.json');
 	if (check) {
 		if ((await readFile(destination, 'utf8')).replaceAll('\r\n', '\n') !== output) {

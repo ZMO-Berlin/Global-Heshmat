@@ -36,7 +36,7 @@
 		"lint:fix": "eslint . --fix",
 		"format": "prettier --write .",
 		"images": "node scripts/generate_image_derivatives.mjs",
-		"test": "vitest run && node --test tests/tooling/*.test.mjs",
+		"test": "vitest run --coverage && node --test tests/tooling/*.test.mjs",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
@@ -55,6 +55,7 @@
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
 		"@eslint/js": "^10.0.1",
+		"@maplibre/maplibre-gl-style-spec": "^26.11.0",
 		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",

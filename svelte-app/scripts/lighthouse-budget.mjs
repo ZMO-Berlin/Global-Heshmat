@@ -23,7 +23,9 @@ const targets = [
 	{ id: 'collection-mobile', path: '/collection/', desktop: false },
 	{ id: 'people-mobile', path: '/people/', desktop: false },
 	{ id: 'entry-mobile', path: new URL(museum.url).pathname, desktop: false },
-	{ id: 'missing-mobile', path: '/missing/', desktop: false }
+	{ id: 'missing-mobile', path: '/missing/', desktop: false },
+	// The page with the most text and names; its maps wait until they are scrolled to.
+	{ id: 'memoir-mobile', path: '/memoir/', desktop: false }
 ];
 const thresholds = { performance: 0.9, accessibility: 1, 'best-practices': 0.95, seo: 1 };
 const reports = join(root, '.lighthouse');

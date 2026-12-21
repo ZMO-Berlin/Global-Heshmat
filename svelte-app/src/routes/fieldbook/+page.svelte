@@ -208,7 +208,7 @@
 				Your fieldbook is empty. <a href={resolve('/collection')}>Browse the collection</a> or
 				explore <a href={resolve('/trails')}>trails</a>.
 			</p>{/if}
-		<p class="status" role="status">{message || fieldbook.storageMessage}</p>
+		<p class="status" role="status">{message || fieldbook.storageMessage()}</p>
 	</div>
 </div>
 

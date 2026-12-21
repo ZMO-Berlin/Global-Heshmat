@@ -154,7 +154,7 @@
 				{busy ? 'Saving…' : 'Save album offline'}
 			</button>{/if}
 	</details>
-	<p role="status" class="tool-message">{message || fieldbook.storageMessage}</p>
+	<p role="status" class="tool-message">{message || fieldbook.storageMessage()}</p>
 </section>
 
 <style>

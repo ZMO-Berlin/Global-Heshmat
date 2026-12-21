@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { introductions } from '#lib/data/introductions.js';
 	import { ChevronDown } from '@lucide/svelte';
 	import { countLabel } from '#lib/utils/text.js';
 	import Seo from '#lib/components/Seo.svelte';
@@ -23,16 +24,9 @@
 		<h1 id="people-heading">People</h1>
 		<!-- On phones the rest of the introduction folds away so the first profile shows sooner;
 		     wider screens show it as running text. -->
-		{#snippet rest()}The illustration has already revealed an interesting cluster that had
-			previously gone unnoticed, namely Heshmat’s contacts to the Armenian community in Cairo. It
-			also brings into clearer focus the role played by political sponsors, curators, and private
-			collectors as well as the connections to Germany, the Netherlands and Belgium. Hegasy has met
-			and interviewed several of the individuals listed below.{/snippet}
 		<div class="people-intro">
 			<p>
-				In the course of her research on Hassan Heshmat, Sonja Hegasy identified the following group
-				of individuals. Many are connected to one another and collectively represent important
-				social and institutional constituencies. <span class="intro-wide">{@render rest()}</span>
+				{introductions.people.opening} <span class="intro-wide">{introductions.people.rest}</span>
 			</p>
 			<details class="intro-more disclosure">
 				<summary>
@@ -40,7 +34,7 @@
 						Show less
 					</span><ChevronDown class="chevron" size={16} aria-hidden="true" />
 				</summary>
-				<p>{@render rest()}</p>
+				<p>{introductions.people.rest}</p>
 			</details>
 		</div>
 		<PeopleGroups {people} />

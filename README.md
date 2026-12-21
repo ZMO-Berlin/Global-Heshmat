@@ -24,24 +24,24 @@ A project by the [Leibniz-Zentrum Moderner Orient (ZMO)](http://www.zmo.de), Ber
 
 ## Project structure
 
-| Path                                                 | Purpose                                                                                                                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/`                                 | Quality gates, browser tests, Pages deployment, dependency audit and live smoke check                                  |
-| `svelte-app/src/lib/components/`                     | Collection views, map, albums, research tools and modal controls                                                       |
-| `svelte-app/src/lib/data/`                           | One TypeScript file per artwork, residence and People profile, shared schema, generated image manifest and Memoir data |
-| `svelte-app/src/lib/stores/browse.svelte.ts`         | Context-scoped filters, selection, URL state and modal history                                                         |
-| `svelte-app/src/lib/stores/fieldbook.svelte.ts`      | Device-local research selections                                                                                       |
-| `svelte-app/src/lib/editorial/`                      | Data validation and research-quality reporting                                                                         |
-| `svelte-app/src/lib/offline/`                        | Canonical cache keys, version rules, saved albums and availability checks                                              |
-| `svelte-app/src/lib/media/`                          | Shared derivative definitions and filename normalization                                                               |
-| `svelte-app/src/lib/utils/`                          | Indexing, search, GeoJSON, citations/exports, structured data and accessibility helpers                                |
-| `svelte-app/src/routes/`                             | Static record pages, collection, missing dossier, fieldbook, trails, memoir, metadata export and sitemap               |
-| `svelte-app/src/service-worker/index.ts`             | Workbox precache and version-aware runtime caching                                                                     |
-| `svelte-app/originals/`                              | Preserved masters; never deployed                                                                                      |
-| `svelte-app/static/images/{thumb,preview,web,full}/` | Committed WebP derivatives                                                                                             |
-| `svelte-app/scripts/`                                | Image generation, validation, build assertions, upgrade and performance checks                                         |
-| `svelte-app/tests/`                                  | Browser/accessibility regressions and temporary image-pipeline fixtures                                                |
-| `svelte-app/docs/autobiography/`                     | OCR of Heshmat's autobiography and the Python pipeline that builds the Memoir data                                     |
+| Path                                                 | Purpose                                                                                                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/`                                 | Quality gates, browser tests, Pages deployment, dependency audit and live smoke check                                                                           |
+| `svelte-app/src/lib/components/`                     | Collection views, map, albums, research tools and modal controls                                                                                                |
+| `svelte-app/src/lib/data/`                           | One TypeScript file per artwork, residence and People profile, page introductions (`introductions.ts`), shared schema, generated image manifest and Memoir data |
+| `svelte-app/src/lib/stores/browse.svelte.ts`         | Context-scoped filters, selection, URL state and modal history                                                                                                  |
+| `svelte-app/src/lib/stores/fieldbook.svelte.ts`      | Device-local research selections                                                                                                                                |
+| `svelte-app/src/lib/editorial/`                      | Data validation and research-quality reporting                                                                                                                  |
+| `svelte-app/src/lib/offline/`                        | Canonical cache keys, version rules, saved albums and availability checks                                                                                       |
+| `svelte-app/src/lib/media/`                          | Shared derivative definitions and filename normalization                                                                                                        |
+| `svelte-app/src/lib/utils/`                          | Indexing, search, GeoJSON, citations/exports, structured data and accessibility helpers                                                                         |
+| `svelte-app/src/routes/`                             | Static record pages, collection, missing dossier, fieldbook, trails, memoir, metadata export and sitemap                                                        |
+| `svelte-app/src/service-worker/index.ts`             | Workbox precache and version-aware runtime caching                                                                                                              |
+| `svelte-app/originals/`                              | Preserved masters; never deployed                                                                                                                               |
+| `svelte-app/static/images/{thumb,preview,web,full}/` | Committed WebP derivatives                                                                                                                                      |
+| `svelte-app/scripts/`                                | Image generation, validation, build assertions, upgrade and performance checks                                                                                  |
+| `svelte-app/tests/`                                  | Browser/accessibility regressions and temporary image-pipeline fixtures                                                                                         |
+| `svelte-app/docs/autobiography/`                     | OCR of Heshmat's autobiography and the Python pipeline that builds the Memoir data                                                                              |
 
 ## Routes & URLs
 
@@ -107,28 +107,28 @@ Use Node.js 22.17+, 24 or 26 (SvelteKit 3 requires 22.17). Node 20 is end-of-lif
 
 ## Scripts
 
-| Command                    | Description                                                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`              | Start dev server                                                                                                                             |
-| `npm run build`            | Production build (writes `svelte-app/build/`)                                                                                                |
-| `npm run preview`          | Preview production build                                                                                                                     |
-| `npm run check`            | Type-check with svelte-check                                                                                                                 |
-| `npm run lint`             | Prettier check + ESLint                                                                                                                      |
-| `npm run format`           | Format with Prettier                                                                                                                         |
-| `npm run images`           | Regenerate the WebP derivatives in `static/images/` from `originals/`                                                                        |
-| `npm test`                 | Run Vitest, then the tooling tests in `tests/tooling/` (image pipeline on temporary fixtures, map assets, Playwright image pin)              |
-| `npm run test:watch`       | Run Vitest in watch mode                                                                                                                     |
-| `npm run test:coverage`    | Run Vitest with V8 coverage of `src/lib/` (summary in the terminal, HTML report in `svelte-app/coverage/`; no thresholds yet)                |
-| `npm run test:e2e`         | Run Playwright browser and axe accessibility tests against the production build                                                              |
-| `npm run test:upgrade`     | Serve two real builds on one origin and check the offline upgrade between them                                                               |
-| `npm run test:lighthouse`  | Check desktop/mobile collection, mobile People, album and dossier Lighthouse scores and JavaScript/map-loading budgets                       |
-| `npm run test:smoke`       | Check the deployed site                                                                                                                      |
-| `npm run audit:prod`       | Fail on high-severity advisories in production dependencies                                                                                  |
-| `npm run verify:build`     | Assert the `build/` artifact has the expected SEO + sitemap content, and that every referenced artwork image has a generated WebP derivative |
-| `npm run validate:data`    | Editorial validation of every record, and the check that `people-relations.json` is up to date (part of every build)                         |
-| `npm run data:relations`   | Rewrite `src/lib/data/people-relations.json` after changing a profile's `relatedEntries`                                                     |
-| `npm run report:editorial` | Write `editorial-report.json`, the research warnings as well as the errors                                                                   |
-| `npm run validate`         | Run lint, typecheck, unit tests, build, build assertions, Playwright/axe, the offline upgrade and Lighthouse budgets                         |
+| Command                    | Description                                                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Start dev server                                                                                                                                           |
+| `npm run build`            | Production build (writes `svelte-app/build/`)                                                                                                              |
+| `npm run preview`          | Preview production build                                                                                                                                   |
+| `npm run check`            | Type-check with svelte-check                                                                                                                               |
+| `npm run lint`             | Prettier check + ESLint                                                                                                                                    |
+| `npm run format`           | Format with Prettier                                                                                                                                       |
+| `npm run images`           | Regenerate the WebP derivatives in `static/images/` from `originals/`                                                                                      |
+| `npm test`                 | Run Vitest, then the tooling tests in `tests/tooling/` (image pipeline on temporary fixtures, map assets, Playwright image pin)                            |
+| `npm run test:watch`       | Run Vitest in watch mode                                                                                                                                   |
+| `npm run test:coverage`    | Run Vitest with V8 coverage of `src/lib/` (summary in the terminal, HTML report in `svelte-app/coverage/`; fails below the thresholds in `vite.config.ts`) |
+| `npm run test:e2e`         | Run Playwright browser and axe accessibility tests against the production build                                                                            |
+| `npm run test:upgrade`     | Serve two real builds on one origin and check the offline upgrade between them                                                                             |
+| `npm run test:lighthouse`  | Check desktop/mobile collection, mobile People, album and dossier Lighthouse scores and JavaScript/map-loading budgets                                     |
+| `npm run test:smoke`       | Check the deployed site                                                                                                                                    |
+| `npm run audit:prod`       | Fail on high-severity advisories in production dependencies                                                                                                |
+| `npm run verify:build`     | Assert the `build/` artifact has the expected SEO + sitemap content, and that every referenced artwork image has a generated WebP derivative               |
+| `npm run validate:data`    | Editorial validation of every record, and the check that `people-relations.json` is up to date (part of every build)                                       |
+| `npm run data:relations`   | Rewrite `src/lib/data/people-relations.json` after changing a profile's `relatedEntries`                                                                   |
+| `npm run report:editorial` | Write `editorial-report.json`, the research warnings as well as the errors                                                                                 |
+| `npm run validate`         | Run lint, typecheck, unit tests, build, build assertions, Playwright/axe, the offline upgrade and Lighthouse budgets                                       |
 
 ## Testing
 

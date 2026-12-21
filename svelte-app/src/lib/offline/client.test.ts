@@ -2,12 +2,12 @@ import { expect, it } from 'vitest';
 import { albumAssets, albumBytes } from './client';
 import { artworks } from '#lib/data/artworks.js';
 import { entryImages, type Entry } from '#lib/utils/collection.js';
-import { imageDimensions, thumbUrl, webUrl } from '#lib/utils/image.js';
+import { savedImageBytes, thumbUrl, webUrl } from '#lib/utils/image.js';
 
 const withImages = artworks.find((artwork) => entryImages(artwork).length > 1)!;
 const entry = { ...withImages, kind: 'artwork' } as Entry;
 const [first, second] = entryImages(entry);
-const sized = (src: string) => imageDimensions(src, 'thumb').bytes + imageDimensions(src).bytes;
+const sized = savedImageBytes;
 
 it('saves the thumbnail and web variant of every image', () => {
 	const assets = albumAssets(entry);

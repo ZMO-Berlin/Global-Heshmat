@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { introductions } from '#lib/data/introductions.js';
 	import { resolve } from '$app/paths';
 	import { themeTrails, placeTrails } from '#lib/data/trails.js';
 	import { entryKey } from '#lib/utils/collection.js';
@@ -30,8 +31,7 @@
 				href={resolve('/fieldbook')}
 			>
 				fieldbook
-			</a>. Thematic trails follow one theme across many places; place trails gather the records of
-			one place. They are not verified walking routes or promises of public access.
+			</a>. {introductions.trails}
 		</p>
 		<nav class="trail-index" aria-label="Trails on this page">
 			{#each groups as group (group.id)}<div>

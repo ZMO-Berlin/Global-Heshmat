@@ -200,9 +200,11 @@ export default defineConfig({
 		include: ['src/**/*.{test,spec}.ts'],
 		// `npm run test:coverage`. Components (*.svelte) are left out: they only
 		// run in the browser suites, so the node environment cannot measure them.
-		// No thresholds yet; the summary is informational.
+		// The thresholds are a floor just under the current figures: raise them as
+		// coverage grows, never lower them to pass.
 		coverage: {
 			provider: 'v8',
+			thresholds: { statements: 74, branches: 74, functions: 77, lines: 73 },
 			include: ['src/lib/**/*.{ts,js}'],
 			exclude: [
 				'src/**/*.{test,spec}.ts',

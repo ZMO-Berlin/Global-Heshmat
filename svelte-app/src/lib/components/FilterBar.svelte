@@ -62,6 +62,26 @@
 	}
 </script>
 
+<!-- One menu; its first option names it and means no choice. -->
+{#snippet facet(
+	label: string,
+	value: string,
+	options: (readonly [value: string, label: string])[],
+	choose: (value: string) => void,
+	disabled = false
+)}
+	<label>
+		<span class="sr-only">{label}</span><select
+			aria-label={label}
+			disabled={!store.ready || disabled}
+			{value}
+			onchange={(event) => choose(event.currentTarget.value)}
+		>
+			{#each options as [id, text] (id)}<option value={id}>{text}</option>{/each}
+		</select>
+	</label>
+{/snippet}
+
 <svelte:window onkeydowncapture={dismissal.onkeydown} onclick={dismissal.onclick} />
 
 <div
@@ -98,79 +118,48 @@
 		</button>
 		<div class="facet-controls" class:open={facetsOpen} id="facet-panel" bind:this={panel}>
 			{#if store.peopleView}
-				<label>
-					<span class="sr-only">Group</span><select
-						aria-label="Group"
-						disabled={!store.ready}
-						value={store.filters.group ?? ''}
-						onchange={(event) => peopleFacet({ group: event.currentTarget.value })}
-					>
-						<option value="">Group</option>
-						{#each peopleGroups as group (group.id)}<option value={group.id}>
-								{group.name}
-							</option>{/each}
-					</select>
-				</label>
-				<label>
-					<span class="sr-only">Place mentioned</span><select
-						aria-label="Place mentioned"
-						disabled={!store.ready}
-						value={store.filters.place ?? ''}
-						onchange={(event) => peopleFacet({ place: event.currentTarget.value })}
-					>
-						<option value="">Place</option>
-						{#each page.data.peoplePlaces ?? [] as place (place)}<option value={place}>
-								{place}
-							</option>{/each}
-					</select>
-				</label>
+				{@render facet(
+					'Group',
+					store.filters.group ?? '',
+					[['', 'Group'], ...peopleGroups.map((group) => [group.id, group.name] as const)],
+					(group) => peopleFacet({ group })
+				)}
+				{@render facet(
+					'Place mentioned',
+					store.filters.place ?? '',
+					[['', 'Place'], ...(page.data.peoplePlaces ?? []).map((p: string) => [p, p] as const)],
+					(place) => peopleFacet({ place })
+				)}
 			{:else}
-				<label>
-					<span class="sr-only">Country</span><select
-						aria-label="Country"
-						disabled={!store.ready}
-						value={store.filters.country}
-						onchange={(event) => store.setFilters({ country: event.currentTarget.value })}
-					>
-						<option value="">Country</option>{#each countries as country (country.name)}<option
-								value={country.name}
-							>
-								{country.name}
-							</option>{/each}
-					</select>
-				</label>
-				<label>
-					<span class="sr-only">Status</span><select
-						aria-label="Status"
-						disabled={!store.ready || page.route.id === '/missing'}
-						value={store.filters.status}
-						onchange={(event) =>
-							store.setFilters({
-								status: event.currentTarget.value as 'all' | 'located' | 'search'
-							})}
-					>
-						<option value="all">Status</option><option value="located">Located</option><option
-							value="search"
-						>
-							To be found
-						</option>
-					</select>
-				</label>
+				{@render facet(
+					'Country',
+					store.filters.country,
+					[['', 'Country'], ...countries.map(({ name }) => [name, name] as const)],
+					(country) => store.setFilters({ country })
+				)}
+				{@render facet(
+					'Status',
+					store.filters.status,
+					[
+						['all', 'Status'],
+						['located', 'Located'],
+						['search', 'To be found']
+					],
+					(status) => store.setFilters({ status: status as CollectionFilters['status'] }),
+					page.route.id === '/missing'
+				)}
 			{/if}
-			<label>
-				<span class="sr-only">Entry type</span><select
-					aria-label="Entry type"
-					disabled={!store.ready}
-					value={store.filters.type}
-					onchange={(event) => changeType(event.currentTarget.value as CollectionFilters['type'])}
-				>
-					<option value="all">Type</option><option value="artwork">Artworks / sites</option><option
-						value="residence"
-					>
-						Residences
-					</option><option value="person">People</option>
-				</select>
-			</label>
+			{@render facet(
+				'Entry type',
+				store.filters.type,
+				[
+					['all', 'Type'],
+					['artwork', 'Artworks / sites'],
+					['residence', 'Residences'],
+					['person', 'People']
+				],
+				(type) => changeType(type as CollectionFilters['type'])
+			)}
 			<button
 				disabled={!store.ready}
 				aria-disabled={!(active || store.filters.query)}
