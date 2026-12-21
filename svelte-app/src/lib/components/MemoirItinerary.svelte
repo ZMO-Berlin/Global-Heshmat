@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import LazyMemoirMap from './LazyMemoirMap.svelte';
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { ofType, type MemoirEntity } from '#lib/data/memoir.js';
 	import { exhibitionItinerary } from '#lib/data/memoir-view.js';
@@ -16,32 +16,10 @@
 		const list = heldAt(place);
 		return `${countLabel(list.length, 'exhibition')}: ${list.map((e) => e.years![0]).join(', ')}`;
 	};
-
-	// MapLibre loads only once the map scrolls into view, as on the Places map.
-	type MapConstructor = (typeof import('./MemoirMap.svelte'))['default'];
-	let MemoirMap = $state<MapConstructor>();
-	let mapFailed = $state(false);
-	let mapFrame = $state<HTMLDivElement>();
-	onMount(() => {
-		if (!mapFrame) return;
-		const frame = mapFrame;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (!entries.some((entry) => entry.isIntersecting)) return;
-				observer.disconnect();
-				import('./MemoirMap.svelte')
-					.then((module) => (MemoirMap = module.default))
-					.catch(() => (mapFailed = true));
-			},
-			{ root: frame.closest('.research-page') }
-		);
-		observer.observe(frame);
-		return () => observer.disconnect();
-	});
 </script>
 
 {#if decades.length}
-	<h4 id="itinerary-heading">Itinerary by decade</h4>
+	<h3 id="itinerary-heading">Itinerary by decade</h3>
 	<p>
 		Step through the decades to follow where he exhibited. Each circle is a city, district or site,
 		sized by the exhibitions held there in that decade. Positions are automatic and approximate; the
@@ -83,16 +61,14 @@
 				.map((s) => `${s.place.name} (${s.exhibitions.length})`)
 				.join(', ')}{/if}.
 	</p>
-	<div class="map-frame" bind:this={mapFrame}>
-		{#if MemoirMap}<MemoirMap
-				places={shown}
-				frame={everywhere}
-				weight={(place) => heldAt(place).length}
-				describe={yearsAt}
-			/>{:else if mapFailed}<p class="map-note">
-				The map could not be loaded. Every exhibition is also listed below.
-			</p>{/if}
-	</div>
+	<LazyMemoirMap
+		height="clamp(300px, 50vh, 460px)"
+		fallback="Every exhibition is also listed below."
+		places={shown}
+		frame={everywhere}
+		weight={(place) => heldAt(place).length}
+		describe={yearsAt}
+	/>
 	{#if current.unmapped.length}<div class="unmapped">
 			<p>Not on the map, as the extraction gives only a country or region, or no place:</p>
 			<ul>
@@ -105,7 +81,7 @@
 {/if}
 
 <style>
-	h4 {
+	h3 {
 		margin: var(--space-6) 0 var(--space-3);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
 		letter-spacing: var(--tracking-wider);
@@ -150,19 +126,6 @@
 	.summary {
 		margin-top: var(--space-3);
 		color: var(--color-text-secondary);
-	}
-	.map-frame {
-		position: relative;
-		height: clamp(300px, 50vh, 460px);
-		margin-top: var(--space-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		overflow: hidden;
-		background: var(--color-surface-image);
-	}
-	:global(.research-inner) .map-note {
-		padding: var(--space-5);
-		text-align: center;
 	}
 	.unmapped {
 		margin-top: var(--space-3);

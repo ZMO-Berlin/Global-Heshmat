@@ -93,9 +93,8 @@ export async function saveAlbum(
 	onProgress: (completed: number, total: number) => void
 ): Promise<void> {
 	if (!offlineSupported()) throw new Error('Offline saving is unavailable in this browser.');
-	// Register immediately when explicitly requested, instead of waiting for idle registration.
 	const { registerSW } = await import('#lib/offline/register.js');
-	registerSW({ immediate: true });
+	registerSW();
 	let timeout: ReturnType<typeof setTimeout> | undefined;
 	try {
 		await Promise.race([

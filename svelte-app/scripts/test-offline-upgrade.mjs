@@ -38,21 +38,21 @@ try {
 	await symlink(join(root, 'static'), join(temporary, 'static'), linkType);
 	const npmCli = process.env.npm_execpath;
 	if (!npmCli) throw new Error('Run this test with npm run test:upgrade.');
-	const build = spawn(process.execPath, [npmCli, 'run', 'build'], {
+	const secondBuild = spawn(process.execPath, [npmCli, 'run', 'build'], {
 		cwd: temporary,
 		env: { ...process.env, GITHUB_SHA: 'offline-upgrade-fixture-b' },
 		stdio: 'pipe'
 	});
 	let buildLog = '';
-	build.stdout.on('data', (value) => {
+	secondBuild.stdout.on('data', (value) => {
 		buildLog += value;
 	});
-	build.stderr.on('data', (value) => {
+	secondBuild.stderr.on('data', (value) => {
 		buildLog += value;
 	});
 	await new Promise((done, reject) => {
-		build.on('error', reject);
-		build.on('exit', (code) => (code === 0 ? done() : reject(new Error(buildLog))));
+		secondBuild.on('error', reject);
+		secondBuild.on('exit', (code) => (code === 0 ? done() : reject(new Error(buildLog))));
 	});
 	const versions = await Promise.all(
 		[originalBuild, join(temporary, 'build')].map(
@@ -120,23 +120,49 @@ try {
 			)
 		)
 		.toBe(true);
+	const build = (tab) => tab.locator('meta[name="collection-build"]');
+	const menu = (tab) => tab.getByRole('navigation', { name: 'Main' });
+	// Read on, away from the album: an update must not disturb this page.
+	await menu(page)
+		.getByRole('link', { name: /^Trails/ })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Trails' })).toBeVisible();
+	await page.evaluate(() => {
+		window.sameDocument = true;
+		document.querySelector('.research-page').scrollTop = 1200;
+	});
 	activeRoot = join(temporary, 'build');
 	await page.evaluate(async () => {
 		const registration = await navigator.serviceWorker.getRegistration();
-		void registration.update();
+		await registration.update();
 	});
-	// Cache retirement precedes the auto-update reload. Wait for the replacement
-	// document to hydrate before navigating, or that reload can interrupt goto().
-	await expect(page.locator('meta[name="collection-build"]')).toHaveAttribute(
-		'content',
-		versions[1],
-		{ timeout: 30000 }
-	);
+	await expect
+		.poll(
+			() =>
+				page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).waiting?.state),
+			{ timeout: 30000 }
+		)
+		.toBe('installed');
+	const reading = () =>
+		page.evaluate(() => [window.sameDocument, document.querySelector('.research-page').scrollTop]);
+	expect(await reading()).toEqual([true, 1200]);
+	// A page opened while the update waits takes it at once...
+	const second = await context.newPage();
+	await second.goto(origin + '/collection/');
+	await expect(build(second)).toHaveAttribute('content', versions[1], { timeout: 30000 });
+	await second.close();
+	// ...the page being read stays as it is, and joins with the next section.
+	expect(await reading()).toEqual([true, 1200]);
+	await expect(build(page)).toHaveAttribute('content', versions[0]);
+	await menu(page)
+		.getByRole('link', { name: /^Memoir/ })
+		.click();
+	await expect(build(page)).toHaveAttribute('content', versions[1], { timeout: 30000 });
+	await expect(page).toHaveURL(origin + '/memoir/');
+	await page.goto(origin + album);
 	await expect(
 		page.getByRole('button', { name: 'View image full screen', exact: true })
 	).toBeEnabled();
-	// Activation can reload the page while this reads Cache Storage. Retry the
-	// entire assertion so a destroyed execution context is not mistaken for a failure.
 	await expect(async () => {
 		const names = await page.evaluate(async () =>
 			(await caches.keys()).filter((name) => name.startsWith('entry-pages-'))
@@ -161,7 +187,6 @@ try {
 			).length
 	);
 	expect(savedImages).toBeGreaterThan(0);
-	// RegisterSW may reload automatically after activation. Use an unseen record to verify the fallback too.
 	await page.goto(origin + '/fieldbook/');
 	await expect(page.locator('.fieldbook-list')).toContainText(museum.name);
 	await expect(page.locator('.fieldbook-list')).toContainText('Available offline');
@@ -202,7 +227,7 @@ try {
 		page.getByRole('button', { name: 'View image full screen', exact: true })
 	).toBeEnabled();
 	console.log(
-		`Offline upgrade passed: ${versions[0]} → ${versions[1]}; old HTML retired, saved album kept its images and refreshed its page, new shell works offline.`
+		`Offline upgrade passed: ${versions[0]} → ${versions[1]}; the page being read was left alone, old HTML retired, saved album kept its images and refreshed its page, new shell works offline.`
 	);
 } finally {
 	await browser?.close();

@@ -329,7 +329,7 @@ for (const slug of profiles) {
 	const html = readFileSync(join(peopleFolder, slug, 'index.html'), 'utf8');
 	const structured = jsonLd(html);
 	const heading = html
-		.match(/<h2 id="person-heading"[^>]*>([^<]*)<\/h2>/)?.[1]
+		.match(/<h1 id="person-heading"[^>]*>([^<]*)<\/h1>/)?.[1]
 		?.replace(/&quot;/g, '"')
 		.replace(/&#39;/g, "'")
 		.replace(/&lt;/g, '<')

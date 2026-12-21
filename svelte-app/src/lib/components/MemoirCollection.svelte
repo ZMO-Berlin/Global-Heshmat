@@ -24,7 +24,7 @@
 </script>
 
 <section id="collection" aria-labelledby="collection-heading">
-	<h3 id="collection-heading">In the collection</h3>
+	<h2 id="collection-heading">In the collection</h2>
 	<p>
 		The book mentions {countLabel(records.length, 'work or site')} recorded in this collection and
 		{countLabel(profiled.length, 'person', 'people')} with a profile here.
@@ -39,7 +39,7 @@
 				</span>
 			</li>{/each}
 	</ul>
-	<h4>People with a profile</h4>
+	<h3>People with a profile</h3>
 	<ul class="records">
 		{#each profiled as entity (entity.id)}
 			<li>
@@ -53,7 +53,7 @@
 </section>
 
 <style>
-	h4 {
+	h3 {
 		margin: var(--space-6) 0 var(--space-3);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
 		letter-spacing: var(--tracking-wider);

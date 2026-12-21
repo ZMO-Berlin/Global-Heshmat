@@ -33,7 +33,7 @@
 	<article class="research-page" aria-labelledby="person-heading">
 		<div class="research-inner person-inner">
 			<a class="back" href={store.peopleHref()}>Back to People</a>
-			<h2 id="person-heading">{person.name}</h2>
+			<h1 id="person-heading">{person.name}</h1>
 			<nav class="group-links" aria-label="Groups">
 				{#each person.groups as group (group)}<a
 						href={store.peopleHref({ group, query: '', place: '' })}
@@ -46,14 +46,14 @@
 						{text}
 						referenceHref={reference ? store.personHref(reference) : undefined}
 					/>{/each}
-				{#if person.seeAlso.length}<h3>See also</h3>
+				{#if person.seeAlso.length}<h2>See also</h2>
 					<ul class="related-links">
 						{#each person.seeAlso as slug (slug)}{@const other = getPersonBySlug(slug)!}
 							<li><a href={store.personHref(other)}>{other.name}</a></li>{/each}
 					</ul>{/if}
 				{#each contexts as context (context.id)}
 					<section class="context" aria-label="Shared passage">
-						<h3>{context.people.map((slug) => getPersonBySlug(slug)!.name).join(' / ')}</h3>
+						<h2>{context.people.map((slug) => getPersonBySlug(slug)!.name).join(' / ')}</h2>
 						{#each context.paragraphs as text, i (i)}<SourceParagraph {text} />{/each}
 						<ul class="related-links">
 							{#each context.people.filter((slug) => slug !== person.slug) as slug (slug)}{@const other =
@@ -63,11 +63,11 @@
 					</section>
 				{/each}
 				{#if person.notes.length}<section class="notes">
-						<h3>Notes</h3>
+						<h2>Notes</h2>
 						{#each person.notes as text, i (i)}<SourceParagraph {text} />{/each}
 					</section>{/if}
 				{#if person.sources.length}<section class="sources">
-						<h3>Sources</h3>
+						<h2>Sources</h2>
 						<ul>
 							{#each person.sources as source, i (i)}<li>
 									<SourceLink {source} />
@@ -77,7 +77,7 @@
 			</div>
 			<MemoirMentions record={`person:${person.slug}`} subject="this person" />
 			{#if related.length}<section class="related">
-					<h3>Related collection entries</h3>
+					<h2>Related collection entries</h2>
 					<ul class="related-links">
 						{#each related as item (entryKey(item))}<li>
 								<a href={store.entryHref(item, { view: 'gallery' })}>{entryTitle(item)}</a>

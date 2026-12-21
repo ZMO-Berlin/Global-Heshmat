@@ -50,6 +50,8 @@ const PRECACHE_EXCLUDED = [
 	// request them); precaching them cost ~114 KB per install. Should such text
 	// appear, it is still fetched on demand.
 	/-(cyrillic|vietnamese)[^/]*\.woff2$/,
+	// 94 KB that only pages with Arabic text request; cached from then on.
+	/naskh-arabic[^/]*\.woff2$/,
 	/^(service-worker|sw)\.js$/
 ];
 // A safety net for any other large chunk; the renderer is excluded by name.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadFailed from './LoadFailed.svelte';
 	import { tick, type Component } from 'svelte';
 	import { resolve } from '$app/paths';
 	import MemoirPages from './MemoirPages.svelte';
@@ -23,14 +24,14 @@
 	}>;
 	let Passage = $state<PassageDialog>();
 	let reading = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
-	let failed = $state(false);
+	let failed = $state<{ entity: MemoirName; page: number; opener: HTMLButtonElement }>();
 	async function open(entity: MemoirName, page: number, opener: HTMLButtonElement) {
-		failed = false;
+		failed = undefined;
 		try {
 			// Offline, or once a deployment has replaced the chunk, the import fails.
 			Passage ??= (await import('./MemoirPassage.svelte')).default;
 		} catch {
-			failed = true;
+			failed = { entity, page, opener };
 			return;
 		}
 		reading = { entity, page, opener };
@@ -44,7 +45,7 @@
 </script>
 
 {#if names.length}<section class="memoir-mentions" aria-labelledby="memoir-mentions-heading">
-		<h3 id="memoir-mentions-heading">In the memoir</h3>
+		<h2 id="memoir-mentions-heading">In the memoir</h2>
 		<p>
 			Heshmat’s autobiography, <cite>{book.title}</cite> ({book.year}), names {subject}:
 		</p>
@@ -60,9 +61,12 @@
 					</span>
 				</li>{/each}
 		</ul>
-		{#if failed}<p class="failed" role="alert">
-				The passage could not be loaded. Check your connection and try again.
-			</p>{/if}
+		{#if failed}<div role="alert">
+				<LoadFailed
+					what="The passage"
+					onretry={() => failed && void open(failed.entity, failed.page, failed.opener)}
+				/>
+			</div>{/if}
 		<p class="note">
 			The names were found by an experimental, AI-assisted method that an editor has not yet
 			checked. See the <a href={resolve('/memoir')}>Memoir page</a> for how it was done.
@@ -81,7 +85,7 @@
 		margin-top: var(--space-5);
 		padding-top: var(--space-4);
 	}
-	h3 {
+	h2 {
 		font: var(--weight-semibold) var(--text-2xl) var(--font-display);
 	}
 	ul {
@@ -115,10 +119,6 @@
 	.note {
 		font-size: var(--text-sm);
 		color: var(--color-text-muted);
-	}
-	.failed {
-		font-size: var(--text-sm);
-		color: var(--color-text);
 	}
 	.note a {
 		color: var(--color-primary-text);

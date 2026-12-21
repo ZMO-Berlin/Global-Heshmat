@@ -79,6 +79,7 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/cormorant-garamond": "^5.3.0",
+		"@fontsource-variable/noto-naskh-arabic": "^5.3.1",
 		"@fontsource-variable/outfit": "^5.3.0",
 		"@lucide/svelte": "^1.87.0",
 		"maplibre-gl": "^6.20.0",
@@ -87,8 +88,7 @@
 		"workbox-expiration": "^7.4.1",
 		"workbox-precaching": "^7.4.1",
 		"workbox-routing": "^7.4.1",
-		"workbox-strategies": "^7.4.1",
-		"workbox-window": "^7.4.1"
+		"workbox-strategies": "^7.4.1"
 	},
 	"overrides": {
 		"fast-uri": "^4.2.3",

@@ -17,7 +17,8 @@
 	// visitor's own choice then sticks for the session.
 	let open = $state(chosen ?? true);
 	onMount(() => {
-		if (chosen === null && matchMedia('(max-width: 600px)').matches) open = false;
+		if (chosen === null && matchMedia('(max-width: 600px), (max-height: 500px)').matches)
+			open = false;
 	});
 	function toggle() {
 		open = !open;
@@ -56,6 +57,10 @@
 			<div class="legend-item">
 				<MarkerGlyph kind="former" />
 				{MARKER_SPECS.former.label}
+			</div>
+			<div class="legend-item">
+				<span class="legend-cluster" aria-hidden="true">3</span>
+				Several entries
 			</div>
 			<div class="legend-item">
 				<div class="legend-line"></div>
@@ -119,6 +124,14 @@
 		font-size: var(--text-sm);
 	}
 
+	/* Below 1024px an open entry leaves no room beside it: the legend would lie
+	   under the sheet or on top of the entry's pin. */
+	@media (max-width: 1023px) {
+		:global(body:has(.entry-detail.open:not(.gallery-view))) .legend {
+			display: none;
+		}
+	}
+
 	.legend h2 {
 		font-family: var(--font-display);
 		font-size: var(--text-md);
@@ -139,6 +152,21 @@
 		gap: var(--space-2-5);
 		margin: var(--space-1-5) 0;
 		color: var(--color-text-secondary);
+	}
+
+	/* The mixed cluster of the map (map-content.ts), at the glyphs' size. */
+	.legend-cluster {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 16px;
+		height: 16px;
+		margin-inline: -2px;
+		border-radius: 50%;
+		background: var(--color-header-bg);
+		color: var(--color-on-dark);
+		font-size: 10px;
+		line-height: 1;
 	}
 
 	.legend-line {

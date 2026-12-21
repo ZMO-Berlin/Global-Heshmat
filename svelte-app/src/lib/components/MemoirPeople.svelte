@@ -61,7 +61,7 @@
 </script>
 
 <section id="people" aria-labelledby="people-heading" bind:this={section}>
-	<h3 id="people-heading" bind:this={peopleHeading} tabindex="-1">People</h3>
+	<h2 id="people-heading" bind:this={peopleHeading} tabindex="-1">People</h2>
 	<p>
 		{countLabel(persons.length, 'person', 'people')} named in the book: teachers, critics and fellow artists,
 		ministers, diplomats and patrons. Those with a profile on this site link to it.

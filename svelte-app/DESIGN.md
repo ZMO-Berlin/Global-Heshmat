@@ -114,13 +114,13 @@ Typography establishes clear editorial hierarchy through two complementary typef
 
 - **Display & Headings**: `Cormorant Garamond Variable` (300, 400, 500, 600, 700). Used for page headings, artwork titles, and modal headers. The type scale ranges up to 40px (`--text-4xl`), giving the serif room to express its calligraphic qualities.
 - **Interface & Body**: `Outfit Variable` (300, 400, 500, 600). Used for UI controls, filter chips, captions, addresses, and long-form descriptive copy.
-- **Bilingual Typographic Care**: All Arabic script labels are rendered with `dir="auto"` and appropriate leading to prevent glyph clipping.
+- **Bilingual Typographic Care**: Arabic is set in `Noto Naskh Arabic Variable`, the second face of both font stacks; pages without Arabic never download it. Arabic script labels carry `dir="auto"` (or `lang="ar" dir="rtl"`) and enough leading to prevent glyph clipping.
 
 ## Layout
 
 - **Fixed Chrome Receding**: Header (68px), Filter Bar (60px, one row at every width) and Footer (48px, desktop) or Tab Bar (60px, below 1024px) frame the central canvas with light ambient borders, avoiding heavy visual weight. Phones held sideways (height 500px or less) slim them to 52, 52 and 48px. All fixed layers position themselves from the `--header-height`, `--filter-height` and `--footer-height` tokens.
 - **Map Viewport**: Full-bleed spatial presentation where markers and vector tiles command attention.
-- **Drawer Panels**: The entry detail panel (460px desktop, full-width mobile) slides smoothly over the map without jarring layout shifts.
+- **Drawer Panels**: The entry detail panel (460px from 769px up) slides smoothly over the map without jarring layout shifts. On phones it is a sheet that leaves the top third of the screen to the map.
 - **Grid Layout**: Responsive multi-column grid for `/collection` adapting from 1 column on phones to 4 columns on large displays.
 
 ## Elevation & Depth
@@ -146,7 +146,9 @@ Typography establishes clear editorial hierarchy through two complementary typef
 - **Filter Bar on phones**: search, Browse (map only) and a Filters button with a count of active facets; the facets open below as a two-column sheet, closed by Escape or a tap outside.
 - **Thumbnail strips** (album contact sheets, card previews) load at low fetch priority, so on phones they never compete with the main photo, the page’s largest paint.
 - **Collection Cards**: Fixed-height (280px) contain-fit figure on warm background matting, album thumbnails and a photo count, then the title and place.
-- **Legend**: Floating, collapsible translucent box at bottom-left of the map with dashed relocation indicator.
+- **Legend**: Floating, collapsible translucent box at bottom-left of the map with dashed relocation indicator. Hidden below 1024px while an entry is open.
+- **Clusters**: ink when their works differ in status, teal when all are located, rust when all are to be found, blue for residences alone; a diamond on the rim marks a residence inside.
+- **Selected place**: an ink pin with a gold core stands on the open entry's marker, and the camera centres it in the part of the map the entry leaves free.
 - **Entry Detail Panel**: Editorial article presentation with gold rule accent under title, gallery viewer, provenance badges, and expandable descriptions.
 
 ## Do's and Don'ts

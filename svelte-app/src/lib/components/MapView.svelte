@@ -7,6 +7,7 @@
 	import { artworks } from '#lib/data/artworks.js';
 	import { residences } from '#lib/data/residences.js';
 	import { installMapContent, MAP_SOURCES, type MapPalette } from '#lib/map/map-content.js';
+	import { uncoveredOffset } from '#lib/map/camera.js';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import {
 		buildEntryGeoJSON,
@@ -23,6 +24,7 @@
 	/** The width at which the legend folds on hydration (see Legend.svelte). */
 	const PHONE_WIDTH = 600;
 	const store = getBrowseStore();
+	const selected = $derived(store.selectedArtwork ?? store.selectedResidence);
 
 	let maplibregl: typeof Maplibre;
 	let mapContainer: HTMLDivElement;
@@ -41,12 +43,13 @@
 			getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 		return {
 			primary: read('--color-primary'),
-			primaryRgb: read('--color-primary-rgb'),
 			search: read('--color-search'),
 			accent: read('--color-accent'),
 			onDark: read('--color-on-dark'),
 			textMuted: read('--color-text-muted'),
-			residence: read('--color-residence')
+			residence: read('--color-residence'),
+			ink: read('--color-header-bg'),
+			searchText: read('--color-search-text')
 		};
 	}
 
@@ -97,17 +100,31 @@
 		source(MAP_SOURCES.entries).setData(buildEntryGeoJSON(visible));
 		source(MAP_SOURCES.ghosts).setData(buildGhostGeoJSON(visibleArtworks));
 		source(MAP_SOURCES.relocations).setData(buildRelocationGeoJSON(visibleArtworks));
-		if (untrack(() => store.selectedArtwork || store.selectedResidence)) return;
+		if (untrack(() => selected)) return;
 
 		if (visible.length === 0) return;
 		fitEntries(visible, visible.length === artworks.length + residences.length);
 	}
 
-	function moveTo(center: [number, number], zoom: number) {
+	/** The pin on the open entry: a source of its own, so it shows even inside a cluster. */
+	function updateSelection() {
+		const source = map?.getSource(MAP_SOURCES.selected) as Maplibre.GeoJSONSource | undefined;
+		source?.setData(buildEntryGeoJSON(selected ? [selected] : []));
+	}
+
+	/** Where the entry's panel rests, whatever its opening transition has reached. */
+	function panelBox() {
+		const panel = document.querySelector<HTMLElement>('.entry-detail');
+		if (!panel) return undefined;
+		const { offsetLeft: left, offsetTop: top, offsetWidth, offsetHeight } = panel;
+		return { left, top, right: left + offsetWidth, bottom: top + offsetHeight };
+	}
+
+	function moveTo(center: [number, number], zoom: number, offset: [number, number] = [0, 0]) {
 		if (!map) return;
-		const options = { center, zoom };
-		if (reducedMotion()) map.jumpTo(options);
-		else map.flyTo(options);
+		// jumpTo takes no offset, so reduced motion is an ease without a duration.
+		if (reducedMotion()) map.easeTo({ center, zoom, offset, duration: 0 });
+		else map.flyTo({ center, zoom, offset });
 	}
 
 	// While another view is open the map is hidden with `display: none`. On its
@@ -124,12 +141,12 @@
 		});
 	});
 	$effect(() => {
-		const artwork = store.selectedArtwork;
-		if (artwork && active) moveTo([artwork.lng, artwork.lat], locationZoom(artwork));
-	});
-	$effect(() => {
-		const residence = store.selectedResidence;
-		if (residence && active) moveTo([residence.lng, residence.lat], locationZoom(residence));
+		updateSelection();
+		if (!selected || !active || !map) return;
+		// Beside or above the panel: centred on the whole map, a tablet's marker
+		// lay under it.
+		const offset = uncoveredOffset(mapContainer.getBoundingClientRect(), panelBox());
+		moveTo([selected.lng, selected.lat], locationZoom(selected), offset);
 	});
 
 	async function initialize() {
@@ -152,6 +169,7 @@
 					isDestroyed: () => destroyed
 				});
 				updateMapSource();
+				updateSelection();
 			}
 		});
 		if (!handle) return;
@@ -264,6 +282,37 @@
 		.map-spinner {
 			animation: none;
 			border-top-color: var(--color-border);
+		}
+	}
+	/* An open entry covers the map's right side, or on phones its lower part: the
+	   controls and the attribution move into what is left. */
+	:global(body:has(.entry-detail.open:not(.gallery-view)))
+		.map-container
+		:global(:is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right)) {
+		right: var(--detail-width);
+	}
+	@media (max-width: 768px) and (min-height: 501px) {
+		:global(body:has(.entry-detail.open:not(.gallery-view)))
+			.map-container
+			:global(:is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right)) {
+			right: 0;
+		}
+		:global(body:has(.entry-detail.open:not(.gallery-view)))
+			.map-container
+			:global(.maplibregl-ctrl-bottom-right) {
+			bottom: calc(100% - var(--map-peek));
+		}
+		/* No height for them above the attribution: zoom stays, the compass and
+		   the globe return with the full map. */
+		:global(body:has(.entry-detail.open:not(.gallery-view)))
+			.map-container
+			:global(
+				:is(
+					.maplibregl-ctrl-compass,
+					.maplibregl-ctrl-group:has(.maplibregl-ctrl-globe, .maplibregl-ctrl-globe-enabled)
+				)
+			) {
+			display: none;
 		}
 	}
 	.map-container :global(.ghost-popup .maplibregl-popup-content) {

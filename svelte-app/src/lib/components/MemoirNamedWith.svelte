@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadFailed from './LoadFailed.svelte';
 	import MemoirPages from './MemoirPages.svelte';
 	import { memoirEntities, type MemoirEntity } from '#lib/data/memoir.js';
 	import { loadPassages, type MemoirPassages, type OpenPassage } from '#lib/data/memoir-text.js';
@@ -50,15 +51,7 @@
 
 <div class="named-with">
 	{#if failed}
-		<p>
-			The passages could not be loaded. Check the connection and <button
-				type="button"
-				class="inline"
-				onclick={load}
-			>
-				try again
-			</button>.
-		</p>
+		<LoadFailed what="The passages" onretry={load} />
 	{:else if !found}
 		<p>Loading the passages&hellip;</p>
 	{:else if !total}
@@ -74,7 +67,7 @@
 		</p>
 		{#each NAMED_WITH_TYPES as type (type)}
 			{#if found[type].length}
-				<h5>{headings[type]} <span class="type-count">{found[type].length}</span></h5>
+				<h4>{headings[type]} <span class="type-count">{found[type].length}</span></h4>
 				<ul>
 					<!-- Each button opens the shared paragraph, not the name's first on that page. -->
 					{#each found[type] as { entity, pages, paragraphAt } (entity.id)}<li>
@@ -99,7 +92,7 @@
 	.named-total {
 		max-width: 70ch;
 	}
-	h5 {
+	h4 {
 		margin: var(--space-4) 0 var(--space-2);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
 		color: var(--color-text);
@@ -128,15 +121,5 @@
 	}
 	.name {
 		font-weight: var(--weight-medium);
-	}
-	.inline {
-		min-height: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--color-primary-text);
-		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
 	}
 </style>

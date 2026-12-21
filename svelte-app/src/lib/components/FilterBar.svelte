@@ -173,6 +173,7 @@
 			</label>
 			<button
 				disabled={!store.ready}
+				aria-disabled={!(active || store.filters.query)}
 				class="clear"
 				onclick={() => store.resetFilters()}
 				aria-label="Clear all filters"
@@ -234,6 +235,12 @@
 		color: var(--color-primary-text);
 		font: inherit;
 		cursor: pointer;
+	}
+	/* Kept focusable: a button that disabled itself on use would drop the focus. */
+	.clear[aria-disabled='true'] {
+		color: var(--color-text-muted);
+		opacity: 0.55;
+		cursor: default;
 	}
 	.facets-toggle {
 		display: none;

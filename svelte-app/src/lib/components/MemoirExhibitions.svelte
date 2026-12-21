@@ -24,7 +24,7 @@
 {/snippet}
 
 <section id="exhibitions" aria-labelledby="exhibitions-heading">
-	<h3 id="exhibitions-heading">Exhibitions</h3>
+	<h2 id="exhibitions-heading">Exhibitions</h2>
 	<p>
 		{countLabel(dated.length, 'dated exhibition')} from {years[0]} to {years.at(-1)}, solo and
 		group, as the book recounts them.
@@ -53,7 +53,7 @@
 		</div>
 	</figure>
 	<MemoirItinerary />
-	<h4>By year</h4>
+	<h3>By year</h3>
 	<ol class="timeline">
 		{#each byYear as { year, items } (year)}<li>
 				<span class="year">{year}</span>
@@ -95,7 +95,7 @@
 	.axis span:last-child {
 		transform: translateX(-100%);
 	}
-	h4 {
+	h3 {
 		margin: var(--space-6) 0 var(--space-3);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
 		letter-spacing: var(--tracking-wider);

@@ -13,10 +13,11 @@
 	let menu = $state<HTMLDetailsElement>();
 	let summary = $state<HTMLElement>();
 
-	/** Run an action on the entries shown, then fold the menu away. */
+	/** Run an action on the entries shown, then fold the menu away under the focus. */
 	function run(action: () => void) {
 		action();
 		if (menu) menu.open = false;
+		summary?.focus();
 	}
 	const dismissal = popoverDismissal({
 		isOpen: () => !!menu?.open,

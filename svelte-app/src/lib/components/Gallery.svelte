@@ -66,7 +66,7 @@
 			</div>
 		</div>
 		{#if images.length > 1}
-			<h3>All {images.length} photographs</h3>
+			<h2>All {images.length} photographs</h2>
 			<div class="gallery-thumbs">
 				{#each images as img, i (mediaId(img))}
 					<button
@@ -99,7 +99,7 @@
 		scroll-margin-top: var(--space-4);
 	}
 	.gallery-stage {
-		height: clamp(220px, 49vh, 640px);
+		height: var(--gallery-stage-height, clamp(220px, 49vh, 640px));
 		background: var(--color-surface-image);
 	}
 	.gallery-open {
@@ -122,7 +122,7 @@
 		color: var(--color-on-dark);
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-sm);
-		font-size: var(--text-sm);
+		font: var(--text-sm) var(--font-body);
 	}
 	.gallery-caption {
 		display: flex;
@@ -151,7 +151,7 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 	}
-	h3 {
+	h2 {
 		font-family: var(--font-display);
 		font-size: var(--text-xl);
 		margin: var(--space-4) var(--gallery-content-inset, 0px) var(--space-3);

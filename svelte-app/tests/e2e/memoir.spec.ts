@@ -249,7 +249,7 @@ test('a record the book names shows its names and opens their passages', async (
 
 	if (!unnamed) return;
 	await page.goto(recordPath(unnamed));
-	await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'In the memoir', exact: true })).toHaveCount(0);
 });
 

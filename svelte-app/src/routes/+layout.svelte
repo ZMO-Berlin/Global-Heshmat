@@ -17,6 +17,7 @@
 	import CollectionPanel from '#lib/components/CollectionPanel.svelte';
 	import Legend from '#lib/components/Legend.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import FieldbookNotice from '#lib/components/FieldbookNotice.svelte';
 	import AboutModal from '#lib/components/AboutModal.svelte';
 	import { createFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import { createBrowseStore } from '#lib/stores/browse.svelte.js';
@@ -64,6 +65,15 @@
 	let missingFrame = $state<HTMLDivElement>();
 	let collectionFrame = $state<HTMLDivElement>();
 	const scrollTops = new WeakMap<HTMLElement, number>();
+	// A site update that arrived while reading takes effect between sections, as
+	// a full page load: never on the way to or from a record, whose return keeps
+	// the list where it was.
+	let offline: typeof import('#lib/offline/register.js') | undefined;
+	beforeNavigate(({ type, shallow, from, to, cancel }) => {
+		if (type !== 'link' || shallow || !from || !to || from.route.id === to.route.id) return;
+		if (isRecordPath(from.url.pathname) || isRecordPath(to.url.pathname)) return;
+		if (offline?.updateBefore(to.url)) cancel();
+	});
 	beforeNavigate(() => {
 		for (const frame of [missingFrame, collectionFrame]) {
 			const scroller = frame?.firstElementChild;
@@ -110,13 +120,13 @@
 	onMount(() => {
 		let timer: ReturnType<typeof setTimeout>;
 		const register = () => {
-			timer = setTimeout(
-				() =>
-					void import('#lib/offline/register.js')
-						.then(({ registerSW }) => registerSW())
-						.catch(() => {}),
-				3000
-			);
+			void import('#lib/offline/register.js')
+				.then((module) => {
+					offline = module;
+					timer = setTimeout(module.registerSW, 3000);
+					return module.updateOnLoad();
+				})
+				.catch(() => {});
 		};
 		if (document.readyState === 'complete') register();
 		else window.addEventListener('load', register, { once: true });
@@ -171,13 +181,16 @@
 		</div>{/if}
 	{#if isMap && mapFailed}<div class="map-import-error" role="status">
 			<p>The map could not be loaded.</p>
-			<button onclick={loadMap}>Retry map</button><a href={resolve('/collection')}>
+			<button onclick={() => offline?.reloadIfOutdated() || void loadMap()}>Retry map</button><a
+				href={resolve('/collection')}
+			>
 				Browse the gallery
 			</a>
 		</div>{/if}
 	{#if isMap}<CollectionPanel />{/if}
 </main>
 {#if isMap}<Legend />{/if}
+<FieldbookNotice />
 <Footer />
 <AboutModal />
 

@@ -77,7 +77,7 @@
 >
 	{#if item}
 		<div class="entry-header">
-			<h2 dir="auto" tabindex="-1" bind:this={headingEl}>{entryTitle(item)}</h2>
+			<h1 dir="auto" tabindex="-1" bind:this={headingEl}>{entryTitle(item)}</h1>
 			<a
 				class="btn-close"
 				href={store.closeHref}
@@ -189,7 +189,7 @@
 					<div class="entry-desc" dir="auto">{@html residence.desc}</div>
 				{/if}
 				{#if relatedPeople.length}<section class="related related-people">
-						<h3>People</h3>
+						<h2>People</h2>
 						<ul>
 							{#each relatedPeople as person (person.slug)}<li>
 									<a href={store.personHref(person)}>{person.name}</a>
@@ -200,7 +200,7 @@
 						class="related related-trails"
 						aria-labelledby="entry-trails-heading"
 					>
-						<h3 id="entry-trails-heading">Trails</h3>
+						<h2 id="entry-trails-heading">Trails</h2>
 						<p class="trails-intro">A stop on these reading sequences through the collection:</p>
 						<ul>
 							{#each trails as trail (trail.id)}<li>
@@ -225,7 +225,7 @@
 		margin-top: var(--space-5);
 		padding-top: var(--space-4);
 	}
-	.related h3 {
+	.related h2 {
 		font: var(--weight-semibold) var(--text-2xl) var(--font-display);
 	}
 	.trails-intro {
@@ -328,7 +328,7 @@
 
 	/* Editorial accent rule under the title — a small museum-catalogue flourish
 	   that visually anchors the article that follows. */
-	.entry-header h2 {
+	.entry-header h1 {
 		font-family: var(--font-display);
 		font-size: var(--text-3xl);
 		font-weight: var(--weight-semibold);
@@ -340,7 +340,7 @@
 		outline: none;
 	}
 
-	.entry-header h2::after {
+	.entry-header h1::after {
 		content: '';
 		display: block;
 		width: 40px;
@@ -534,9 +534,26 @@
 		font-weight: var(--weight-medium);
 	}
 
-	@media (max-width: 768px) {
-		.entry-detail {
+	/* On phones the entry is a sheet that leaves the place in view above it; the
+	   album page keeps the full height. */
+	@media (max-width: 768px) and (min-height: 501px) {
+		.entry-detail:not(.gallery-view) {
+			--gallery-stage-height: clamp(180px, 28dvh, 260px);
+			top: calc(var(--header-height) + var(--filter-height) + var(--map-peek));
 			width: 100%;
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+			box-shadow: var(--shadow-lg);
+			transform: translateY(100%);
+			overflow: hidden;
+		}
+		.entry-detail.open:not(.gallery-view) {
+			transform: none;
+		}
+		.entry-detail:not(.gallery-view) .entry-header {
+			padding: var(--space-3) var(--space-4);
+		}
+		.entry-detail:not(.gallery-view) .entry-header h1 {
+			font-size: var(--text-2xl);
 		}
 	}
 </style>

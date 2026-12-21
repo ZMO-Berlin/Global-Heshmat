@@ -176,7 +176,7 @@ test('People and a long profile work on mobile with accessible controls', async 
 		expect(
 			await page.evaluate(
 				() =>
-					document.querySelector('.header h1')!.clientWidth >=
+					document.querySelector('.header .wordmark')!.clientWidth >=
 					document.querySelector('.wordmark-reset')!.scrollWidth
 			)
 		).toBe(true);
@@ -247,7 +247,7 @@ test('grouping follows the source document and survives a reload', async ({ page
 	await page.goto('/people/');
 	await page.getByRole('combobox', { name: 'Sort by', exact: true }).selectOption('group');
 	await expect(page).toHaveURL(/sort=group/);
-	const headings = page.locator('.people-group h3');
+	const headings = page.locator('.people-group h2');
 	await expect(headings).toHaveText(populated.map((g) => g.name));
 	// A profile listed in two source groups appears under both.
 	const shared = people.find((p) => p.groups.length > 1);
@@ -255,7 +255,7 @@ test('grouping follows the source document and survives a reload', async ({ page
 		await expect(page.getByRole('link', { name: shared.name, exact: true })).toHaveCount(
 			shared.groups.length
 		);
-	await expect(page.getByRole('status')).toHaveText(`${people.length} profiles`);
+	await expect(page.locator('main').getByRole('status')).toHaveText(`${people.length} profiles`);
 	await page.reload();
 	await expect(headings).toHaveText(populated.map((g) => g.name));
 	const last = populated[populated.length - 1];
