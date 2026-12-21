@@ -103,8 +103,9 @@ test('removing fieldbook entries keeps the focus in the list and can be undone',
 	await page.getByRole('button', { name: 'Add this trail to fieldbook' }).first().click();
 	await notice(page).getByRole('link', { name: 'Open fieldbook' }).click();
 	const entries = page.locator('.fieldbook-list li');
+	// The list appears once the fieldbook has opened; all of it at once.
+	await expect(entries.nth(2)).toBeVisible();
 	const count = await entries.count();
-	expect(count).toBeGreaterThan(2);
 	const second = await entries.nth(1).getAttribute('data-key');
 	await entries.first().getByRole('button').focus();
 	await page.keyboard.press('Enter');
