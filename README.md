@@ -317,12 +317,12 @@ The same credits as the site's Impressum (`svelte-app/src/lib/data/about.ts`) an
 This repository is deliberately licensed in three parts, because it contains three
 different kinds of material:
 
-| Material                                                                                                                                          | Licence                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **Source code** — `svelte-app/src` and `svelte-app/scripts`, except the content below                                                             | [MIT](LICENSE)                                                                                   |
-| **Editorial content** — artwork, residence and People records, about texts (`svelte-app/src/lib/data/`)                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                        |
-| **Memoir text and data** — the transcription in `svelte-app/docs/autobiography/`, `memoir.json`, `memoir-passages.json` and `memoir-records.json` | Not covered by either licence. The autobiography's rights status is still to be recorded (#123). |
-| **Photographs and video** — `originals/`, `static/images`, `static/videos`                                                                        | **All rights reserved.** Not covered by either licence.                                          |
+| Material                                                                                                                                          | Licence                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Source code** — `svelte-app/src` and `svelte-app/scripts`, except the content below                                                             | [MIT](LICENSE)                                                                                           |
+| **Editorial content** — artwork, residence and People records, about texts (`svelte-app/src/lib/data/`)                                           | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                                |
+| **Memoir text and data** — the transcription in `svelte-app/docs/autobiography/`, `memoir.json`, `memoir-passages.json` and `memoir-records.json` | Not covered by either licence. Shown on the site with the project's approval of 21 December 2026 (#123). |
+| **Photographs and video** — `originals/`, `static/images`, `static/videos`                                                                        | **All rights reserved.** Not covered by either licence.                                                  |
 
 The photographs were generously provided by the family of Hassan Heshmat, the Hassan
 Heshmat Museum, and individual photographers. They remain the property of their

@@ -142,7 +142,8 @@
 		<p class="tool-note">
 			Save the entry and reading-size images (about {megabytes(albumBytes(item))}). Videos,
 			full-resolution images, external links and new map regions need a connection. Browser storage
-			can be cleared; check availability before travelling. Site updates require a new download.
+			can be cleared; check availability before travelling. Site updates keep saved albums; an album
+			whose photographs changed has to be saved again.
 		</p>
 		{#if available}<p>Available offline on this device.</p>
 			<button disabled={busy} onclick={() => void remove()}>Remove saved album</button>

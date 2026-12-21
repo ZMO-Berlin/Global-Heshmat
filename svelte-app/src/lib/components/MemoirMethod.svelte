@@ -5,6 +5,7 @@
 		memoirMethod as method
 	} from '#lib/data/memoir.js';
 	import { REPOSITORY_URL } from '#lib/config.js';
+	import { countLabel } from '#lib/utils/text.js';
 
 	const SOURCE_URL = `${REPOSITORY_URL}/tree/main/svelte-app/docs/autobiography`;
 </script>
@@ -81,8 +82,20 @@
 				Still to come: each name, its Arabic form, dates and links to this collection will be
 				checked against the book. Until then, how often a name occurs reflects how often the book
 				mentions it, not its importance in Heshmat’s life.
-				{#if method.corrections}So far an editor has corrected {method.corrections}
-					{method.corrections === 1 ? 'entry' : 'entries'} by hand.{/if}
+				{#if method.corrections}So far an editor has corrected {countLabel(
+						method.corrections,
+						'entry',
+						'entries'
+					)} by hand.{/if}
+				{#if method.correctionsPending}A further {countLabel(
+						method.correctionsPending,
+						'correction',
+						'corrections'
+					)} proposed by an AI assistant from the book’s wording {method.correctionsPending === 1
+						? 'is'
+						: 'are'} already applied and still {method.correctionsPending === 1
+						? 'awaits'
+						: 'await'} an editor’s confirmation.{/if}
 			</p>
 		</li>
 	</ol>

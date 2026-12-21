@@ -1,7 +1,7 @@
 /**
  * Thematic trails, in display order. An artwork or residence joins a trail
  * by listing the trail's id in its `trails` field — the type checker flags a
- * typo. Place trails (one city each) are defined in trails.ts.
+ * typo. Place trails (one city each) are defined in trail-membership.ts.
  */
 export const trailThemes = [
 	{

@@ -112,7 +112,7 @@ The palette is derived from Egyptian architectural materials, glazed ceramics, a
 
 Typography establishes clear editorial hierarchy through two complementary typefaces:
 
-- **Display & Headings**: `Cormorant Garamond Variable` (300, 400, 500, 600, 700). Used for page headings, artwork titles, and modal headers. The type scale ranges up to 46px (`--text-5xl`), giving the serif room to express its calligraphic qualities.
+- **Display & Headings**: `Cormorant Garamond Variable` (300, 400, 500, 600, 700). Used for page headings, artwork titles, and modal headers. The type scale ranges up to 40px (`--text-4xl`), giving the serif room to express its calligraphic qualities.
 - **Interface & Body**: `Outfit Variable` (300, 400, 500, 600). Used for UI controls, filter chips, captions, addresses, and long-form descriptive copy.
 - **Bilingual Typographic Care**: All Arabic script labels are rendered with `dir="auto"` and appropriate leading to prevent glyph clipping.
 
@@ -127,9 +127,9 @@ Typography establishes clear editorial hierarchy through two complementary typef
 
 - Ambient rather than dramatic shadows. Depth is communicated primarily through crisp 1px borders (`#e8e3da`) and subtle warm tints.
 - `--shadow-sm`: Subtle button and chip resting state.
-- `--shadow-md`: Floating controls (Legend, ViewSwitcher) and card hover.
+- `--shadow-md`: Floating controls (Legend, the Save or export menu) and card hover.
 - `--shadow-detail`: Directional soft drop-shadow separating details from the map.
-- Lightbox and Modals use deep ink scrims (`rgba(22, 25, 46, 0.55)` and `0.94`) with backdrop blur (`4px` to `8px`).
+- Lightbox and Modals use deep ink scrims (`rgba(22, 25, 46, 0.55)` and `0.98`) with backdrop blur (`4px` to `8px`).
 
 ## Shapes
 

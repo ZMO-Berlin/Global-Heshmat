@@ -109,7 +109,8 @@
 			<p>
 				Saved albums include entry text and reading-size images. Video, high-resolution images,
 				external sites and new map regions need a connection. Check availability before travelling:
-				browser cleanup and site updates can remove saved copies.
+				a browser can clear saved copies. Site updates keep them, but an album whose photographs
+				changed has to be saved again.
 			</p>
 		</div>
 		<noscript>
