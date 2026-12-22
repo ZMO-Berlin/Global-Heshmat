@@ -8,5 +8,5 @@
 	const store = getBrowseStore();
 </script>
 
-<Seo residence={data.residence} />
+<Seo entry={data.residence} />
 <EntryDetail galleryView={store.view !== 'map'} />

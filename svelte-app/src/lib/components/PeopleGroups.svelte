@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadFailed from './LoadFailed.svelte';
 	import { ChevronDown } from '@lucide/svelte';
 	import type { Person } from '#lib/data/types.js';
 
@@ -32,30 +33,15 @@
 			aria-hidden="true"
 		/>
 	</summary>
-	{#if Figure}<Figure {people} />{:else if failed}<p class="note">
-			The overview could not be loaded. Check the connection and <button
-				type="button"
-				class="inline"
-				onclick={load}
-			>
-				try again
-			</button>.
-		</p>{:else}<p class="note">Loading the overview&hellip;</p>{/if}
+	{#if Figure}<Figure {people} />{:else if failed}<LoadFailed
+			what="The overview"
+			onretry={load}
+		/>{:else}<p class="note">Loading the overview&hellip;</p>{/if}
 </details>
 
 <style>
 	.note {
 		margin-top: var(--space-3);
-	}
-	.inline {
-		min-height: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--color-primary-text);
-		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
 	}
 	.circle {
 		margin-bottom: var(--space-6);

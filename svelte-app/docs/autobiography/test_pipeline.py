@@ -358,9 +358,26 @@ class OverridesTest(unittest.TestCase):
             {"place: Masr": {"merge": "person: Gamal"}},
             {"place: Cairo": {"lat": 91, "lng": 31}},
             {"place: Cairo": {"lat": 30, "lng": "31"}},
+            {"person: Hussein Bicar": {"pending": "yes"}},
         ):
             with self.subTest(overrides=overrides), self.assertRaises(build_site_data.OverrideError):
                 self.apply(overrides)
+
+    def test_pending_corrections_are_applied_but_not_credited_to_an_editor(self):
+        overrides = {
+            "person: Hussein Bicar": {"description": "Painter", "pending": True},
+            "place: Cairo": {"lat": 30.04, "lng": 31.24},
+            "place: Masr": {"drop": "duplicate", "pending": False},
+        }
+        _, edits, _ = self.apply(overrides)
+        self.assertEqual(edits["e0001"]["description"], "Painter")
+        self.assertEqual(build_site_data.correction_counts(overrides), (2, 1))
+
+    def test_an_unconfirmed_note_is_marked_pending(self):
+        entries = build_site_data.load_inputs()["overrides"]
+        for name, fields in entries.items():
+            with self.subTest(name=name):
+                self.assertEqual("to be confirmed" in fields.get("note", ""), fields.get("pending", False))
 
     def test_drop_false_is_no_drop(self):
         kept, _, _ = self.apply({"place: Masr": {"drop": False, "note": "checked"}})

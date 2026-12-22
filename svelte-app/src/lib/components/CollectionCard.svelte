@@ -67,9 +67,9 @@
 		</div>
 	{/if}
 	<div class="card-body">
-		<h3 dir="auto">
+		<h2 dir="auto">
 			<a {href} onclick={remember}>{entryTitle(item)}</a>
-		</h3>
+		</h2>
 		<p class="card-meta" dir="auto">
 			<MarkerGlyph kind={entryStatus(item)} size={12} />{item.city}, {item.country}
 		</p>
@@ -142,17 +142,17 @@
 		gap: var(--space-2);
 		flex: 1;
 	}
-	h3 {
+	h2 {
 		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		line-height: var(--leading-snug);
 		overflow-wrap: anywhere;
 	}
-	h3 a {
+	h2 a {
 		color: var(--color-ink);
 		text-decoration: none;
 	}
-	h3 a:hover {
+	h2 a:hover {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}

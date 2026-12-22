@@ -66,7 +66,7 @@ For the review, `review.csv` shows one row per entity, with its forms in the tex
 | A proposed drop that should be kept          | `keep: true`                                                                                                                 |
 | A duplicate                                  | `merge`, with the key of the entity it belongs to. That entity keeps its name, type and record; the mentions are pooled.     |
 
-Add a `note` saying why, with the source. Then run `python build_site_data.py` and `python -m unittest`. An override whose key names no entity, or that has an unknown field, stops the build instead of being skipped, so a rename in a later extraction cannot drop a correction silently.
+Add a `note` saying why, with the source. A correction that no editor has checked against the book yet, such as one proposed by an AI assistant, also gets `pending: true`: it is applied, but the Memoir page counts it apart from the editors' corrections. Once it is confirmed, remove `pending` and reword the note. Then run `python build_site_data.py` and `python -m unittest`. An override whose key names no entity, or that has an unknown field, stops the build instead of being skipped, so a rename in a later extraction cannot drop a correction silently.
 
 A wrong search query for a place is corrected in `MANUAL_QUERIES` in `geocode.py` instead, so that Nominatim locates it again and the point keeps its OpenStreetMap source. A wrong reading of the text is not corrected in the data at all: the text is the uncorrected OCR (see Known limits).
 
@@ -75,4 +75,4 @@ A wrong search query for a place is corrected in `MANUAL_QUERIES` in `geocode.py
 - The text is **not proofread**. A sample page (OCR page 20) matched the scan word for word, but names, dates and numbers must be checked against the scan before they are published.
 - `[?]` marks a reading the model could not make, mostly handwriting and photo captions. Square brackets around whole passages (for example on OCR page 32) reproduce the book's own brackets.
 - Captions photographed inside plates are transcribed as they appear, including likely misreadings: OCR page 109 reads the RTM plaque as "HASSAN EL SHAAT" and page 112 has "حسين حشمت".
-- The rights status of the text should be confirmed before any passage is published on the site: the passage dialog of the Memoir page publishes the paragraphs that name each entity.
+- The passage dialog of the Memoir page publishes the paragraphs that name each entity (293 of 451). The project's maintainer approved publishing this transcription on the site on 21 December 2026 ([#123](https://github.com/ZMO-Berlin/Global-Heshmat/issues/123)). That covers its display here; it is not a licence to reuse the text.

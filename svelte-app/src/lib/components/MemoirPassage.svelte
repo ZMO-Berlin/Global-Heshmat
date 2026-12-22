@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadFailed from './LoadFailed.svelte';
 	import { ChevronLeft, ChevronRight, TriangleAlert } from '@lucide/svelte';
 	import { tick } from 'svelte';
 	import Modal from '#lib/components/Modal.svelte';
@@ -87,15 +88,7 @@
 	<div class="passage">
 		<p class="name-ar" lang="ar" dir="rtl">{entity.nameAr}</p>
 		{#if failed}
-			<p>
-				The passage could not be loaded. Check the connection and <button
-					type="button"
-					class="inline"
-					onclick={load}
-				>
-					try again
-				</button>.
-			</p>
+			<LoadFailed what="The passage" onretry={load} />
 		{:else if !data}
 			<p role="status">Loading the passage…</p>
 		{:else if !passage || !paragraph}
@@ -224,15 +217,6 @@
 		color: var(--color-text-muted);
 		cursor: default;
 		opacity: 0.6;
-	}
-	button.inline {
-		justify-self: start;
-		min-height: 24px;
-		padding: 0;
-		border: 0;
-		background: none;
-		text-decoration: underline;
-		text-underline-offset: 3px;
 	}
 	.warning {
 		display: flex;

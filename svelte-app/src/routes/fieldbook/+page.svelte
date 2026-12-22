@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { entries } from '#lib/data/entries.js';
 	import { getFieldbook } from '#lib/stores/fieldbook.svelte.js';
@@ -76,14 +76,52 @@
 			busy = false;
 		}
 	}
+	// Removing an entry removes its button: the focus moves to the next entry, the
+	// previous one at the end of the list, or the page's title when none is left.
+	let title = $state<HTMLElement>();
+	let list = $state<HTMLElement>();
+	const neighbour = (item: Entry) => {
+		const at = items.indexOf(item);
+		const next = items[at + 1] ?? items[at - 1];
+		return next && entryKey(next);
+	};
+	function focusEntry(key: string | undefined) {
+		const button = key && list?.querySelector<HTMLElement>(`[data-key="${key}"] button`);
+		(button || title)?.focus();
+	}
+	async function removeAll() {
+		const all = [...items];
+		busy = true;
+		try {
+			const saved = all.filter((item) => availability[entryKey(item)]).length;
+			for (const item of all) await removeAlbum(item);
+			availability = {};
+			message = '';
+			fieldbook.remove(
+				all,
+				saved ? `${countLabel(saved, 'saved album')} deleted from this device.` : ''
+			);
+			await tick();
+			title?.focus();
+		} catch {
+			message = 'The saved albums could not all be removed. Try again.';
+		} finally {
+			busy = false;
+		}
+	}
 	async function remove(item: Entry) {
 		const key = entryKey(item);
 		if (removing.has(key)) return;
 		removing.add(key);
 		try {
+			const saved = !!availability[key];
 			await removeAlbum(item);
 			availability[key] = false;
-			if (fieldbook.has(item)) fieldbook.toggle(item);
+			if (!fieldbook.has(item)) return;
+			const next = neighbour(item);
+			fieldbook.remove([item], saved ? 'Its saved album was deleted.' : '');
+			await tick();
+			focusEntry(next);
 		} catch {
 			message = `The saved album of ${entryTitle(item)} could not be removed. Try again.`;
 		} finally {
@@ -100,7 +138,7 @@
 <div class="research-page">
 	<div class="research-inner fieldbook-inner">
 		<a class="back" href={resolve('/collection')}>Back to collection</a>
-		<h2>Your fieldbook</h2>
+		<h1 tabindex="-1" bind:this={title}>Your fieldbook</h1>
 		<div class="intro">
 			<p>
 				Select entries from an album or add filtered collection results. Selections are stored on
@@ -109,7 +147,8 @@
 			<p>
 				Saved albums include entry text and reading-size images. Video, high-resolution images,
 				external sites and new map regions need a connection. Check availability before travelling:
-				browser cleanup and site updates can remove saved copies.
+				a browser can clear saved copies. Site updates keep them, but an album whose photographs
+				changed has to be saved again.
 			</p>
 		</div>
 		<noscript>
@@ -147,6 +186,9 @@
 							Export CSV
 						</button>
 					</div>
+					<button class="remove-all" disabled={busy} onclick={() => void removeAll()}>
+						Remove all
+					</button>
 				</div>
 			</div>
 			{#if persisted !== undefined}<p class="storage" role="status">
@@ -154,7 +196,7 @@
 						? 'This browser keeps saved albums until you remove them.'
 						: 'This browser may remove saved albums when it needs space. Check availability before travelling.'}
 				</p>{/if}
-			<ul class="fieldbook-list">
+			<ul class="fieldbook-list" bind:this={list}>
 				{#each items as item (entryKey(item))}<FieldbookEntry
 						{item}
 						available={!!availability[entryKey(item)]}
@@ -166,7 +208,7 @@
 				Your fieldbook is empty. <a href={resolve('/collection')}>Browse the collection</a> or
 				explore <a href={resolve('/trails')}>trails</a>.
 			</p>{/if}
-		<p class="status" role="status">{message || fieldbook.storageMessage}</p>
+		<p class="status" role="status">{message || fieldbook.storageMessage()}</p>
 	</div>
 </div>
 
@@ -217,6 +259,9 @@
 	.actions button {
 		border-radius: var(--radius-pill);
 		padding-inline: var(--space-4);
+	}
+	.actions .remove-all {
+		color: var(--color-text-secondary);
 	}
 	.actions .primary {
 		background: var(--color-primary-text);

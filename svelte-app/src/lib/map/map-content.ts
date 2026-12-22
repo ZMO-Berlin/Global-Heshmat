@@ -2,23 +2,32 @@ import type { Entry } from '#lib/utils/collection.js';
 import type * as Maplibre from 'maplibre-gl';
 import { artworks } from '#lib/data/artworks.js';
 import { residences } from '#lib/data/residences.js';
-import { MARKER_IMAGE_IDS, registerMarkerIcons } from '#lib/utils/marker-icons.js';
+import {
+	MARKER_IMAGE_IDS,
+	SELECTED_IMAGE_ID,
+	registerMarkerIcons
+} from '#lib/utils/marker-icons.js';
 
 export interface MapPalette {
 	primary: string;
-	primaryRgb: string;
 	search: string;
 	accent: string;
 	onDark: string;
 	textMuted: string;
 	residence: string;
+	/** The hue of a cluster whose entries differ in kind, and of the selection pin. */
+	ink: string;
+	/** A cluster of works to be found: the text-safe hue, as it carries the count. */
+	searchText: string;
 }
 
 /** The sources MapView fills (and refills on each filter change) via setData. */
 export const MAP_SOURCES = {
 	entries: 'entries',
 	relocations: 'relocations',
-	ghosts: 'ghosts'
+	ghosts: 'ghosts',
+	/** The entry whose details are open, if any. */
+	selected: 'selected'
 } as const;
 
 /** Cluster circle radius steps by entry count; the residence badge sits on this rim. */
@@ -77,7 +86,9 @@ export function installMapContent({
 		located: palette.primary,
 		search: palette.search,
 		residence: palette.residence,
-		former: palette.textMuted
+		former: palette.textMuted,
+		pin: palette.ink,
+		pinCore: palette.accent
 	});
 	const empty = () => ({ type: 'FeatureCollection' as const, features: [] });
 
@@ -130,7 +141,8 @@ export function installMapContent({
 		clusterMaxZoom: 12,
 		clusterRadius: 45,
 		clusterProperties: {
-			residences: ['+', ['case', ['==', ['get', 'kind'], 'residence'], 1, 0]]
+			residences: ['+', ['case', ['==', ['get', 'status'], 'residence'], 1, 0]],
+			searches: ['+', ['case', ['==', ['get', 'status'], 'search'], 1, 0]]
 		}
 	});
 	map.addLayer({
@@ -139,13 +151,18 @@ export function installMapContent({
 		source: MAP_SOURCES.entries,
 		filter: ['has', 'point_count'],
 		paint: {
-			// A cluster of residences only takes the residence colour; the badge
-			// carries the same meaning by shape.
+			// A cluster takes a marker's hue only when all its works share that
+			// status: teal around works still to be found would call them located.
+			// Residences do not decide it, as their diamond on the rim shows them.
 			'circle-color': [
 				'case',
 				['==', ['get', 'residences'], ['get', 'point_count']],
 				palette.residence,
-				palette.primary
+				['==', ['get', 'searches'], 0],
+				palette.primary,
+				['==', ['+', ['get', 'searches'], ['get', 'residences']], ['get', 'point_count']],
+				palette.searchText,
+				palette.ink
 			],
 			'circle-radius': byZoom(
 				WORLD_CLUSTER_RADII,
@@ -153,7 +170,7 @@ export function installMapContent({
 			) as Maplibre.DataDrivenPropertyValueSpecification<number>,
 			'circle-opacity': 0.85,
 			'circle-stroke-width': 3,
-			'circle-stroke-color': `rgba(${palette.primaryRgb.replace(/\s+/g, ',')},0.25)`
+			'circle-stroke-color': 'rgba(255,255,255,0.75)'
 		}
 	});
 	map.addLayer({
@@ -217,6 +234,21 @@ export function installMapContent({
 		filter: unclustered('residence'),
 		layout: {
 			'icon-image': MARKER_IMAGE_IDS.residence,
+			'icon-allow-overlap': true,
+			'icon-ignore-placement': true
+		}
+	});
+
+	map.addSource(MAP_SOURCES.selected, { type: 'geojson', data: empty() });
+	map.addLayer({
+		id: 'selected-pin',
+		type: 'symbol',
+		source: MAP_SOURCES.selected,
+		layout: {
+			'icon-image': SELECTED_IMAGE_ID,
+			'icon-anchor': 'bottom',
+			// Standing on the marker's top edge, clear of a cluster's count.
+			'icon-offset': [0, -8],
 			'icon-allow-overlap': true,
 			'icon-ignore-placement': true
 		}

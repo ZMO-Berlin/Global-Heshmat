@@ -52,7 +52,7 @@
 	</svg>
 	<div class="collection-inner">
 		<header class="collection-head">
-			<h2>{store.mode === 'list' ? 'Collection index' : 'The collection'}</h2>
+			<h1>{store.mode === 'list' ? 'Collection index' : 'The collection'}</h1>
 			<p class="page-count" role="status">
 				{countLabel(items.length, 'entry', 'entries')} · {countLabel(photoCount, 'photograph')}
 				{#if peopleMatches.length}
@@ -84,11 +84,11 @@
 		</header>
 		<CollectionGlance />
 		{#if peopleMatches.length}<section class="people-results" aria-label="People results">
-				<h3>People</h3>
+				<h2>People</h2>
 				<PeopleList items={peopleMatches} />
 			</section>{/if}
 		{#if !items.length && !peopleMatches.length && !peoplePending}<div class="empty">
-				<h3>No entries match these filters</h3>
+				<h2>No entries match these filters</h2>
 				<p>Try another country, status or search term.</p>
 				<button disabled={!store.ready} onclick={() => store.resetFilters()}>Clear filters</button>
 			</div>{/if}
@@ -118,7 +118,7 @@
 			<p class="photos-intro">Photographs grouped by entry. Open any image to explore its album.</p>
 			{#each items as item (entryKey(item))}
 				<section class="photo-group" aria-label={item.name}>
-					<h3>
+					<h2>
 						<a
 							href={store.entryHref(item, { view: 'gallery' })}
 							data-entry-key={entryKey(item)}
@@ -127,7 +127,7 @@
 						>
 							{entryTitle(item)}
 						</a><span>{countLabel(entryImages(item).length, 'photo')}</span>
-					</h3>
+					</h2>
 					{#if entryImages(item).length}<div class="photo-grid">
 							{#each entryImages(item) as photo (mediaId(photo))}
 								{@const size = imageDimensions(photo.src)}
@@ -189,7 +189,7 @@
 		align-items: center;
 		column-gap: var(--space-4);
 	}
-	.collection-head h2 {
+	.collection-head h1 {
 		grid-area: title;
 	}
 	.page-count {
@@ -202,7 +202,7 @@
 		grid-area: tools;
 		margin-top: var(--space-6);
 	}
-	h2 {
+	h1 {
 		font-family: var(--font-display);
 		font-size: var(--text-4xl);
 		color: var(--color-ink);
@@ -273,15 +273,15 @@
 		padding: var(--space-6) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
-	h3 {
+	h2 {
 		font: var(--weight-semibold) var(--text-2xl) var(--font-display);
 		margin-bottom: var(--space-4);
 	}
-	h3 a {
+	h2 a {
 		color: var(--color-ink);
 		text-underline-offset: 4px;
 	}
-	h3 span {
+	h2 span {
 		display: block;
 		font: var(--text-sm) var(--font-body);
 		color: var(--color-text-secondary);
@@ -336,7 +336,7 @@
 				'tools tools';
 			column-gap: var(--space-3);
 		}
-		.collection-head h2 {
+		.collection-head h1 {
 			font-size: var(--text-2xl);
 		}
 		.page-count {

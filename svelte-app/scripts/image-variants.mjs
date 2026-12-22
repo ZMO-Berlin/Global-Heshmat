@@ -1,1 +1,1 @@
-export { VARIANTS, imageStem, assertUniqueStems } from '../src/lib/media/variants.js';
+export { VARIANTS, imageStem, assertUniqueStems, scaledSize } from '../src/lib/media/variants.js';

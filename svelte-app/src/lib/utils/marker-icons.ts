@@ -42,6 +42,9 @@ export const MARKER_IMAGE_IDS: Record<MarkerKind, string> = {
 	former: 'marker-former'
 };
 
+/** The pin on the entry whose details are open. Drawn over the other markers. */
+export const SELECTED_IMAGE_ID = 'marker-selected';
+
 /** Drawn box in CSS pixels. Generous enough for the diamond's diagonal. */
 export const MARKER_BOX = 24;
 
@@ -118,6 +121,34 @@ export function drawMarker(
 	}
 }
 
+/** The pin's drawn box in CSS pixels; its tip is at the bottom centre. */
+const PIN = { width: 32, height: 42 };
+
+/**
+ * A map pin standing on the point, so that it marks the open entry without
+ * covering the marker, or the cluster count, underneath.
+ */
+function drawPin(ctx: CanvasRenderingContext2D, fill: string, core: string): void {
+	const c = PIN.width / 2;
+	const r = 12.5;
+	ctx.beginPath();
+	ctx.moveTo(c, PIN.height - 2);
+	ctx.bezierCurveTo(c - 3, PIN.height - 13, c - r, c + 9, c - r, c - 0.5);
+	ctx.arc(c, c - 0.5, r, Math.PI, 0);
+	ctx.bezierCurveTo(c + r, c + 9, c + 3, PIN.height - 13, c, PIN.height - 2);
+	ctx.closePath();
+	ctx.lineJoin = 'round';
+	ctx.lineWidth = 4;
+	ctx.strokeStyle = '#ffffff';
+	ctx.stroke();
+	ctx.fillStyle = fill;
+	ctx.fill();
+	ctx.beginPath();
+	ctx.arc(c, c - 0.5, 5, 0, Math.PI * 2);
+	ctx.fillStyle = core;
+	ctx.fill();
+}
+
 /**
  * Render every marker shape and register it with the map under its image id.
  *
@@ -132,20 +163,28 @@ export function registerMarkerIcons(
 		hasImage: (id: string) => boolean;
 		removeImage: (id: string) => void;
 	},
-	colors: Record<MarkerKind, string>,
+	colors: Record<MarkerKind | 'pin' | 'pinCore', string>,
 	pixelRatio = 2
 ): void {
-	for (const kind of Object.keys(MARKER_SPECS) as MarkerKind[]) {
+	const register = (
+		id: string,
+		{ width, height }: { width: number; height: number },
+		draw: (ctx: CanvasRenderingContext2D) => void
+	) => {
 		const canvas = document.createElement('canvas');
-		canvas.width = MARKER_BOX * pixelRatio;
-		canvas.height = MARKER_BOX * pixelRatio;
+		canvas.width = width * pixelRatio;
+		canvas.height = height * pixelRatio;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 		ctx.scale(pixelRatio, pixelRatio);
-		drawMarker(ctx, MARKER_SPECS[kind].shape, colors[kind]);
-
-		const id = MARKER_IMAGE_IDS[kind];
+		draw(ctx);
 		if (map.hasImage(id)) map.removeImage(id);
 		map.addImage(id, ctx.getImageData(0, 0, canvas.width, canvas.height), { pixelRatio });
-	}
+	};
+	const box = { width: MARKER_BOX, height: MARKER_BOX };
+	for (const kind of Object.keys(MARKER_SPECS) as MarkerKind[])
+		register(MARKER_IMAGE_IDS[kind], box, (ctx) =>
+			drawMarker(ctx, MARKER_SPECS[kind].shape, colors[kind])
+		);
+	register(SELECTED_IMAGE_ID, PIN, (ctx) => drawPin(ctx, colors.pin, colors.pinCore));
 }

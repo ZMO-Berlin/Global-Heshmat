@@ -2,12 +2,10 @@
 	import { ImageOff, X } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { entryImages, entryKey, entryTitle } from '#lib/utils/collection.js';
+	import EntryRelated from './EntryRelated.svelte';
 	import EntryTools from './EntryTools.svelte';
 	import EvidencePanel from './EvidencePanel.svelte';
 	import MemoirMentions from './MemoirMentions.svelte';
-	import { relatedPeople as peopleFor } from '#lib/data/people-relations.js';
-	import { trailsOf } from '#lib/data/trail-membership.js';
-	import { resolve } from '$app/paths';
 	import Gallery from './Gallery.svelte';
 	import VideoPlayer from './VideoPlayer.svelte';
 	import { aboutContent as about } from '#lib/data/about.js';
@@ -25,8 +23,6 @@
 	const artwork = $derived(store.selectedArtwork);
 	const residence = $derived(store.selectedResidence);
 	const item = $derived(artwork ?? residence);
-	const relatedPeople = $derived(item ? peopleFor(entryKey(item)) : []);
-	const trails = $derived(item ? trailsOf(item) : []);
 
 	const isSearch = $derived(artwork?.status === 'search');
 	const tagClass = $derived(
@@ -77,7 +73,7 @@
 >
 	{#if item}
 		<div class="entry-header">
-			<h2 dir="auto" tabindex="-1" bind:this={headingEl}>{entryTitle(item)}</h2>
+			<h1 dir="auto" tabindex="-1" bind:this={headingEl}>{entryTitle(item)}</h1>
 			<a
 				class="btn-close"
 				href={store.closeHref}
@@ -188,26 +184,7 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- content is from our own data files, not user input -->
 					<div class="entry-desc" dir="auto">{@html residence.desc}</div>
 				{/if}
-				{#if relatedPeople.length}<section class="related related-people">
-						<h3>People</h3>
-						<ul>
-							{#each relatedPeople as person (person.slug)}<li>
-									<a href={store.personHref(person)}>{person.name}</a>
-								</li>{/each}
-						</ul>
-					</section>{/if}
-				{#if trails.length}<section
-						class="related related-trails"
-						aria-labelledby="entry-trails-heading"
-					>
-						<h3 id="entry-trails-heading">Trails</h3>
-						<p class="trails-intro">A stop on these reading sequences through the collection:</p>
-						<ul>
-							{#each trails as trail (trail.id)}<li>
-									<a href="{resolve('/trails')}#{trail.id}">{trail.title}</a>
-								</li>{/each}
-						</ul>
-					</section>{/if}
+				<EntryRelated {item} />
 				{#key entryKey(item)}<MemoirMentions
 						record={entryKey(item)}
 						subject={artwork ? 'this work or its site' : 'this place'}
@@ -220,30 +197,6 @@
 </aside>
 
 <style>
-	.related {
-		border-top: 1px solid var(--color-border);
-		margin-top: var(--space-5);
-		padding-top: var(--space-4);
-	}
-	.related h3 {
-		font: var(--weight-semibold) var(--text-2xl) var(--font-display);
-	}
-	.trails-intro {
-		margin-bottom: 0;
-		font-size: var(--text-sm);
-		color: var(--color-text-muted);
-	}
-	.related ul {
-		list-style: none;
-		padding: 0;
-	}
-	.related a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--color-primary-text);
-		text-underline-offset: 3px;
-	}
 	.full-title {
 		font-size: var(--text-sm);
 		color: var(--color-text-secondary);
@@ -328,7 +281,7 @@
 
 	/* Editorial accent rule under the title — a small museum-catalogue flourish
 	   that visually anchors the article that follows. */
-	.entry-header h2 {
+	.entry-header h1 {
 		font-family: var(--font-display);
 		font-size: var(--text-3xl);
 		font-weight: var(--weight-semibold);
@@ -340,7 +293,7 @@
 		outline: none;
 	}
 
-	.entry-header h2::after {
+	.entry-header h1::after {
 		content: '';
 		display: block;
 		width: 40px;
@@ -534,9 +487,26 @@
 		font-weight: var(--weight-medium);
 	}
 
-	@media (max-width: 768px) {
-		.entry-detail {
+	/* On phones the entry is a sheet that leaves the place in view above it; the
+	   album page keeps the full height. */
+	@media (max-width: 768px) and (min-height: 501px) {
+		.entry-detail:not(.gallery-view) {
+			--gallery-stage-height: clamp(180px, 28dvh, 260px);
+			top: calc(var(--header-height) + var(--filter-height) + var(--map-peek));
 			width: 100%;
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+			box-shadow: var(--shadow-lg);
+			transform: translateY(100%);
+			overflow: hidden;
+		}
+		.entry-detail.open:not(.gallery-view) {
+			transform: none;
+		}
+		.entry-detail:not(.gallery-view) .entry-header {
+			padding: var(--space-3) var(--space-4);
+		}
+		.entry-detail:not(.gallery-view) .entry-header h1 {
+			font-size: var(--text-2xl);
 		}
 	}
 </style>

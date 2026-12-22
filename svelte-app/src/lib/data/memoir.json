@@ -24,7 +24,8 @@
 		"placesLocated": 117,
 		"queriesByHand": 11,
 		"placesByHand": 2,
-		"corrections": 13
+		"corrections": 3,
+		"correctionsPending": 10
 	},
 	"counts": {
 		"person": 99,

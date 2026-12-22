@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from '@lucide/svelte';
 	import type { ArtworkImage } from '#lib/data/types.js';
 	import MediaCaption from './MediaCaption.svelte';
 	import MediaImage from './MediaImage.svelte';
 	import { imageAlt, mediaId } from '#lib/utils/collection.js';
 	import { trapFocus } from '#lib/utils/focus-trap.js';
 	import { portal } from '#lib/utils/portal.js';
-	import { onMount, onDestroy } from 'svelte';
+	import { imageDimensions, srcSet } from '#lib/utils/image.js';
+	import { fitWithin, zoomScale } from '#lib/utils/zoom.js';
+	import { onMount, onDestroy, tick } from 'svelte';
 
 	let {
 		images,
@@ -26,20 +28,107 @@
 
 	let overlayEl: HTMLDivElement;
 
-	function next() {
-		current = (current + 1) % images.length;
-		onchange?.(current);
+	function show(index: number) {
+		zoomed = undefined;
+		current = index;
+		onchange?.(index);
 	}
-	function prev() {
-		current = (current - 1 + images.length) % images.length;
-		onchange?.(current);
+	const next = () => show((current + 1) % images.length);
+	const prev = () => show((current - 1 + images.length) % images.length);
+
+	// Zoom: the stage becomes a scroll container around an enlarged photograph,
+	// so touch, trackpad and keyboard pan it natively; a mouse can also drag it.
+	const SIZES = '(max-width: 768px) 95vw, 85vw';
+	let stage: HTMLDivElement;
+	/** The enlarged photograph's size in CSS pixels; undefined while it fits the stage. */
+	let zoomed = $state<{ width: number; height: number }>();
+	const dimensions = $derived(imageDimensions(images[current].src, 'full'));
+	/** Where the photograph lies while it fits the stage, in viewport coordinates. */
+	function fitted() {
+		const box = stage.getBoundingClientRect();
+		const size = fitWithin(dimensions, box);
+		return {
+			...size,
+			left: box.left + (box.width - size.width) / 2,
+			top: box.top + (box.height - size.height) / 2
+		};
 	}
+	/** Enlarge around a point of the photograph (fractions of its size), or fit it again. */
+	async function toggleZoom(x = 0.5, y = 0.5) {
+		if (zoomed) {
+			zoomed = undefined;
+			return;
+		}
+		const fit = fitted();
+		const scale = zoomScale(dimensions.width, fit.width);
+		zoomed = { width: fit.width * scale, height: fit.height * scale };
+		await tick();
+		stage.scrollTo(
+			x * zoomed.width - stage.clientWidth / 2,
+			y * zoomed.height - stage.clientHeight / 2
+		);
+		stage.focus({ preventScroll: true });
+	}
+	function handleStageClick(event: MouseEvent) {
+		if (swiped || dragged) return;
+		if (zoomed) return void toggleZoom();
+		const fit = fitted();
+		const x = (event.clientX - fit.left) / fit.width;
+		const y = (event.clientY - fit.top) / fit.height;
+		// Around the photograph the stage looks like the backdrop, so it acts like it.
+		if (x < 0 || x > 1 || y < 0 || y > 1) onclose();
+		else void toggleZoom(x, y);
+	}
+	let drag: { x: number; y: number; left: number; top: number } | null = null;
+	let dragged = false;
+	function handleStageDown(event: PointerEvent) {
+		dragged = false;
+		if (!zoomed || event.pointerType !== 'mouse' || event.button !== 0) return;
+		drag = {
+			x: event.clientX,
+			y: event.clientY,
+			left: stage.scrollLeft,
+			top: stage.scrollTop
+		};
+		stage.setPointerCapture(event.pointerId);
+	}
+	function handleStageMove(event: PointerEvent) {
+		if (!drag) return;
+		const dx = event.clientX - drag.x;
+		const dy = event.clientY - drag.y;
+		if (Math.hypot(dx, dy) > 4) dragged = true;
+		stage.scrollTo(drag.left - dx, drag.top - dy);
+	}
+
+	// The neighbours, so that stepping through an album does not wait. Off when
+	// the visitor asked the browser to save data.
+	$effect(() => {
+		if (!multi) return;
+		const { saveData } =
+			(navigator as Navigator & { connection?: { saveData?: boolean } }).connection ?? {};
+		if (saveData) return;
+		const near = [current + 1, current - 1].map(
+			(index) => images[(index + images.length) % images.length].src
+		);
+		const timer = setTimeout(() => {
+			for (const src of near) {
+				const image = new Image();
+				image.sizes = SIZES;
+				image.srcset = srcSet(src);
+			}
+		}, 500);
+		return () => clearTimeout(timer);
+	});
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
 			e.stopPropagation();
-			onclose();
-		} else if (e.key === 'ArrowRight') next();
+			if (zoomed) zoomed = undefined;
+			else onclose();
+		} else if (zoomed && document.activeElement === stage) {
+			// The arrow keys pan the enlarged photograph.
+		} else if (!multi) return;
+		else if (e.key === 'ArrowRight') next();
 		else if (e.key === 'ArrowLeft') prev();
 	}
 
@@ -56,7 +145,7 @@
 		if (e.pointerType === 'mouse') return;
 		contacts++;
 		swipe =
-			multi && contacts === 1 && !(e.target as Element).closest('.lightbox-thumbs')
+			multi && !zoomed && contacts === 1 && !(e.target as Element).closest('.lightbox-thumbs')
 				? { id: e.pointerId, x: e.clientX, y: e.clientY }
 				: null;
 	}
@@ -115,6 +204,17 @@
 	<button class="lightbox-close" onclick={onclose} aria-label="Close">
 		<X size={22} strokeWidth={2} />
 	</button>
+	<button
+		class="lightbox-close lightbox-zoom"
+		onclick={() => void toggleZoom()}
+		aria-pressed={!!zoomed}
+		aria-label="Zoom in"
+	>
+		{#if zoomed}<ZoomOut size={20} strokeWidth={2} />{:else}<ZoomIn
+				size={20}
+				strokeWidth={2}
+			/>{/if}
+	</button>
 
 	{#if multi}
 		<button class="lightbox-nav lightbox-nav-prev" onclick={prev} aria-label="Previous image">
@@ -125,14 +225,35 @@
 	<div class="lightbox-content">
 		<!-- The lightbox stage is 85vw (95vw on a phone), so a wide or high-DPI
 		     screen gets the 2000px candidate while a phone stays on the 1200px one. -->
-		<div class="lightbox-img">
-			<MediaImage
-				src={images[current].src}
-				alt={imageAlt(images[current], name)}
-				size="full"
-				sizes="(max-width: 768px) 95vw, 85vw"
-				priority
-			/>
+		<!-- Clicking the photograph is a pointer convenience: the zoom button does
+		     the same, and once enlarged the stage takes the focus and scrolls. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			class="lightbox-img"
+			class:zoomed
+			bind:this={stage}
+			tabindex={zoomed ? 0 : -1}
+			role={zoomed ? 'group' : undefined}
+			aria-label={zoomed ? 'Enlarged photograph, scroll to move' : undefined}
+			onclick={handleStageClick}
+			onpointerdown={handleStageDown}
+			onpointermove={handleStageMove}
+			onpointerup={() => (drag = null)}
+			onpointercancel={() => (drag = null)}
+		>
+			<div
+				class="photograph"
+				style:width={zoomed && `${zoomed.width}px`}
+				style:height={zoomed && `${zoomed.height}px`}
+			>
+				<MediaImage
+					src={images[current].src}
+					alt={imageAlt(images[current], name)}
+					size="full"
+					sizes={zoomed ? `${Math.round(zoomed.width)}px` : SIZES}
+					priority
+				/>
+			</div>
 		</div>
 		<!-- In flow under the image, so a short viewport cannot clip the counter;
 		     announced when the image changes. -->
@@ -158,10 +279,7 @@
 					class:active={i === current}
 					aria-label="Show image {i + 1} of {images.length}"
 					aria-current={i === current}
-					onclick={() => {
-						current = i;
-						onchange?.(i);
-					}}
+					onclick={() => show(i)}
 				>
 					<MediaImage src={img.src} alt="" sizes="60px" fit="cover" low />
 				</button>
@@ -191,9 +309,16 @@
 		justify-content: safe center;
 		overflow-y: auto;
 		padding: var(--space-5) 0 var(--space-3);
+		/* What the caption takes under the photograph, with the padding. */
+		--stage-rest: 116px;
 		animation: fadeIn var(--duration-slow) var(--ease-out);
 		/* Horizontal drags reach the swipe handlers instead of panning the page. */
 		touch-action: pan-y pinch-zoom;
+	}
+
+	/* A set also has the counter line and the thumbnail strip. */
+	.lightbox-overlay.has-thumbs {
+		--stage-rest: 206px;
 	}
 
 	.lightbox-close {
@@ -220,6 +345,10 @@
 		backdrop-filter: blur(var(--scrim-blur-strong));
 	}
 
+	.lightbox-zoom {
+		top: 74px;
+	}
+
 	.lightbox-close:hover {
 		opacity: 1;
 		background: rgb(var(--color-on-dark-rgb) / 0.12);
@@ -241,17 +370,34 @@
 
 	.lightbox-img {
 		width: 85vw;
-		height: 65vh;
-		max-width: 85vw;
-		max-height: calc(100dvh - 150px);
+		height: calc(100dvh - var(--stage-rest));
+		min-height: 160px;
+		overflow: hidden;
 		border-radius: var(--radius-sm);
+		cursor: zoom-in;
 		user-select: none;
-		box-shadow: var(--shadow-lightbox-img);
 	}
-
-	/* A set also has the counter line under the image and the thumbnail strip. */
-	.has-thumbs .lightbox-img {
-		max-height: calc(100dvh - 256px);
+	.lightbox-img.zoomed {
+		overflow: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: rgb(var(--color-on-dark-rgb) / 0.4) transparent;
+		cursor: zoom-out;
+		touch-action: pan-x pan-y pinch-zoom;
+	}
+	.photograph {
+		width: 100%;
+		height: 100%;
+	}
+	/* No mat around a photograph shown on the dark backdrop. */
+	.photograph :global(.media) {
+		background: none;
+	}
+	.photograph :global(img) {
+		-webkit-user-drag: none;
+	}
+	.photograph :global(.media-error) {
+		color: var(--color-on-dark);
 	}
 
 	/* width:0 + min-width:100% keeps the stage sized by the image alone, so a
@@ -263,7 +409,7 @@
 		text-align: center;
 		color: rgb(var(--color-on-dark-rgb) / 0.7);
 		font-family: var(--font-body);
-		font-size: 20px;
+		font-size: var(--text-md);
 		font-style: normal;
 		font-weight: normal;
 		line-height: var(--leading-snug);
@@ -381,7 +527,22 @@
 
 	@media (max-width: 768px) {
 		.lightbox-overlay {
-			padding: var(--space-3) 0 var(--space-2);
+			/* The buttons get a row of their own above the photograph. */
+			padding: 64px 0 var(--space-2);
+			--stage-rest: 150px;
+		}
+
+		.lightbox-overlay.has-thumbs {
+			--stage-rest: 232px;
+		}
+
+		.lightbox-close {
+			top: 10px;
+			right: 12px;
+		}
+
+		.lightbox-zoom {
+			right: 64px;
 		}
 
 		.lightbox-nav {
@@ -403,12 +564,6 @@
 
 		.lightbox-img {
 			width: 95vw;
-			max-width: 95vw;
-			max-height: calc(100dvh - 140px);
-		}
-
-		.has-thumbs .lightbox-img {
-			max-height: calc(100dvh - 224px);
 		}
 
 		.lightbox-thumbs {

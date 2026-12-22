@@ -39,7 +39,7 @@
 <div class="research-page">
 	<article class="research-inner memoir" aria-labelledby="memoir-heading">
 		<header class="memoir-head">
-			<h2 id="memoir-heading">Memoir</h2>
+			<h1 id="memoir-heading">Memoir</h1>
 			<p class="book-title">
 				<span lang="ar" dir="rtl">{book.titleAr}</span>
 				<span><cite>{book.title}</cite> · {book.translation} · {book.year}</span>

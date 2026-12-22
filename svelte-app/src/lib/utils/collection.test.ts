@@ -21,6 +21,8 @@ import {
 import { readFilters, writeFilters } from './url-facets';
 import { buildGhostGeoJSON, buildRelocationGeoJSON } from './geojson';
 import manifest from '#lib/data/image-manifest.json';
+import { VARIANTS } from '#lib/media/variants.js';
+import { imageDimensions } from './image';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 
@@ -97,15 +99,14 @@ describe('collection browsing', () => {
 		).toHaveLength(1);
 	});
 	it('all declared media dimensions match the decoded served images', async () => {
-		for (const [stem, variants] of Object.entries(manifest))
-			for (const [variant, dimensions] of Object.entries(variants)) {
-				if (typeof dimensions === 'string') continue; // the content version, v
-				const actual = await sharp(
-					fileURLToPath(new URL(`../../../static/images/${variant}/${stem}.webp`, import.meta.url))
+		for (const stem of Object.keys(manifest))
+			for (const { dir } of VARIANTS) {
+				const { width, height } = await sharp(
+					fileURLToPath(new URL(`../../../static/images/${dir}/${stem}.webp`, import.meta.url))
 				).metadata();
-				expect({ width: actual.width, height: actual.height }, stem).toEqual({
-					width: dimensions.width,
-					height: dimensions.height
+				expect(imageDimensions(`${stem}.jpg`, dir as 'web'), `${dir}/${stem}`).toEqual({
+					width,
+					height
 				});
 			}
 	});

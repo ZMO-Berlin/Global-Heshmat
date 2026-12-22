@@ -89,11 +89,13 @@
 	--filter-height: 60px;
 	--footer-height: 48px;
 	--detail-width: 460px;
+	--map-peek: 34dvh; /* the map left above an entry's sheet on phones */
 	--prose-width: 62ch; /* readable measure for long-form text */
 
 	/* ───── Typography ───── */
-	--font-display: 'Cormorant Garamond Variable', 'Georgia', serif;
-	--font-body: 'Outfit Variable', system-ui, -apple-system, sans-serif;
+	--font-display: 'Cormorant Garamond Variable', 'Noto Naskh Arabic Variable', 'Georgia', serif;
+	--font-body:
+		'Outfit Variable', 'Noto Naskh Arabic Variable', system-ui, -apple-system, sans-serif;
 
 	/* Type scale
 	   base (14) = UI chrome: filter bar, meta tags, captions, small buttons
@@ -214,6 +216,12 @@
 @media (max-width: 1023px) {
 	:root {
 		--footer-height: 60px;
+	}
+}
+/* A small screen held sideways has no height for a sheet: the entry stays a panel. */
+@media (max-width: 768px) and (max-height: 500px) {
+	:root {
+		--detail-width: 55vw;
 	}
 }
 /* Phones held sideways: every bar slims so the page keeps over 60% of the

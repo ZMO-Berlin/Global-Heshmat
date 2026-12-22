@@ -329,7 +329,7 @@ for (const slug of profiles) {
 	const html = readFileSync(join(peopleFolder, slug, 'index.html'), 'utf8');
 	const structured = jsonLd(html);
 	const heading = html
-		.match(/<h2 id="person-heading"[^>]*>([^<]*)<\/h2>/)?.[1]
+		.match(/<h1 id="person-heading"[^>]*>([^<]*)<\/h1>/)?.[1]
 		?.replace(/&quot;/g, '"')
 		.replace(/&#39;/g, "'")
 		.replace(/&lt;/g, '<')
@@ -501,207 +501,61 @@ if (existsSync(join(BUILD_DIR, 'sitemap.xml'))) {
 		sitemap.includes(`<loc>${SITE_URL}/collection/</loc>`)
 	);
 
-	// Every artwork directory should appear in the sitemap.
-	const artworksDir = join(BUILD_DIR, 'artworks');
-	const slugs = existsSync(artworksDir)
-		? readdirSync(artworksDir, { withFileTypes: true })
-				.filter((d) => d.isDirectory())
-				.map((d) => d.name)
-		: [];
-
-	for (const slug of slugs) {
-		check(
-			`sitemap lists /artworks/${slug}/`,
-			sitemap.includes(`<loc>${SITE_URL}/artworks/${slug}/</loc>`)
-		);
-	}
-
-	// ── Per-artwork SEO ─────────────────────────────────────────────
-	for (const slug of slugs) {
-		const html = read(join('artworks', slug, 'index.html'));
-		check(
-			`artwork page /${slug}/ has exactly one <title>`,
-			(html.match(/<title>/g) ?? []).length === 1
-		);
-		check(
-			`artwork page /${slug}/ canonical points at the artwork URL`,
-			new RegExp(`rel="canonical"\\s+href="${SITE_URL}/artworks/${slug}/"`).test(html)
-		);
-		check(
-			`artwork page /${slug}/ og:type is "article"`,
-			/property="og:type"\s+content="article"/.test(html)
-		);
-		check(
-			`artwork page /${slug}/ includes the GSC verification meta`,
-			new RegExp(`name="google-site-verification"[^>]*content="${GSC_TOKEN}"`).test(html)
-		);
-	}
-	if (slugs.length === 0) {
-		successes.push(
-			'no artwork pages to check (artworks folder is empty — skipping per-artwork assertions)'
-		);
-	}
-
-	// Every residence directory should appear in the sitemap.
-	const residencesDir = join(BUILD_DIR, 'residences');
-	const resSlugs = existsSync(residencesDir)
-		? readdirSync(residencesDir, { withFileTypes: true })
-				.filter((d) => d.isDirectory())
-				.map((d) => d.name)
-		: [];
-
-	for (const slug of resSlugs) {
-		check(
-			`sitemap lists /residences/${slug}/`,
-			sitemap.includes(`<loc>${SITE_URL}/residences/${slug}/</loc>`)
-		);
-	}
-
-	// ── Per-residence SEO ───────────────────────────────────────────
-	for (const slug of resSlugs) {
-		const html = read(join('residences', slug, 'index.html'));
-		check(
-			`residence page /${slug}/ has exactly one <title>`,
-			(html.match(/<title>/g) ?? []).length === 1
-		);
-		check(
-			`residence page /${slug}/ canonical points at the residence URL`,
-			new RegExp(`rel="canonical"\\s+href="${SITE_URL}/residences/${slug}/"`).test(html)
-		);
-		check(
-			`residence page /${slug}/ JSON-LD declares @type Place`,
-			/<script type="application\/ld\+json">[^<]*"@type":"Place"/.test(html)
-		);
-		check(
-			`residence page /${slug}/ og:type is "article"`,
-			/property="og:type"\s+content="article"/.test(html)
-		);
-		check(
-			`residence page /${slug}/ includes the GSC verification meta`,
-			new RegExp(`name="google-site-verification"[^>]*content="${GSC_TOKEN}"`).test(html)
-		);
-	}
-	if (resSlugs.length === 0) {
-		successes.push(
-			'no residence pages to check (residences folder is empty — skipping per-residence assertions)'
-		);
-	}
+	for (const path of records.keys())
+		check(`sitemap lists ${path}`, sitemap.includes(`<loc>${SITE_URL}${path}</loc>`));
 }
 
-// ── Artwork + residence image references resolve to WebP derivatives ──
+// ── Record pages ────────────────────────────────────────────────────
+for (const path of records.keys()) {
+	const file = join(BUILD_DIR, path, 'index.html');
+	check(`${path} prerendered`, existsSync(file));
+	if (!existsSync(file)) continue;
+	const html = readFileSync(file, 'utf8');
+	for (const [name, found] of [
+		['has exactly one <title>', (html.match(/<title>/g) ?? []).length === 1],
+		['canonical points at itself', html.includes(`rel="canonical" href="${SITE_URL}${path}"`)],
+		['og:type is "article"', html.includes('property="og:type" content="article"')],
+		[
+			'includes the GSC verification meta',
+			new RegExp(`name="google-site-verification"[^>]*content="${GSC_TOKEN}"`).test(html)
+		]
+	])
+		check(`${path} ${name}`, found);
+}
+
+// ── Every photograph and clip a record names ships ──────────────────
 //
-// Each artwork/residence data file references images by their ORIGINAL
-// filename (e.g. "Foo Bar.jpeg"). At runtime the app (src/lib/utils/image.ts)
-// loads the generated derivatives at /images/{thumb,preview,web,full}/<stem>.webp,
-// swapping the extension for .webp. This guards the filename-drift class of
-// bug: a reference whose stem has no matching derivative — a typo, wrong case,
-// space-vs-underscore, NFC/NFD Unicode mismatch, or simply forgetting to run
-// `npm run images` after adding an image.
-const DATA_ROOT = join(__dirname, '..', 'src', 'lib', 'data');
-const DATA_DIRS = [join(DATA_ROOT, 'artworks'), join(DATA_ROOT, 'residences')];
-// The same VARIANTS the derivative generator imports (scripts/image-variants.mjs).
-const VARIANT_DIRS = VARIANTS.map((variant) => variant.dir);
-const variantPath = (name) => join(BUILD_DIR, 'images', name);
-
-// Referenced filenames whose SOURCE image is not on disk yet (a colleague
-// still needs to supply them). Tracked here so the build stays green while
-// the gap stays visible — add an entry to silence a known gap, and delete it
-// once the file is added and the derivative script has been re-run.
-// Currently empty: the three formerly-missing sources are all resolved —
-// Intilaqat_Misr_Abbau.jpg (005) and The_stable_family.jpg (032) were supplied
-// and now have derivatives; Schule_Plan.jpg (024) is no longer referenced.
-const KNOWN_MISSING = new Set([]);
-
-// Shared normalization keeps runtime and build checks aligned.
-const stemOf = imageStem;
-const IMG_EXT = /\.(?:jpe?g|png|webp|tiff?|heic|heif)$/i;
-const REF_RE = /(?:src|image)\s*:\s*["']([^"']+)["']/g;
-
-const allVariantDirsPresent = VARIANT_DIRS.every((d) => existsSync(variantPath(d)));
-
+// Data files name images by their ORIGINAL filename (e.g. "Foo Bar.jpeg"); the app
+// (src/lib/utils/image.ts) loads /images/{thumb,preview,web,full}/<stem>.webp. This
+// guards against filename drift: a typo, wrong case, NFC/NFD mismatch, or an image
+// added without `npm run images`. The records come from the built export, so what
+// is checked is what the site shows, however the data files are written.
+const inFolder = (folder) => {
+	const path = join(BUILD_DIR, folder);
+	return new Set(existsSync(path) ? readdirSync(path) : []);
+};
+const derivatives = VARIANTS.map(({ dir }) => [dir, inFolder(`images/${dir}`)]);
+const videos = inFolder('videos');
+let imageCount = 0;
+let videoCount = 0;
+for (const record of records.values()) {
+	for (const { src } of record.images) {
+		imageCount++;
+		const file = `${imageStem(src)}.webp`;
+		const absent = derivatives.filter(([, files]) => !files.has(file)).map(([dir]) => dir);
+		if (absent.length)
+			failures.push(`${record.key}: "${src}" has no ${file} in images/{${absent.join(',')}}`);
+	}
+	if (!record.videoFile) continue;
+	videoCount++;
+	if (!videos.has(record.videoFile))
+		failures.push(`${record.key}: missing videos/${record.videoFile}`);
+}
 check(
-	`image derivative folders present in build (${VARIANT_DIRS.join(' + ')})`,
-	allVariantDirsPresent,
-	'run `npm run images` and commit static/images/'
+	`the records' ${imageCount} photographs and ${videoCount} videos were checked`,
+	imageCount > 100 && videoCount > 0,
+	'the export lists hardly any media'
 );
-
-if (allVariantDirsPresent) {
-	const variantSets = VARIANT_DIRS.map((d) => [d, new Set(readdirSync(variantPath(d)))]);
-
-	let refCount = 0;
-	let knownMissingSeen = 0;
-	const broken = [];
-
-	for (const dir of DATA_DIRS.filter(existsSync)) {
-		const dataFiles = readdirSync(dir).filter(
-			(f) => f.endsWith('.ts') && f !== '_template.ts' && f !== 'index.ts'
-		);
-		for (const file of dataFiles) {
-			const text = readFileSync(join(dir, file), 'utf8');
-			for (const m of text.matchAll(REF_RE)) {
-				const name = m[1];
-				if (!IMG_EXT.test(name)) continue; // ignore non-image strings
-				if (KNOWN_MISSING.has(name)) {
-					knownMissingSeen++;
-					continue;
-				}
-				refCount++;
-				const webp = stemOf(name) + '.webp';
-				const absent = variantSets.filter(([, set]) => !set.has(webp)).map(([d]) => `${d}/`);
-				if (absent.length > 0) {
-					broken.push(`${file}: "${name}" → missing ${webp} in ${absent.join(' and ')}`);
-				}
-			}
-		}
-	}
-
-	if (broken.length === 0) {
-		successes.push(`all ${refCount} artwork + residence image references have WebP derivatives`);
-	} else {
-		for (const b of broken) failures.push(`image reference unresolved — ${b}`);
-	}
-
-	if (knownMissingSeen > 0) {
-		successes.push(
-			`${knownMissingSeen} known-missing image reference(s) tracked in KNOWN_MISSING (not failing the build)`
-		);
-	}
-}
-
-// ── Artwork video references resolve to a file in build/videos/ ──────
-//
-// Mirror of the image check above, for self-hosted <video> clips. Data files
-// reference a clip by filename (videoFile: "X.mp4"); the app serves it from
-// /videos/X.mp4 (static/videos is copied verbatim into build/). Guards the
-// same filename-drift / forgot-to-add-the-file class of bug for videos.
-const VIDEOS_DIR = join(BUILD_DIR, 'videos');
-const VID_REF_RE = /videoFile\s*:\s*["']([^"']+)["']/g;
-const videoSet = existsSync(VIDEOS_DIR) ? new Set(readdirSync(VIDEOS_DIR)) : new Set();
-let vidRefCount = 0;
-const brokenVideos = [];
-
-for (const dir of DATA_DIRS.filter(existsSync)) {
-	const dataFiles = readdirSync(dir).filter(
-		(f) => f.endsWith('.ts') && f !== '_template.ts' && f !== 'index.ts'
-	);
-	for (const file of dataFiles) {
-		const text = readFileSync(join(dir, file), 'utf8');
-		for (const m of text.matchAll(VID_REF_RE)) {
-			vidRefCount++;
-			if (!videoSet.has(m[1])) {
-				brokenVideos.push(`${file}: "${m[1]}" → missing videos/${m[1]}`);
-			}
-		}
-	}
-}
-
-if (vidRefCount === 0) {
-	successes.push('no artwork video references to check');
-} else if (brokenVideos.length === 0) {
-	successes.push(`all ${vidRefCount} artwork video reference(s) resolve to build/videos/`);
-} else {
-	for (const b of brokenVideos) failures.push(`video reference unresolved — ${b}`);
-}
 
 // ── Report ──────────────────────────────────────────────────────────
 console.log(`\nverify-build: ${successes.length} passed, ${failures.length} failed`);

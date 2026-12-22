@@ -34,7 +34,7 @@ RECORDS = TARGET.with_name("memoir-records.json")
 OVERRIDES = OUT / "overrides.json"
 YEAR = re.compile(r"^(\d{4})")
 # What an editor can set for one entity in overrides.json; "note" says why, for the next editor.
-OVERRIDE_FIELDS = {"name", "nameAr", "description", "lat", "lng", "places", "drop", "keep", "merge", "note"}
+OVERRIDE_FIELDS = {"name", "nameAr", "description", "lat", "lng", "places", "drop", "keep", "merge", "pending", "note"}
 
 
 class OverrideError(ValueError):
@@ -57,6 +57,8 @@ def check_overrides(overrides: dict, by_key: dict) -> None:
         unknown = set(fields) - OVERRIDE_FIELDS
         if unknown:
             raise OverrideError(f"overrides.json: {name!r} has unknown fields {sorted(unknown)}")
+        if not isinstance(fields.get("pending", False), bool):
+            raise OverrideError(f"overrides.json: {name!r} needs pending as true or false")
         if ("lat" in fields) != ("lng" in fields):
             raise OverrideError(f"overrides.json: {name!r} needs both lat and lng")
         if "lat" in fields and by_key[name]["type"] != "place":
@@ -77,6 +79,12 @@ def check_overrides(overrides: dict, by_key: dict) -> None:
         # "drop": false is no drop; only a reason (or true) drops.
         if fields.get("drop") and (fields.get("keep") or "merge" in fields):
             raise OverrideError(f"overrides.json: {name!r} cannot be dropped and also kept or merged")
+
+
+def correction_counts(overrides: dict) -> tuple[int, int]:
+    """How many corrections an editor made or confirmed, and how many still await one (`pending`)."""
+    pending = sum(1 for fields in overrides.values() if fields.get("pending"))
+    return len(overrides) - pending, pending
 
 
 def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> tuple[list[dict], dict, int]:
@@ -198,6 +206,7 @@ def build(inputs: dict) -> tuple[dict, dict]:
         items.append(item)
 
     counts = Counter(e["type"] for e in kept)
+    confirmed, pending = correction_counts(inputs["overrides"])
     data = {
         "book": {
             "title": "Tajārubī fī al-fann wa-al-ḥayāh",
@@ -224,7 +233,8 @@ def build(inputs: dict) -> tuple[dict, dict]:
             "placesLocated": sum(1 for i in items if "lat" in i),
             "queriesByHand": sum(1 for g in geocoding.values() if g.get("queryByHand")),
             "placesByHand": placed,
-            "corrections": len(inputs["overrides"]),
+            "corrections": confirmed,
+            "correctionsPending": pending,
         },
         "counts": {t: counts[t] for t in TYPE_ORDER},
         "entities": items,
@@ -296,7 +306,8 @@ def main() -> None:
         sys.exit(str(error))
     TARGET.write_text(memoir_json(data), encoding="utf-8", newline="\n")
     print(
-        f"{len(data['entities'])} entities ({dict(data['counts'])}), {data['method']['corrections']} corrected by hand"
+        f"{len(data['entities'])} entities ({dict(data['counts'])}), {data['method']['corrections']} corrected by an editor,"
+        f" {data['method']['correctionsPending']} corrections to confirm"
         f" -> {TARGET.relative_to(HERE.parent.parent)}"
     )
     records = records_index(data)

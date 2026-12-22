@@ -107,7 +107,7 @@ test('search includes residences and descriptions and exposes all results', asyn
 	await search.press('ArrowDown');
 	await search.press('Enter');
 	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
-	await expect(page.locator('.entry-detail h2')).toBeFocused();
+	await expect(page.locator('.entry-detail h1')).toBeFocused();
 	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${haude.images.length}`);
 });
 test('album returns to the same gallery scroll and focus', async ({ page }) => {
@@ -350,7 +350,7 @@ test('same numeric artwork and residence ids reset the album and focus', async (
 	await search.fill(haude.name);
 	await search.press('ArrowDown');
 	await search.press('Enter');
-	await expect(page.locator('.entry-detail h2')).toBeFocused();
+	await expect(page.locator('.entry-detail h1')).toBeFocused();
 	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${haude.images.length}`);
 	const commaImage = page.locator('.gallery-thumb img').filter({ visible: true }).nth(1);
 	await commaImage.scrollIntoViewIfNeeded();
@@ -379,18 +379,27 @@ test('leaving the map closes Browse, so Escape closes the open entry', async ({ 
 	await expect(browse).toHaveAttribute('aria-expanded', 'true');
 	await page.getByRole('link', { name: 'Gallery view', exact: true }).click();
 	await page.locator('[data-entry-key="artwork:3"]').click();
-	await expect(page.locator('.entry-detail h2')).toHaveText(museumRecord.name);
+	await expect(page.locator('.entry-detail h1')).toHaveText(museumRecord.name);
 	await page.keyboard.press('Escape');
 	await expect(page.locator('.entry-detail')).toHaveCount(0);
 	await page.getByRole('link', { name: 'Map view', exact: true }).click();
 	await expect(browse).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the page heading is named by its title, and List is current on the phone tab bar', async ({
+test('each page is headed by its own title, and List is current on the phone tab bar', async ({
 	page
 }) => {
-	await page.goto('/collection/?mode=list');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/^Global\sHeshmat/);
+	for (const [path, title] of [
+		['/', /^Global\sHeshmat/],
+		['/trails/', 'Trails'],
+		[museum, museumRecord.name],
+		['/collection/?mode=list', 'Collection index']
+	] as const) {
+		await page.goto(path);
+		const heading = page.getByRole('heading', { level: 1 });
+		await expect(heading).toHaveCount(1);
+		await expect(heading).toHaveAccessibleName(title);
+	}
 	const nav = page.getByRole('navigation', { name: 'Main' });
 	// Desktop: the List pill is the current page, Gallery is not.
 	await expect(nav.getByRole('link', { name: 'List view', exact: true })).toHaveAttribute(

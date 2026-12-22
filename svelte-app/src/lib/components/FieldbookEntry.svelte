@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CloudCheck, CloudDownload } from '@lucide/svelte';
-	import { entryTitle, type Entry } from '#lib/utils/collection.js';
+	import { entryKey, entryTitle, type Entry } from '#lib/utils/collection.js';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import TrailThumb from './TrailThumb.svelte';
 	let {
@@ -12,7 +12,7 @@
 	const browse = getBrowseStore();
 </script>
 
-<li class="entry">
+<li class="entry" data-key={entryKey(item)}>
 	<TrailThumb {item} sizes="88px" />
 	<div class="text">
 		<a href={browse.entryHref(item, { view: 'gallery' })} dir="auto">{entryTitle(item)}</a>

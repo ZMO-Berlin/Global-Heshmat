@@ -16,3 +16,26 @@ export function assertUniqueStems(files) {
 		seen.set(key, file);
 	}
 }
+
+/** @typedef {[width: number, height: number]} Size */
+/**
+ * One image in src/lib/data/image-manifest.json. Every page downloads that file,
+ * so it holds the full variant's size only; the smaller ones follow from it.
+ * @typedef {object} ManifestEntry
+ * @property {string} v hash of the variants' content, the ?v= of their URLs
+ * @property {Size} size of the full variant
+ * @property {number} saved bytes an offline album takes for it (thumb and web)
+ * @property {Record<string, Size>} [exact] variants a pixel off the calculated size
+ */
+/**
+ * A smaller variant's size, calculated from the full one. The encoder rounds from
+ * the original instead, so now and then a side differs by a pixel: see `exact`.
+ * @param {Size} full
+ * @param {string} dir
+ * @returns {Size}
+ */
+export function scaledSize([width, height], dir) {
+	const limit = VARIANTS.find((variant) => variant.dir === dir)?.size ?? 0;
+	const scale = Math.min(1, limit / Math.max(width, height));
+	return [Math.round(width * scale), Math.round(height * scale)];
+}

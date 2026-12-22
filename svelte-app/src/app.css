@@ -1,5 +1,18 @@
 @import './tokens.css';
 
+/* Arabic titles, names and passages. Listed in both font stacks after the Latin
+   face, and limited to the Arabic blocks, so the 94 KB file is only requested on
+   a page that shows Arabic. */
+@font-face {
+	font-family: 'Noto Naskh Arabic Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400 700;
+	src: url('../node_modules/@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-arabic-wght-normal.woff2')
+		format('woff2-variations');
+	unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 /* ═══════════════════════════════════════════
    Global Reset & Base
    ═══════════════════════════════════════════ */
@@ -121,6 +134,12 @@ body {
 	transform: rotate(180deg);
 }
 
+/* Naskh letters read smaller than Outfit at the same size and need more room
+   above and below. */
+[lang='ar'] {
+	line-height: var(--leading-prose);
+}
+
 @keyframes fadeIn {
 	from {
 		opacity: 0;
@@ -181,11 +200,11 @@ body {
 	margin: auto;
 	padding: var(--space-7);
 }
-.research-inner h2 {
+.research-inner h1 {
 	font: var(--weight-semibold) var(--text-4xl) var(--font-display);
 	margin-block: var(--space-4);
 }
-.research-inner h3 {
+.research-inner h2 {
 	font: var(--weight-semibold) var(--text-2xl) var(--font-display);
 }
 .research-inner p {

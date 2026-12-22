@@ -25,8 +25,13 @@ const version = __BUILD_ID__;
 const documents = entryCacheName(version);
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
 cleanupOutdatedCaches();
-void self.skipWaiting();
+// A new build waits until a page asks for it (src/lib/offline/register.ts), so
+// it never removes the files of a page that is being read.
 clientsClaim();
+self.addEventListener('message', (event) => {
+	if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
+	else if (event.data?.type === 'GET_VERSION') event.ports[0]?.postMessage(version);
+});
 
 /**
  * A saved album's images are keyed by content and survive a deployment; only
@@ -57,6 +62,11 @@ async function refreshSavedDocuments() {
 		})
 	);
 }
+// While installing, so that taking over is quick; again on activation, for an
+// album saved in between (pages already fetched are skipped).
+self.addEventListener('install', (event) => {
+	event.waitUntil(refreshSavedDocuments().catch(() => {}));
+});
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		refreshSavedDocuments()
@@ -150,7 +160,7 @@ registerRoute(
 	new CacheFirst({
 		cacheName: 'carto-map-assets-v1',
 		plugins: [
-			new CacheableResponsePlugin({ statuses: [0, 200] }),
+			new CacheableResponsePlugin({ statuses: [200] }),
 			new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: 30 * 86400 })
 		]
 	})

@@ -37,7 +37,7 @@ test('ordinary card navigation before activation saves a canonical offline docum
 	await documentSaved(page, museum);
 	await context.setOffline(true);
 	await page.goto(museum);
-	await expect(page.locator('.entry-detail h2')).toHaveText(museumRecord.name);
+	await expect(page.locator('.entry-detail h1')).toHaveText(museumRecord.name);
 	await expect(page.getByRole('button', { name: 'View image full screen' })).toBeEnabled();
 	await page.reload();
 	await expect(page.locator('.gallery-counter')).toHaveText(`1 / ${museumRecord.images.length}`);
@@ -162,7 +162,10 @@ test('citation export, comparison and fieldbook persist without fabricating meta
 		)
 		.toBe(true);
 	await page.getByRole('button', { name: 'Add to fieldbook', exact: true }).click();
-	await page.getByRole('link', { name: 'Open fieldbook' }).click();
+	await page
+		.getByRole('region', { name: 'Research tools' })
+		.getByRole('link', { name: 'Open fieldbook' })
+		.click();
 	await expect(page.locator('.fieldbook-list li')).toHaveCount(1);
 	await page.reload();
 	await expect(page.locator('.fieldbook-list li')).toHaveCount(1);
@@ -337,7 +340,7 @@ test('healthy local map supports marker selection and preserves a panned camera 
 		.toBe(true);
 	await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
 	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
-	await expect(page.locator('.entry-detail h2')).toContainText(haude.name);
+	await expect(page.locator('.entry-detail h1')).toContainText(haude.name);
 	await page.getByRole('link', { name: 'Back to collection', exact: true }).click();
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 	await page.mouse.down();

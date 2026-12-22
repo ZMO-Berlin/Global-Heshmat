@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { introductions } from '#lib/data/introductions.js';
 	import { resolve } from '$app/paths';
 	import { countLabel } from '#lib/utils/text.js';
 	import MediaImage from '#lib/components/MediaImage.svelte';
@@ -24,17 +25,12 @@
 <div class="missing-page">
 	<div class="missing-inner">
 		<header>
-			<h2>Works still to be found</h2>
+			<h1>Works still to be found</h1>
 			<p class="intro">
-				The current locations of {total} entries remain unconfirmed. These photographs and records are
-				starting points for further research. A marker on the map indicates a recorded place, not a confirmed
-				present-day location.
+				The current locations of {total} entries remain unconfirmed. {introductions.missing.status}
 			</p>
 			<p class="intro">
-				Every lead helps. Research for this collection has already brought works back to light, such
-				as two porcelain figures Heshmat designed for Rosenthal, found in the Porzellanikon
-				collection in Selb in 2025. If you recognise a work below, or if your museum, archive or
-				collection holds works or documents by Heshmat, please write to
+				{introductions.missing.appeal}
 				<a
 					href={mailtoHref(
 						aboutContent.contactEmail,
@@ -76,7 +72,7 @@
 					{:else}<p class="no-image">No photograph available in this entry.</p>{/if}
 				</div>
 				<div class="record">
-					<h3 dir="auto">{entryTitle(artwork)}</h3>
+					<h2 dir="auto">{entryTitle(artwork)}</h2>
 					<p class="place" dir="auto">Recorded place: {artwork.city}, {artwork.country}</p>
 					<p class="uncertain">Current location unconfirmed</p>
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- repository-owned editorial text -->
@@ -97,7 +93,7 @@
 						</a>
 					</div>
 					<div class="contribute">
-						<h4>Do you have information?</h4>
+						<h3>Do you have information?</h3>
 						<p>
 							A place, a dated photograph, a document or a reference could help. Please include when
 							and where it was recorded and the source.
@@ -131,7 +127,7 @@
 		margin: auto;
 		padding: var(--space-6) var(--space-7);
 	}
-	h2 {
+	h1 {
 		font: var(--weight-semibold) var(--text-4xl) var(--font-display);
 		color: var(--color-ink);
 	}
@@ -169,7 +165,7 @@
 		background: var(--color-surface-image);
 		color: var(--color-text-secondary);
 	}
-	h3 {
+	h2 {
 		font: var(--weight-semibold) var(--text-3xl) var(--font-display);
 		color: var(--color-ink);
 		overflow-wrap: anywhere;
@@ -225,7 +221,7 @@
 		padding-top: var(--space-4);
 		border-top: 1px solid var(--color-border);
 	}
-	h4 {
+	h3 {
 		margin-bottom: var(--space-2);
 	}
 	@media (max-width: 768px) {
@@ -236,7 +232,7 @@
 			grid-template-columns: 1fr;
 			gap: var(--space-4);
 		}
-		h2 {
+		h1 {
 			font-size: var(--text-3xl);
 		}
 		.document a {

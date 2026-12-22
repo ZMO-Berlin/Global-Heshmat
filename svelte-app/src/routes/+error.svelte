@@ -4,8 +4,8 @@
 	import { resolve } from '$app/paths';
 
 	/**
-	 * The heading is an h2 like every page title: the Header wordmark is the
-	 * document's one h1.
+	 * The heading is the page's h1, like every page title (the Header wordmark is
+	 * a heading on the map only).
 	 *
 	 * Rendered in place of the page content when a route errors — in practice
 	 * almost always a 404 from adapter-static's 404.html fallback, e.g. a stale
@@ -28,7 +28,7 @@
 	<div class="error-card" role="alert">
 		<Compass size={36} strokeWidth={1.5} aria-hidden="true" />
 		<p class="error-status">Error {page.status}</p>
-		<h2>{heading}</h2>
+		<h1>{heading}</h1>
 		<p class="error-body">
 			{#if isNotFound}
 				The address <code>{page.url.pathname}</code> doesn't match any artwork, place of residence or
@@ -82,7 +82,7 @@
 		color: var(--color-text-muted);
 		margin-top: var(--space-3);
 	}
-	.error-card h2 {
+	.error-card h1 {
 		font-family: var(--font-display);
 		font-size: var(--text-3xl);
 		font-weight: var(--weight-semibold);

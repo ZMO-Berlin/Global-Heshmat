@@ -28,7 +28,7 @@
 </script>
 
 <section id="unrecorded" aria-labelledby="unrecorded-heading">
-	<h3 id="unrecorded-heading">Not yet in the collection</h3>
+	<h2 id="unrecorded-heading">Not yet in the collection</h2>
 	<p>
 		The book names {countLabel(works.length, 'work')} that this collection has no record of. They are
 		leads for the search for <a href={resolve('/missing')}>Heshmat’s missing works</a>. Some may be

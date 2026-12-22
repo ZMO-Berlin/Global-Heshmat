@@ -6,9 +6,7 @@ The rule for ordering new views: **those whose data is already published come fi
 
 Progress is tracked in the [milestones](https://github.com/ZMO-Berlin/Global-Heshmat/milestones). Update this file when the order changes or a section is finished.
 
-## 1. Fixes from the December audit
-
-Twelve issues from the audit of 6 December 2026, each one or a few commits: [#140](https://github.com/ZMO-Berlin/Global-Heshmat/issues/140) to [#151](https://github.com/ZMO-Berlin/Global-Heshmat/issues/151). They cover the map, the Memoir pipeline and passages, offline actions, accessibility, CI checks, structured data and housekeeping.
+## 1. Content corrections
 
 One editorial item remains open from the November review:
 
@@ -20,13 +18,13 @@ One editorial item remains open from the November review:
 
 The data for these views is in `svelte-app/docs/autobiography/extraction/` but not yet in what the site loads. Hand corrections now survive a rebuild ([#122](https://github.com/ZMO-Berlin/Global-Heshmat/issues/122)), so the pipeline is safe to re-run.
 
-| Order | Issue                                                           | What                                                                                                           |
-| ----- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 1     | [#123](https://github.com/ZMO-Berlin/Global-Heshmat/issues/123) | Record the rights and review decisions (follows [#80](https://github.com/ZMO-Berlin/Global-Heshmat/issues/80)) |
-| 2     | [#119](https://github.com/ZMO-Berlin/Global-Heshmat/issues/119) | The memoir in reading order (chapter strip)                                                                    |
-| 3     | [#121](https://github.com/ZMO-Berlin/Global-Heshmat/issues/121) | Chronology of residences, exhibitions and works                                                                |
+| Order | Issue                                                           | What                                                                                                          |
+| ----- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1     | [#123](https://github.com/ZMO-Berlin/Global-Heshmat/issues/123) | Record the remaining review decisions (follows [#80](https://github.com/ZMO-Berlin/Global-Heshmat/issues/80)) |
+| 2     | [#119](https://github.com/ZMO-Berlin/Global-Heshmat/issues/119) | The memoir in reading order (chapter strip)                                                                   |
+| 3     | [#121](https://github.com/ZMO-Berlin/Global-Heshmat/issues/121) | Chronology of residences, exhibitions and works                                                               |
 
-#123 is a decision, not code, and #119 depends on its answer about ranking people.
+#123 is a decision, not code. Publishing the transcribed passages was approved on 21 December 2026; the descriptions, the order of people and the review remain to be decided, and #119 depends on the answer about ranking people. Ten exhibition places are marked `pending` in `overrides.json` until an editor confirms them.
 
 ## 3. Views that need new editorial data
 
@@ -39,6 +37,16 @@ Each starts with an optional field that editors fill from documented evidence. N
 | [#126](https://github.com/ZMO-Berlin/Global-Heshmat/issues/126) | Dates and credits of photographs | A photo chronology, per-image rights       |
 
 ## Shipped
+
+From the review of 21 December 2026:
+
+- **Map**: a selected place is highlighted and stays clear of the detail panel; on phones the entry opens as a sheet under the map; clusters no longer take the colour of located works.
+- **Reading**: an update of the site no longer reloads the page under the reader; page titles are the main headings; fieldbook actions confirm what they did, keep the focus and can be undone.
+- **Appearance**: a lightbox without mats and with zoom, an Arabic typeface, a shorter collection overview on phones.
+- **Weight**: a smaller image manifest on every page. Splitting the record texts out of the shared script would save about 8 KB of some 102 KB more, but search would then wait for them; left as it is.
+- **Tests**: coverage thresholds, and tests for the offline client, updates, the fieldbook, the map layers and page metadata.
+
+From the audit of 6 December 2026, [#140](https://github.com/ZMO-Berlin/Global-Heshmat/issues/140) to [#151](https://github.com/ZMO-Berlin/Global-Heshmat/issues/151): the map, the Memoir pipeline and passages, offline actions, accessibility, CI checks, structured data and housekeeping. Also the exhibition itinerary by decade ([#120](https://github.com/ZMO-Berlin/Global-Heshmat/issues/120)).
 
 From the November review, closed between 1 and 2 December 2026:
 

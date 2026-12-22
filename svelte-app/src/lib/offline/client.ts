@@ -10,7 +10,7 @@ import {
 	type AlbumRecord
 } from './keys';
 import { entryImages, entryKey, entryPath, type Entry } from '#lib/utils/collection.js';
-import { imageDimensions, thumbUrl, webUrl } from '#lib/utils/image.js';
+import { savedImageBytes, thumbUrl, webUrl } from '#lib/utils/image.js';
 
 export const offlineSupported = () =>
 	typeof window !== 'undefined' && 'serviceWorker' in navigator && 'caches' in window;
@@ -20,11 +20,7 @@ export function albumAssets(entry: Entry): string[] {
 	];
 }
 export function albumBytes(entry: Entry): number {
-	return entryImages(entry).reduce(
-		(sum, image) =>
-			sum + imageDimensions(image.src, 'thumb').bytes + imageDimensions(image.src).bytes,
-		0
-	);
+	return entryImages(entry).reduce((sum, image) => sum + savedImageBytes(image.src), 0);
 }
 export async function cacheEntryDocument(path: string): Promise<boolean> {
 	if (!offlineSupported()) return false;
@@ -93,9 +89,8 @@ export async function saveAlbum(
 	onProgress: (completed: number, total: number) => void
 ): Promise<void> {
 	if (!offlineSupported()) throw new Error('Offline saving is unavailable in this browser.');
-	// Register immediately when explicitly requested, instead of waiting for idle registration.
 	const { registerSW } = await import('#lib/offline/register.js');
-	registerSW({ immediate: true });
+	registerSW();
 	let timeout: ReturnType<typeof setTimeout> | undefined;
 	try {
 		await Promise.race([

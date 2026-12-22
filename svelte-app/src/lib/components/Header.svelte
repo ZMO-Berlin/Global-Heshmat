@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import SiteNav from './SiteNav.svelte';
 
@@ -8,7 +9,8 @@
 </script>
 
 <header class="header">
-	<h1>
+	<!-- The site's name is the main heading of the map only: every other page has a title of its own. -->
+	<svelte:element this={page.route.id === '/' ? 'h1' : 'p'} class="wordmark">
 		<button disabled={!store.ready} class="wordmark-reset" onclick={onreset}>
 			<!-- Non-breaking space: Svelte collapses ordinary whitespace around the
 		     span boundary, which would render "GlobalHeshmat". -->
@@ -17,7 +19,7 @@
 			<!-- The visible title is the heading's name; the action follows it. -->
 			<span class="sr-only">(reset the world view)</span>
 		</button>
-	</h1>
+	</svelte:element>
 	<div class="header-right">
 		<!-- The main menu: pills here on desktop, a bottom tab bar below 1024px.
 		     Shared views retain the visitor's active filters. -->
@@ -105,7 +107,7 @@
 			var(--shadow-bar-dark);
 	}
 
-	.header h1 {
+	.wordmark {
 		font-family: var(--font-display);
 		font-size: var(--text-2xl);
 		font-weight: var(--weight-medium);
@@ -113,7 +115,7 @@
 		line-height: var(--leading-tight);
 	}
 
-	.header h1 .wordmark-reset > span:first-child {
+	.wordmark .wordmark-reset > span:first-child {
 		color: var(--color-accent);
 		font-weight: var(--weight-semibold);
 		font-style: italic;
@@ -181,7 +183,7 @@
 		}
 
 		/* With the menu in the tab bar, the full wordmark fits even at 320px. */
-		.header h1 {
+		.wordmark {
 			font-size: var(--text-lg);
 			white-space: nowrap;
 			/* Absorb any remaining squeeze here instead of letting the button row

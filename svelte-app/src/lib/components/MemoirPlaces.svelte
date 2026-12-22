@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import LoadFailed from './LoadFailed.svelte';
+	import LazyMemoirMap from './LazyMemoirMap.svelte';
 	import MemoirPages from './MemoirPages.svelte';
 	import { ofType, type MemoirEntity } from '#lib/data/memoir.js';
 	import type { OpenPassage } from '#lib/data/memoir-text.js';
@@ -35,29 +36,6 @@
 		map?.show(chosen?.id);
 	}
 
-	// MapLibre is a large optional renderer (about 1 MB of script): it loads only
-	// once the map scrolls into view. On phones the map starts just below the fold,
-	// so no margin ahead: any would load it with the page.
-	type MapConstructor = (typeof import('./MemoirMap.svelte'))['default'];
-	let MemoirMap = $state<MapConstructor>();
-	let mapFailed = $state(false);
-	let mapFrame: HTMLDivElement;
-	onMount(() => {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (!entries.some((entry) => entry.isIntersecting)) return;
-				observer.disconnect();
-				import('./MemoirMap.svelte')
-					.then((module) => (MemoirMap = module.default))
-					.catch(() => (mapFailed = true));
-			},
-			// The page scrolls inside its own container.
-			{ root: mapFrame.closest('.research-page') }
-		);
-		observer.observe(mapFrame);
-		return () => observer.disconnect();
-	});
-
 	const osmUrl = (osm: string) => `https://www.openstreetmap.org/${osm}`;
 	const levelLabel: Record<string, string> = {
 		country: 'country',
@@ -70,7 +48,7 @@
 </script>
 
 <section id="places" aria-labelledby="places-heading">
-	<h3 id="places-heading">Places</h3>
+	<h2 id="places-heading">Places</h2>
 	<p>
 		{countLabel(
 			mapped.length,
@@ -80,16 +58,14 @@
 		the book names, each circle sized by how often. Select one for its pages. Positions are automatic
 		and approximate.
 	</p>
-	<div class="map-frame" bind:this={mapFrame}>
-		{#if MemoirMap}<MemoirMap
-				bind:this={map}
-				places={mapped}
-				onselect={(place) => (chosen = place)}
-			/>{:else if mapFailed}<p class="map-note">
-				The map could not be loaded. Every place is also listed below.
-			</p>{/if}
-	</div>
-	<h4 id="named-with-heading">Named in the same passages</h4>
+	<LazyMemoirMap
+		bind:this={map}
+		height="clamp(320px, 55vh, 520px)"
+		fallback="Every place is also listed below."
+		places={mapped}
+		onselect={(place) => (chosen = place)}
+	/>
+	<h3 id="named-with-heading">Named in the same passages</h3>
 	<p>
 		Choose a place, on the map or here, to list the people, exhibitions and works the book names in
 		the same paragraphs. Being named together says where the text brings them together, not that
@@ -114,16 +90,11 @@
 			place={chosen}
 			{onopen}
 			bind:status
-		/>{:else if chosen && listFailed}<p>
-			The list could not be loaded. Check the connection and <button
-				type="button"
-				class="inline"
-				onclick={loadList}
-			>
-				try again
-			</button>.
-		</p>{:else if chosen}<p>Loading the passages&hellip;</p>{/if}
-	<h4>Countries and regions</h4>
+		/>{:else if chosen && listFailed}<LoadFailed
+			what="The list"
+			onretry={loadList}
+		/>{:else if chosen}<p>Loading the passages&hellip;</p>{/if}
+	<h3>Countries and regions</h3>
 	<ul class="chips">
 		{#each wider as place (place.id)}<li>
 				<span dir="auto">{place.name}</span>
@@ -162,16 +133,6 @@
 </section>
 
 <style>
-	.inline {
-		min-height: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--color-primary-text);
-		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
-	}
 	.choose {
 		display: inline-flex;
 		align-items: center;
@@ -190,25 +151,12 @@
 		color: var(--color-text);
 		font: inherit;
 	}
-	h4 {
+	h3 {
 		margin: var(--space-6) 0 var(--space-3);
 		font: var(--weight-semibold) var(--text-sm) var(--font-body);
 		letter-spacing: var(--tracking-wider);
 		text-transform: uppercase;
 		color: var(--color-accent-text);
-	}
-	.map-frame {
-		position: relative;
-		height: clamp(320px, 55vh, 520px);
-		margin-top: var(--space-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		overflow: hidden;
-		background: var(--color-surface-image);
-	}
-	:global(.research-inner) .map-note {
-		padding: var(--space-5);
-		text-align: center;
 	}
 	.chips {
 		display: flex;

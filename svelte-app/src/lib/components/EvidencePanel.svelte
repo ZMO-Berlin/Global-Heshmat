@@ -19,7 +19,7 @@
 </script>
 
 <section class="evidence" aria-label="Evidence and location">
-	{#if documented}<h3>Evidence and location</h3>{/if}
+	{#if documented}<h2>Evidence and location</h2>{/if}
 	{#if precision}<p>{precision}.</p>{/if}
 	{#if isToBeFound(item)}<p>
 			The current location is unconfirmed. The marker represents the place recorded in this entry.
@@ -37,7 +37,7 @@
 		</ul>
 	{/if}
 	{#if item.events?.length}
-		<h3>Documented events</h3>
+		<h2>Documented events</h2>
 		<ol>
 			{#each item.events as event (event.id)}<li>
 					<strong>
@@ -66,7 +66,7 @@
 		line-height: var(--leading-relaxed);
 		color: var(--color-text-secondary);
 	}
-	h3 {
+	h2 {
 		font-family: var(--font-display);
 		font-size: var(--text-xl);
 		color: var(--color-ink);

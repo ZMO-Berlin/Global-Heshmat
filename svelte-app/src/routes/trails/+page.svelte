@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { introductions } from '#lib/data/introductions.js';
 	import { resolve } from '$app/paths';
 	import { themeTrails, placeTrails } from '#lib/data/trails.js';
 	import { entryKey } from '#lib/utils/collection.js';
@@ -10,7 +11,6 @@
 	import TrailLocator from '#lib/components/TrailLocator.svelte';
 	const browse = getBrowseStore();
 	const fieldbook = getFieldbook();
-	let message = $state('');
 	const groups = [
 		{ id: 'themes', title: 'Themes', trails: themeTrails.filter((trail) => trail.entries.length) },
 		{ id: 'places', title: 'Places', trails: placeTrails }
@@ -25,14 +25,13 @@
 <div class="research-page">
 	<div class="research-inner trails-inner">
 		<a class="back" href={resolve('/collection')}>Back to collection</a>
-		<h2>Trails</h2>
+		<h1>Trails</h1>
 		<p class="lead">
 			Follow a reading sequence through the collection, then add its records to your <a
 				href={resolve('/fieldbook')}
 			>
 				fieldbook
-			</a>. Thematic trails follow one theme across many places; place trails gather the records of
-			one place. They are not verified walking routes or promises of public access.
+			</a>. {introductions.trails}
 		</p>
 		<nav class="trail-index" aria-label="Trails on this page">
 			{#each groups as group (group.id)}<div>
@@ -48,23 +47,17 @@
 				class="trail-group"
 				aria-labelledby="{group.id}-heading"
 			>
-				<h3 id="{group.id}-heading">{group.title}</h3>
+				<h2 id="{group.id}-heading">{group.title}</h2>
 				{#each group.trails as trail (trail.id)}<section
 						class="trail"
 						id={trail.id}
 						aria-labelledby="{trail.id}-heading"
 					>
 						<div class="trail-head">
-							<h4 id="{trail.id}-heading">{trail.title}</h4>
+							<h3 id="{trail.id}-heading">{trail.title}</h3>
 							<p class="count">{countLabel(trail.entries.length, 'record')}</p>
 							<p>{trail.introduction}</p>
-							<button
-								disabled={!browse.ready}
-								onclick={() => {
-									fieldbook.add(trail.entries);
-									message = `${trail.entries.length} entries added to your fieldbook.`;
-								}}
-							>
+							<button disabled={!browse.ready} onclick={() => fieldbook.add(trail.entries)}>
 								Add this trail to fieldbook
 							</button>
 							<TrailLocator stops={trail.entries} />
@@ -77,7 +70,6 @@
 						</ol>
 					</section>{/each}
 			</section>{/each}
-		<p class="status" role="status">{message}</p>
 	</div>
 </div>
 
@@ -121,7 +113,7 @@
 		align-items: center;
 		min-height: 44px;
 	}
-	.trail-group > h3 {
+	.trail-group > h2 {
 		margin-top: var(--space-8);
 		padding-bottom: var(--space-2);
 		border-bottom: 2px solid var(--color-accent);
@@ -136,7 +128,7 @@
 	.trail + .trail {
 		border-top: 1px solid var(--color-border);
 	}
-	.trail-head h4 {
+	.trail-head h3 {
 		font: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-display);
 		color: var(--color-ink);
 	}
@@ -168,9 +160,6 @@
 		display: grid;
 		gap: var(--space-2);
 		list-style: none;
-	}
-	.status:empty {
-		margin: 0;
 	}
 	@media (min-width: 600px) {
 		.stops {
