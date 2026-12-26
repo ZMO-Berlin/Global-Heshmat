@@ -180,12 +180,15 @@ test('People and a long profile work on mobile with accessible controls', async 
 					document.querySelector('.wordmark-reset')!.scrollWidth
 			)
 		).toBe(true);
-		const touchTargets = await page.locator('.on-header .switch:visible').evaluateAll((links) =>
-			links.map((link) => ({
-				width: link.getBoundingClientRect().width,
-				height: link.getBoundingClientRect().height
-			}))
-		);
+		const touchTargets = await page
+			.locator('.header-btn:visible, .site-nav a:visible')
+			.evaluateAll((links) =>
+				links.map((link) => ({
+					width: link.getBoundingClientRect().width,
+					height: link.getBoundingClientRect().height
+				}))
+			);
+		expect(touchTargets.length).toBeGreaterThan(0);
 		expect(touchTargets.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
 		const results = await new AxeBuilder({ page })
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

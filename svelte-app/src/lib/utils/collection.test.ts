@@ -99,17 +99,23 @@ describe('collection browsing', () => {
 		).toHaveLength(1);
 	});
 	it('all declared media dimensions match the decoded served images', async () => {
-		for (const stem of Object.keys(manifest))
-			for (const { dir } of VARIANTS) {
-				const { width, height } = await sharp(
-					fileURLToPath(new URL(`../../../static/images/${dir}/${stem}.webp`, import.meta.url))
-				).metadata();
-				expect(imageDimensions(`${stem}.jpg`, dir as 'web'), `${dir}/${stem}`).toEqual({
-					width,
-					height
-				});
-			}
-	});
+		const jobs = Object.keys(manifest).flatMap((stem) =>
+			VARIANTS.map(({ dir }) => ({ stem, dir }))
+		);
+		for (let i = 0; i < jobs.length; i += 16) {
+			await Promise.all(
+				jobs.slice(i, i + 16).map(async ({ stem, dir }) => {
+					const { width, height } = await sharp(
+						fileURLToPath(new URL(`../../../static/images/${dir}/${stem}.webp`, import.meta.url))
+					).metadata();
+					expect(imageDimensions(`${stem}.jpg`, dir as 'web'), `${dir}/${stem}`).toEqual({
+						width,
+						height
+					});
+				})
+			);
+		}
+	}, 20_000);
 });
 
 describe('entry kinds', () => {
