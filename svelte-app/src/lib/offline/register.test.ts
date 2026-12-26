@@ -91,6 +91,46 @@ describe('an update that installs while a page is read', () => {
 		expect(location.reload).not.toHaveBeenCalled();
 		expect(updateBefore(url)).toBe(false);
 	});
+	it('catches an update that finished installing before registerSW attached', async () => {
+		const { updateOnLoad, registerSW, updateBefore } = await load();
+		await updateOnLoad();
+		const next = new FakeWorker('next-build', container);
+		container.registration.install(next);
+		registerSW();
+		await settled();
+		expect(next.messages).toEqual(['GET_VERSION']);
+		expect(location.reload).not.toHaveBeenCalled();
+		expect(updateBefore(url)).toBe(true);
+		await settled();
+		expect(next.messages).toContain('SKIP_WAITING');
+		expect(location.assign).toHaveBeenCalledWith(canonical);
+	});
+	it('catches an update already installing when registerSW attaches', async () => {
+		const { updateOnLoad, registerSW, updateBefore } = await load();
+		await updateOnLoad();
+		const next = new FakeWorker('next-build', container);
+		next.state = 'installing';
+		container.registration.installing = next;
+		registerSW();
+		await settled();
+		next.state = 'installed';
+		container.registration.installing = null;
+		container.registration.waiting = next;
+		next.dispatchEvent(new Event('statechange'));
+		await settled();
+		expect(updateBefore(url)).toBe(true);
+		await settled();
+		expect(location.assign).toHaveBeenCalledWith(canonical);
+	});
+	it('catches a cross-tab controller change during the delay before registerSW', async () => {
+		const { updateOnLoad, reloadIfOutdated, updateBefore } = await load();
+		await updateOnLoad();
+		container.control(new FakeWorker('next-build', container));
+		await settled();
+		expect(reloadIfOutdated()).toBe(true);
+		expect(location.reload).toHaveBeenCalledOnce();
+		expect(updateBefore(url)).toBe(true);
+	});
 });
 
 describe('an update another tab took', () => {

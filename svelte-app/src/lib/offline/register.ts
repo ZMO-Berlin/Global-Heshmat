@@ -63,7 +63,11 @@ async function offer(worker: ServiceWorker, pageJustLoaded: boolean) {
 	} else waiting = worker;
 }
 
-function watch(current: ServiceWorkerRegistration) {
+let watchingController = false;
+
+function watchController() {
+	if (watchingController) return;
+	watchingController = true;
 	const { serviceWorker } = navigator;
 	let controlled = !!serviceWorker.controller;
 	serviceWorker.addEventListener('controllerchange', () => {
@@ -73,12 +77,23 @@ function watch(current: ServiceWorkerRegistration) {
 			void isThisBuild(controller).then((same) => (outdated = !same));
 		controlled = true;
 	});
-	current.addEventListener('updatefound', () => {
-		const worker = current.installing;
-		worker?.addEventListener('statechange', () => {
-			if (worker.state === 'installed' && serviceWorker.controller) void offer(worker, false);
-		});
+}
+
+function trackInstalling(worker: ServiceWorker | null) {
+	if (!worker) return;
+	const { serviceWorker } = navigator;
+	worker.addEventListener('statechange', () => {
+		if (worker.state === 'installed' && serviceWorker.controller) void offer(worker, false);
 	});
+}
+
+function watch(current: ServiceWorkerRegistration) {
+	watchController();
+	const { serviceWorker } = navigator;
+	// A worker can finish or start installing during the delay before registerSW() runs.
+	if (current.waiting && serviceWorker.controller) void offer(current.waiting, false);
+	trackInstalling(current.installing);
+	current.addEventListener('updatefound', () => trackInstalling(current.installing));
 }
 
 export function registerSW(): void {
@@ -112,6 +127,7 @@ export function reloadIfOutdated(): boolean {
  */
 export async function updateOnLoad(): Promise<void> {
 	if (dev || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+	watchController();
 	const current = await navigator.serviceWorker.getRegistration();
 	if (current?.waiting) await offer(current.waiting, true);
 }
