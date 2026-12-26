@@ -378,6 +378,7 @@
 		user-select: none;
 	}
 	.lightbox-img.zoomed {
+		display: flex;
 		overflow: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
@@ -388,6 +389,8 @@
 	.photograph {
 		width: 100%;
 		height: 100%;
+		flex-shrink: 0;
+		margin: auto;
 	}
 	/* No mat around a photograph shown on the dark backdrop. */
 	.photograph :global(.media) {

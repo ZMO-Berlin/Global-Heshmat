@@ -147,6 +147,26 @@ test('the viewer enlarges a photograph around the point clicked and pans it', as
 	await expect(viewer).toHaveCount(0);
 });
 
+test('a zoomed portrait stays centred in the lightbox stage', async ({ page }) => {
+	const portrait = corpus.find((item) => item.key === 'artwork:1')!;
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await page.goto(new URL(portrait.url).pathname);
+	await page.getByRole('button', { name: 'View image full screen', exact: true }).click();
+	await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+	const gaps = await page.evaluate(() => {
+		const stage = document.querySelector('.lightbox-img')!.getBoundingClientRect();
+		const photo = document.querySelector('.lightbox-img .photograph')!.getBoundingClientRect();
+		return {
+			photoW: photo.width,
+			stageW: stage.width,
+			left: photo.left - stage.left,
+			right: stage.right - photo.right
+		};
+	});
+	expect(gaps.photoW).toBeLessThan(gaps.stageW);
+	expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(2);
+});
+
 test('on phones the overview is folded and the entries start on the first screen', async ({
 	page
 }) => {
