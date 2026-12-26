@@ -19,6 +19,9 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import FieldbookNotice from '#lib/components/FieldbookNotice.svelte';
 	import AboutModal from '#lib/components/AboutModal.svelte';
+	import { artworks } from '#lib/data/artworks.js';
+	import { residences } from '#lib/data/residences.js';
+	import { entryKey } from '#lib/utils/collection.js';
 	import { createFieldbook } from '#lib/stores/fieldbook.svelte.js';
 	import { createBrowseStore } from '#lib/stores/browse.svelte.js';
 	import { isRecordPath } from '#lib/offline/keys.js';
@@ -28,7 +31,7 @@
 		if (store.ready && !store.peopleView && store.filters.type === 'person')
 			void goto(store.peopleHref(), { replace: true });
 	});
-	createFieldbook();
+	createFieldbook(new Set<string>([...artworks, ...residences].map(entryKey)));
 	// SvelteKit card clicks do not fetch an HTML document. Save it explicitly,
 	// including a first visit that happens before the service worker activates.
 	afterNavigate(({ to, shallow, type }) => {

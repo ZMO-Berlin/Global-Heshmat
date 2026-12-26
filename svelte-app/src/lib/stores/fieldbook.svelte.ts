@@ -14,7 +14,7 @@ export interface FieldbookNotice {
 const named = (items: readonly Entry[]) =>
 	items.length === 1 ? `“${entryTitle(items[0])}”` : countLabel(items.length, 'entry', 'entries');
 /** The selection and what can be done with it. `save` stores each new selection. */
-export function fieldbookState(save: (keys: string[]) => void) {
+export function fieldbookState(save: (keys: string[]) => void, validKeys?: ReadonlySet<string>) {
 	let keys = $state<string[]>([]);
 	// Counts additions made on this page (not restores), so the nav badge can
 	// acknowledge an addition without animating on every page load.
@@ -61,6 +61,10 @@ export function fieldbookState(save: (keys: string[]) => void) {
 			`${named(items)} removed from your fieldbook.${detail && ` ${detail}`}`
 		);
 	}
+	/** Remove every key in the fieldbook, reporting the visible entries removed. */
+	function clear(items: readonly Entry[], detail = '') {
+		change([], `${named(items)} removed from your fieldbook.${detail && ` ${detail}`}`);
+	}
 	return {
 		get keys() {
 			return keys;
@@ -74,9 +78,13 @@ export function fieldbookState(save: (keys: string[]) => void) {
 		dismissNotice() {
 			notice = undefined;
 		},
-		/** Take over a selection from storage, without a notice. */
-		restore(stored: string[]) {
-			keys = stored;
+		/** Take over a selection from storage, dropping unknown or duplicate keys. Returns true when pruned. */
+		restore(stored: string[]): boolean {
+			const pruned = stored.filter(
+				(key, index) => stored.indexOf(key) === index && (!validKeys || validKeys.has(key))
+			);
+			keys = pruned;
+			return pruned.length !== stored.length;
 		},
 		has: (item: Entry) => keys.includes(entryKey(item)),
 		toggle(item: Entry) {
@@ -84,24 +92,26 @@ export function fieldbookState(save: (keys: string[]) => void) {
 			else add([item]);
 		},
 		add,
-		remove
+		remove,
+		clear
 	};
 }
 
-export function createFieldbook() {
+export function createFieldbook(validKeys?: ReadonlySet<string>) {
 	let storageMessage = $state('');
-	const selection = fieldbookState((keys) => {
+	const persist = (keys: string[]) => {
 		try {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
 		} catch {
 			storageMessage = 'This browser could not save your selection between visits.';
 		}
-	});
+	};
+	const selection = fieldbookState(persist, validKeys);
 	onMount(() => {
 		function restore() {
 			try {
 				const stored = parseFieldbookKeys(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'));
-				if (stored) selection.restore(stored);
+				if (stored && selection.restore(stored)) persist(selection.keys);
 			} catch {
 				storageMessage =
 					'Selections are available for this visit; this browser could not restore saved selections.';

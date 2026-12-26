@@ -4,9 +4,10 @@ import { entryKey, entryTitle } from '#lib/utils/collection.js';
 import { fieldbookState } from './fieldbook.svelte';
 
 const [a, b, c] = entries;
+const validKeys = new Set<string>(entries.map(entryKey));
 const setup = (stored: string[] = []) => {
 	const save = vi.fn();
-	const fieldbook = fieldbookState(save);
+	const fieldbook = fieldbookState(save, validKeys);
 	fieldbook.restore(stored);
 	return { fieldbook, save };
 };
@@ -55,5 +56,26 @@ describe('removing', () => {
 		expect(fieldbook.keys).toEqual(stored);
 		expect(fieldbook.notice).toBeUndefined();
 		expect(save).toHaveBeenLastCalledWith(stored);
+	});
+	it('clears the entire selection and restores it on undo', () => {
+		const stored = [a, b].map(entryKey);
+		const { fieldbook, save } = setup(stored);
+		fieldbook.clear([a, b]);
+		expect(fieldbook.keys).toEqual([]);
+		fieldbook.notice!.undo!();
+		expect(fieldbook.keys).toEqual(stored);
+		expect(save).toHaveBeenLastCalledWith(stored);
+	});
+});
+
+describe('restoring', () => {
+	it('drops unknown and duplicate record keys without a notice', () => {
+		const { fieldbook } = setup();
+		expect(fieldbook.restore([entryKey(a), 'artwork:99999', entryKey(a), 'residence:99999'])).toBe(
+			true
+		);
+		expect(fieldbook.keys).toEqual([entryKey(a)]);
+		expect(fieldbook.notice).toBeUndefined();
+		expect(fieldbook.restore([entryKey(a)])).toBe(false);
 	});
 });

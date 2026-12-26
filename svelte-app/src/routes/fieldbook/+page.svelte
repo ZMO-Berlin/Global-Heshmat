@@ -97,7 +97,7 @@
 			for (const item of all) await removeAlbum(item);
 			availability = {};
 			message = '';
-			fieldbook.remove(
+			fieldbook.clear(
 				all,
 				saved ? `${countLabel(saved, 'saved album')} deleted from this device.` : ''
 			);
