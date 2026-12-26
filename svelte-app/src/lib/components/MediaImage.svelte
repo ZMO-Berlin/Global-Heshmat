@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { ImageOff } from '@lucide/svelte';
 	import {
 		thumbUrl,
@@ -28,15 +29,21 @@
 		fit?: 'contain' | 'cover';
 	} = $props();
 	let failed = $state(false);
+	let img: HTMLImageElement | undefined = $state();
 	const dimensions = $derived(imageDimensions(src, size === 'card' ? 'thumb' : size));
 	$effect(() => {
 		void src;
 		failed = false;
 	});
+	onMount(() => {
+		// An eager SSR image can fail before Svelte attaches `onerror`.
+		if (img?.complete && img.naturalWidth === 0) failed = true;
+	});
 </script>
 
 <span class="media" class:failed>
 	<img
+		bind:this={img}
 		src={size === 'card' ? thumbUrl(src) : size === 'full' ? fullUrl(src) : webUrl(src)}
 		srcset={size === 'card' ? cardSrcSet(src) : srcSet(src)}
 		{sizes}

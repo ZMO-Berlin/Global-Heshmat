@@ -40,6 +40,7 @@
 	// Deferred to the next frame precisely because of that reset: focusing
 	// synchronously in the effect happens first and gets overwritten.
 	let headingEl: HTMLElement | undefined = $state();
+	let bodyEl: HTMLDivElement | undefined = $state();
 	let lastId: string | null = null;
 
 	$effect(() => {
@@ -49,6 +50,7 @@
 		}
 		if (entryKey(item) === lastId) return;
 		lastId = entryKey(item);
+		if (bodyEl) bodyEl.scrollTop = 0;
 		// No cleanup that cancels this frame: the effect re-runs when the store
 		// settles, and cancelling on re-run would kill the pending focus before
 		// it ever fired.
@@ -86,7 +88,7 @@
 				<X size={20} strokeWidth={2.25} />
 			</a>
 		</div>
-		<div class="entry-body">
+		<div class="entry-body" bind:this={bodyEl}>
 			{#if images.length > 0}
 				<!-- Keyed so switching items rebuilds the gallery from image 0
 				     instead of reusing the instance (whose index could point

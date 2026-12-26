@@ -429,3 +429,36 @@ test('YouTube videos use the privacy-enhanced embed, titled by their entry', asy
 		`Video: ${withVideo!.displayTitle || withVideo!.name}`
 	);
 });
+
+test('choosing a facet on a gallery album opens the filtered collection', async ({ page }) => {
+	await page.goto(museum);
+	await page.getByRole('combobox', { name: 'Country', exact: true }).selectOption('Germany');
+	await expect(page).toHaveURL(/\/collection\/\?country=Germany/);
+	await expect(page.locator('.card')).toHaveCount(germanyCount);
+});
+
+test('moving between records resets the detail scroll, and pre-hydration image failures fall back', async ({
+	page
+}) => {
+	await page.goto(museum);
+	await page.evaluate(() => {
+		const body = document.querySelector('.entry-body');
+		if (body) body.scrollTop = 500;
+	});
+	const search = page.getByRole('combobox', { name: 'Search the collection', exact: true });
+	await search.fill(haude.name);
+	await page.getByRole('listbox').getByRole('option').first().click();
+	await expect(page).toHaveURL(new RegExp(recordPath(haude)));
+	await expect
+		.poll(() => page.evaluate(() => document.querySelector('.entry-body')?.scrollTop))
+		.toBe(0);
+
+	// Eager SSR image failing before hydration still shows the fallback once hydrated.
+	await page.route('**/images/**', (route) => route.abort('failed'));
+	await page.route('**/_app/immutable/**/*.js', async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		await route.continue();
+	});
+	await page.goto(museum);
+	await expect(page.locator('.entry-body .media-error').first()).toBeVisible();
+});

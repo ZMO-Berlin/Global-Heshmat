@@ -6,6 +6,7 @@
 	import { FunnelX, PanelLeftOpen, SlidersHorizontal } from '@lucide/svelte';
 	import { peopleGroups } from '#lib/data/people/_groups.js';
 	import type { CollectionFilters } from '#lib/utils/collection-filter.js';
+	import { writeFilters } from '#lib/utils/url-facets.js';
 	import { countries } from '#lib/data/countries.js';
 	import { getBrowseStore } from '#lib/stores/browse.svelte.js';
 	import { popoverDismissal } from '#lib/utils/dismiss.js';
@@ -45,6 +46,16 @@
 		void page.url.pathname;
 		facetsOpen = false;
 	});
+	function collectionFacet(patch: Partial<CollectionFilters>) {
+		if (
+			store.view !== 'map' &&
+			(page.route.id === '/artworks/[slug]' || page.route.id === '/residences/[slug]')
+		) {
+			const params = writeFilters(new SvelteURLSearchParams(), { ...store.filters, ...patch });
+			if (store.mode !== 'entries') params.set('mode', store.mode);
+			void goto(resolve('/collection') + (params.size ? `?${params}` : ''));
+		} else store.setFilters(patch);
+	}
 	function changeType(type: CollectionFilters['type']) {
 		if (type === 'person') void goto(store.peopleHref({ group: '', place: '' }));
 		else if (store.peopleView) {
@@ -54,7 +65,7 @@
 			if (type !== 'all') params.set('type', type);
 			if (store.filters.query) params.set('q', store.filters.query);
 			void goto(resolve('/collection') + (params.size ? `?${params}` : ''));
-		} else store.setFilters({ type, group: '', place: '' });
+		} else collectionFacet({ type, group: '', place: '' });
 	}
 	function peopleFacet(patch: Partial<CollectionFilters>) {
 		if (page.route.id === '/people') store.setFilters(patch);
@@ -135,7 +146,7 @@
 					'Country',
 					store.filters.country,
 					[['', 'Country'], ...countries.map(({ name }) => [name, name] as const)],
-					(country) => store.setFilters({ country })
+					(country) => collectionFacet({ country })
 				)}
 				{@render facet(
 					'Status',
@@ -145,7 +156,7 @@
 						['located', 'Located'],
 						['search', 'To be found']
 					],
-					(status) => store.setFilters({ status: status as CollectionFilters['status'] }),
+					(status) => collectionFacet({ status: status as CollectionFilters['status'] }),
 					page.route.id === '/missing'
 				)}
 			{/if}
