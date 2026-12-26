@@ -175,9 +175,11 @@ def main() -> None:
         proposed = queries(missing)
         for place in missing:
             answer = proposed.get(place["id"])
+            if not answer:
+                continue
             known[place["name_en"]] = {
-                "query": answer["query"] if answer else None,
-                "level": answer["level"] if answer else None,
+                "query": answer["query"],
+                "level": answer["level"],
                 "result": None,
                 "geocodedAt": None,
             }
@@ -193,10 +195,10 @@ def main() -> None:
         if entry["query"] and entry["geocodedAt"] is None:
             entry["result"] = nominatim(entry["query"])
             entry["geocodedAt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            # Saved before printing: a console encoding error or crash still resumes here.
+            save(path, cache)
             status = "found" if entry["result"] else "NOT FOUND"
             print(f"  {name}: {entry['query']} -> {status}")
-            # Saved after every place: a re-run after a failure resumes where this one stopped.
-            save(path, cache)
 
     save(path, cache)
     found = sum(1 for p in places if (known.get(p["name_en"]) or {}).get("result"))

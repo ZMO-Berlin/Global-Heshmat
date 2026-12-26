@@ -113,7 +113,11 @@ def checked(groups: list[dict], entities: list[dict], keys: set[str]) -> tuple[l
     problems = []
     valid = []
     for group in groups:
-        members = [m for m in group["members"] if m in ids and m not in seen]
+        members = []
+        for m in group["members"]:
+            if m in ids and m not in seen:
+                seen.add(m)
+                members.append(m)
         if len(members) < len(group["members"]):
             problems.append(f"unknown or repeated ids in group {group['name_en']}: {group['members']}")
         if not members:
@@ -121,7 +125,6 @@ def checked(groups: list[dict], entities: list[dict], keys: set[str]) -> tuple[l
         if group["record"] is not None and group["record"] not in keys:
             problems.append(f"unknown record {group['record']} in group {group['name_en']}")
             group["record"] = None
-        seen.update(members)
         valid.append({**group, "members": members})
     by_id = {e["id"]: e for e in entities}
     for missing in sorted(ids - seen):

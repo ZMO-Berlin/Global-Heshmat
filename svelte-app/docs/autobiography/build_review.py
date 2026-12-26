@@ -54,7 +54,7 @@ def group_key(mention: dict) -> tuple[str, str]:
     # An artwork record is a site that can hold several works, and the model also links
     # the place or company of a site to it, so only person and residence links identify.
     record = mention["record"]
-    if record and not mention["problems"] and record.startswith(("person:", "residence:")):
+    if record and "unknown record" not in mention["problems"] and record.startswith(("person:", "residence:")):
         return mention["type"], record
     return mention["type"], mention["name_en"].casefold().strip()
 
@@ -69,7 +69,7 @@ def entity(kind: str, items: list[dict], paragraphs: dict) -> dict:
         "type": kind,
         "name_en": most_common(m["name_en"] for m in items),
         "name_ar": most_common(m["name_ar"] for m in items),
-        "record": most_common(m["record"] for m in items if not m["problems"]),
+        "record": most_common(m["record"] for m in items if "unknown record" not in m["problems"]),
         "surfaces": sorted({m["surface"] for m in items}),
         "descriptions": list(dict.fromkeys(m["description"] for m in items)),
         "dates": sorted({m["date"] for m in items if m["date"]}),
@@ -77,7 +77,12 @@ def entity(kind: str, items: list[dict], paragraphs: dict) -> dict:
         "sections": sorted({m["section"] for m in items}),
         "paragraphs": sorted({m["paragraph_id"] for m in items}),
         "printedPages": sorted(
-            {n for m in items for n in paragraphs[m["paragraph_id"]]["printedPages"]}
+            {
+                n
+                for m in items
+                if m["paragraph_id"] in paragraphs
+                for n in paragraphs[m["paragraph_id"]]["printedPages"]
+            }
         ),
         "uncertain": sum(m["uncertain"] for m in items),
         "problems": sum(bool(m["problems"]) for m in items),

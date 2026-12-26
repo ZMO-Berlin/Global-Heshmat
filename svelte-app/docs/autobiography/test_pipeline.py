@@ -176,6 +176,15 @@ class BuildReviewTest(unittest.TestCase):
         self.assertIsNone(item["record"])
         self.assertEqual(item["descriptions"], ["Painter"])
 
+    def test_surface_warning_keeps_valid_record_and_missing_paragraph_does_not_crash(self):
+        m = mention(record="person:hussein-bicar", problems=["surface not found in paragraph"])
+        self.assertEqual(build_review.group_key(m), ("person", "person:hussein-bicar"))
+        item = build_review.entity(
+            "person", [m, mention(paragraph_id="p9999", problems=["paragraph not in section"])], PARAGRAPHS
+        )
+        self.assertEqual(item["record"], "person:hussein-bicar")
+        self.assertEqual(item["printedPages"], [12])
+
     def test_first_pass_groups_and_numbers_by_type_then_size(self):
         mentions = [
             mention(type="place", name_en="Cairo", surface="القاهرة"),
@@ -224,7 +233,11 @@ class ConsolidateTest(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_unknown_and_repeated_ids_are_dropped(self):
-        groups = [self.group(["e0001", "e9999"]), self.group(["e0001"]), self.group(["e0002", "e0003"])]
+        groups = [
+            self.group(["e0001", "e0001", "e9999"]),
+            self.group(["e0001"]),
+            self.group(["e0002", "e0003"]),
+        ]
         valid, problems = consolidate.checked(groups, self.ENTITIES, set())
         self.assertEqual([g["members"] for g in valid], [["e0001"], ["e0002", "e0003"]])
         self.assertEqual(len(problems), 2)
@@ -275,6 +288,11 @@ class BuildSiteDataTest(unittest.TestCase):
     def test_whitespace_in_a_form_matches_any_run_of_whitespace(self):
         text = "حسين\n  بيكار"
         self.assertEqual(build_site_data.find("حسين بيكار", text), [(0, len(text))])
+
+    def test_empty_or_marks_only_form_returns_no_spans(self):
+        self.assertEqual(build_site_data.find("", "حسين بيكار"), [])
+        self.assertEqual(build_site_data.find("   ", "حسين بيكار"), [])
+        self.assertEqual(build_site_data.find("ًٌٍ", "حسين بيكار"), [])
 
     def test_merge_joins_overlapping_and_touching_spans(self):
         self.assertEqual(build_site_data.merge([(5, 8), (0, 3), (2, 4), (8, 9)]), [[0, 4], [5, 9]])
@@ -358,6 +376,7 @@ class OverridesTest(unittest.TestCase):
             {"place: Masr": {"merge": "person: Gamal"}},
             {"place: Cairo": {"lat": 91, "lng": 31}},
             {"place: Cairo": {"lat": 30, "lng": "31"}},
+            {"place: Cairo": {"lat": True, "lng": False}},
             {"person: Hussein Bicar": {"pending": "yes"}},
         ):
             with self.subTest(overrides=overrides), self.assertRaises(build_site_data.OverrideError):
@@ -366,12 +385,13 @@ class OverridesTest(unittest.TestCase):
     def test_pending_corrections_are_applied_but_not_credited_to_an_editor(self):
         overrides = {
             "person: Hussein Bicar": {"description": "Painter", "pending": True},
-            "place: Cairo": {"lat": 30.04, "lng": 31.24},
+            "place: Cairo": {"lat": 30.04, "lng": 31.24, "pending": True},
             "place: Masr": {"drop": "duplicate", "pending": False},
         }
-        _, edits, _ = self.apply(overrides)
+        _, edits, placed = self.apply(overrides)
         self.assertEqual(edits["e0001"]["description"], "Painter")
-        self.assertEqual(build_site_data.correction_counts(overrides), (2, 1))
+        self.assertEqual(placed, 0)
+        self.assertEqual(build_site_data.correction_counts(overrides), (1, 2))
 
     def test_an_unconfirmed_note_is_marked_pending(self):
         entries = build_site_data.load_inputs()["overrides"]
@@ -418,6 +438,8 @@ class OverridesTest(unittest.TestCase):
         self.entities.append(org)
         with self.assertRaises(build_site_data.OverrideError):
             self.apply({"place: Masr": {"merge": "organisation: Ministry"}})
+        with self.assertRaises(build_site_data.OverrideError):
+            self.apply({"organisation: Ministry": {"name": "The Ministry"}})
 
 
 class GeocodeTest(unittest.TestCase):
@@ -487,7 +509,7 @@ class SelectSectionsTest(unittest.TestCase):
             extract_entities.SECTIONS_OUT = Path(folder)
             try:
                 for sid, fingerprint in (("s01", {"v": 1}), ("s02", {"v": 0})):
-                    (Path(folder) / f"{sid}.json").write_text(json.dumps({"fingerprint": fingerprint}))
+                    (Path(folder) / f"{sid}.json").write_text(json.dumps({"fingerprint": fingerprint}), encoding="utf-8")
                 sections = [{"id": "s01"}, {"id": "s02"}, {"id": "s03"}]
                 todo, stale = extract_entities.select(sections, {"v": 1}, refresh=False)
                 self.assertEqual(([s["id"] for s in todo], stale), (["s03"], ["s02"]))

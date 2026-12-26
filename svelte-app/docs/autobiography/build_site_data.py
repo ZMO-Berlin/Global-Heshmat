@@ -64,12 +64,21 @@ def check_overrides(overrides: dict, by_key: dict) -> None:
         if "lat" in fields and by_key[name]["type"] != "place":
             raise OverrideError(f"overrides.json: {name!r} is not a place")
         if "lat" in fields and not (
-            isinstance(fields["lat"], (int, float))
+            not isinstance(fields["lat"], bool)
+            and not isinstance(fields["lng"], bool)
+            and isinstance(fields["lat"], (int, float))
             and isinstance(fields["lng"], (int, float))
             and -90 <= fields["lat"] <= 90
             and -180 <= fields["lng"] <= 180
         ):
             raise OverrideError(f"overrides.json: {name!r} has lat/lng outside -90..90 / -180..180")
+        if (
+            by_key[name]["type"] == "organisation"
+            and not by_key[name]["record"]
+            and not fields.get("drop")
+            and "merge" not in fields
+        ):
+            raise OverrideError(f"overrides.json: {name!r} is an unlinked organisation the page does not show")
         if "places" in fields:
             if by_key[name]["type"] != "exhibition":
                 raise OverrideError(f"overrides.json: {name!r} is not an exhibition")
@@ -129,7 +138,7 @@ def apply_overrides(entities: list[dict], overrides: dict, paragraphs: dict) -> 
         kept[fields["merge"]] = pooled
 
     edits = {kept[name]["id"]: fields for name, fields in overrides.items() if name in kept}
-    placed = sum(1 for fields in edits.values() if "lat" in fields)
+    placed = sum(1 for fields in edits.values() if "lat" in fields and not fields.get("pending"))
     return [kept[key(e)] for e in entities if key(e) in kept], edits, placed
 
 
@@ -359,6 +368,8 @@ def find(form: str, text: str) -> list[tuple[int, int]]:
     spans may overlap; merge() joins them.
     """
     form = re.sub(r"\s+", " ", form).strip()
+    if not form:
+        return []
     # li- before the article drops its alif: الدانمارك → للدانمارك.
     forms = [form, "ل" + form[1:]] if form.startswith("ال") else [form]
     spans = [
@@ -370,6 +381,8 @@ def find(form: str, text: str) -> list[tuple[int, int]]:
     folded, offsets = fold(text)
     for f in forms:
         needle = fold(f)[0]
+        if not needle:
+            continue
         # Whitespace in the OCR can be a line break or a doubled space.
         pattern = r"\s+".join(re.escape(part) for part in needle.split(" "))
         for m in re.finditer(pattern, folded):
