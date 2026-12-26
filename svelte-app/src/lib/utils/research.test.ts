@@ -183,15 +183,35 @@ describe('editorial validation', () => {
 		const slugs = new Set(people.map((person) => person.slug));
 		expect(validateContexts(peopleContexts, slugs)).toEqual([]);
 		const [first] = peopleContexts;
+		expect(validateContexts([{ ...first, sourceParagraphs: [0] }], slugs)).toEqual([]);
 		const messages = validateContexts(
-			[first, { ...first, people: [first.people[0], 'no-such-person'], paragraphs: [''] }],
+			[
+				first,
+				{
+					...first,
+					people: [first.people[0], 'no-such-person'],
+					paragraphs: [''],
+					sourceParagraphs: [-1]
+				}
+			],
 			slugs
 		).map((issue) => issue.message);
 		expect(messages).toEqual([
 			'Empty or duplicate context ID',
 			'Unknown People profile: no-such-person',
-			'Empty passage paragraph'
+			'Empty passage paragraph',
+			'Source paragraph numbers must be non-negative integers'
 		]);
+	});
+	it('rejects unknown relatedEntries on a People profile when entry keys are given', () => {
+		const issues = validatePerson(
+			{ ...people[0], relatedEntries: ['artwork:99999'] },
+			undefined,
+			new Set(['artwork:1'])
+		);
+		expect(issues.some((issue) => issue.message === 'Unknown related entry: artwork:99999')).toBe(
+			true
+		);
 	});
 	it('reports a legacy single-image caption problem once, not again for its derived album', () => {
 		const [legacy] = buildIndex(

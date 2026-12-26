@@ -63,7 +63,11 @@ function checkSource(source: SourceReference, issue: Report, today: string) {
 	)
 		issue(`Source last checked more than two years ago: ${source.label}`, 'warning');
 }
-export function validatePerson(person: Person, today = isoToday()): DataIssue[] {
+export function validatePerson(
+	person: Person,
+	today = isoToday(),
+	entryKeys?: ReadonlySet<string>
+): DataIssue[] {
 	const issues: DataIssue[] = [];
 	const issue: Report = (message, severity = 'error') =>
 		issues.push({ record: `person:${person.slug}`, severity, message });
@@ -75,6 +79,9 @@ export function validatePerson(person: Person, today = isoToday()): DataIssue[] 
 			const tracking = trackingParameter(url);
 			if (tracking) issue(`Remove the tracking parameter "${tracking}" from ${url}`);
 		}
+	if (entryKeys)
+		for (const key of person.relatedEntries)
+			if (!entryKeys.has(key)) issue(`Unknown related entry: ${key}`);
 	for (const source of person.sources) checkSource(source, issue, today);
 	for (const problem of typographyIssues(person)) issue(`Typography — ${problem}`, 'warning');
 	return issues;
@@ -100,8 +107,8 @@ export function validateContexts(
 		if (new Set(context.people).size !== context.people.length) issue('A profile is listed twice');
 		if (!context.paragraphs.length || context.paragraphs.some((text) => !text.trim()))
 			issue('Empty passage paragraph');
-		if (context.sourceParagraphs.some((n) => !Number.isSafeInteger(n) || n < 1))
-			issue('Source paragraph numbers must be positive integers');
+		if (context.sourceParagraphs.some((n) => !Number.isSafeInteger(n) || n < 0))
+			issue('Source paragraph numbers must be non-negative integers');
 		for (const text of context.paragraphs)
 			for (const url of text.match(/https?:\/\/[^\s)]+/g) ?? []) {
 				const tracking = trackingParameter(url);

@@ -91,10 +91,6 @@
 		"workbox-routing": "^7.4.1",
 		"workbox-strategies": "^7.4.1"
 	},
-	"overrides": {
-		"fast-uri": "^4.2.3",
-		"glob": "^14.0.7"
-	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
 	}

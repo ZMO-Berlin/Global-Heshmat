@@ -266,15 +266,17 @@ const serviceWorkerPath = join(BUILD_DIR, 'sw.js');
 check('service worker present', existsSync(serviceWorkerPath));
 if (existsSync(serviceWorkerPath)) {
 	const serviceWorker = read('sw.js');
-	const chunksDir = join(BUILD_DIR, '_app', 'immutable', 'chunks');
-	const oversizedChunks = existsSync(chunksDir)
-		? readdirSync(chunksDir).filter(
-				(file) => file.endsWith('.js') && statSync(join(chunksDir, file)).size > 500 * 1024
-			)
-		: [];
-	for (const chunk of oversizedChunks) {
+	const oversizedScripts = ['chunks', 'workers'].flatMap((folder) => {
+		const dir = join(BUILD_DIR, '_app', 'immutable', folder);
+		return existsSync(dir)
+			? readdirSync(dir).filter(
+					(file) => file.endsWith('.js') && statSync(join(dir, file)).size > 500 * 1024
+				)
+			: [];
+	});
+	for (const chunk of oversizedScripts) {
 		check(
-			`optional chunk ${chunk} is not precached`,
+			`optional script ${chunk} is not precached`,
 			!serviceWorker.includes(chunk),
 			'large optional JavaScript should be cached only after its view is opened'
 		);
