@@ -27,8 +27,14 @@ NOTE ON SCOPE
 The MIT licence above applies to the SOURCE CODE of this repository only.
 
 Editorial content (artwork records, place descriptions, and the texts in
-`svelte-app/src/lib/data/`) is licensed under Creative Commons Attribution 4.0
-International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+`svelte-app/src/lib/data/`, excluding the Memoir files below) is licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+MEMOIR TEXT AND DATA (`svelte-app/docs/autobiography/` and
+`svelte-app/src/lib/data/memoir*.json`) ARE NOT COVERED BY EITHER LICENCE. They
+are shown on the site with the project's approval of 21 December 2026 (#123),
+which does not grant a licence to reuse the text.
 
 PHOTOGRAPHS AND VIDEO ARE NOT COVERED BY EITHER LICENCE. They were generously
 provided by the family of Hassan Heshmat, the Hassan Heshmat Museum, and
