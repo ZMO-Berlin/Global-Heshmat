@@ -16,6 +16,8 @@ const memoir: {
 		years?: number[];
 		record?: string;
 		places?: string[];
+		level?: string;
+		lat?: number;
 	}[];
 } = JSON.parse(readFileSync(new URL('../../src/lib/data/memoir.json', import.meta.url), 'utf8'));
 const passages: {
@@ -388,4 +390,35 @@ test('the exhibition itinerary steps through the decades', async ({ page }) => {
 	await stepper.getByRole('button', { name: `${last}s` }).click();
 	await expect(stepper.getByRole('button', { name: 'Next decade' })).toBeDisabled();
 	await expect(summary).toContainText(`${last}s: ${label(shows(last))}`);
+});
+
+test('switching between places on the memoir map keeps the popup populated', async ({
+	page,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'Deterministic WebGL worker coverage runs in Chromium.');
+	const mapped = ofType('place').filter(
+		(e) => e.lat !== undefined && ['city', 'district', 'street', 'site'].includes(e.level ?? '')
+	);
+	const [first, second] = mapped;
+	await page.route('**/voyager-gl-style/style.json', (route) =>
+		route.fulfill({
+			json: {
+				version: 8,
+				sources: {},
+				layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eeeeee' } }]
+			}
+		})
+	);
+	await page.goto('/memoir/');
+	const select = page.getByRole('combobox', { name: 'Place', exact: true });
+	await select.scrollIntoViewIfNeeded();
+	await expect(page.locator('#places .memoir-map .status')).toHaveCount(0, { timeout: 20000 });
+	await select.selectOption(first.id);
+	const popup = page.locator('#places .memoir-popup');
+	await expect(popup.locator('.popup-name')).toHaveText(first.name);
+	await expect(popup.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+	await select.selectOption(second.id);
+	await expect(popup.locator('.popup-name')).toHaveText(second.name);
+	await expect(popup.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
 });

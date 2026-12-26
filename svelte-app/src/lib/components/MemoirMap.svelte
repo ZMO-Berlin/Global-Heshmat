@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount, untrack } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import type * as Maplibre from 'maplibre-gl';
 	import { createMap, type MapHandle, type MapStatus } from '#lib/map/create-map.js';
 	import { mentionLabel, type MemoirEntity } from '#lib/data/memoir.js';
@@ -35,17 +35,44 @@
 	let popup: Maplibre.Popup | undefined;
 	let map: Maplibre.Map | undefined;
 
-	function open(place: MemoirEntity) {
+	let openToken = 0;
+	let swapping = false;
+
+	async function open(place: MemoirEntity) {
 		if (!map || !popup || place.lng === undefined || place.lat === undefined) return;
+		const token = ++openToken;
+		// Wait a microtask so MapLibre's closeOnClick handler for an already-open
+		// popup runs before we assign `selected` and wait for Svelte to render it.
+		swapping = true;
+		await Promise.resolve();
+		if (destroyed || token !== openToken || !map || !popup || !popupContent) {
+			if (token === openToken) swapping = false;
+			return;
+		}
 		selected = place;
-		popup.setLngLat([place.lng, place.lat]).setDOMContent(popupContent!).addTo(map);
+		await tick();
+		if (destroyed || token !== openToken || !map || !popup || !popupContent) {
+			if (token === openToken) swapping = false;
+			return;
+		}
+		try {
+			popup.setLngLat([place.lng, place.lat]).setDOMContent(popupContent).addTo(map);
+		} finally {
+			if (token === openToken) swapping = false;
+		}
+	}
+
+	function closePopup() {
+		openToken++;
+		swapping = false;
+		popup?.remove();
 	}
 
 	/** Point to a place chosen outside the map; places that are not drawn close the popup. */
 	export function show(id: string | undefined) {
 		const place = places.find((p) => p.id === id);
-		if (place) open(place);
-		else popup?.remove();
+		if (place) void open(place);
+		else closePopup();
 	}
 
 	const css = (name: string) =>
@@ -71,7 +98,7 @@
 		if (status !== 'ready' || !map) return;
 		(map.getSource('places') as Maplibre.GeoJSONSource | undefined)?.setData(data);
 		const open = untrack(() => selected);
-		if (open && !places.some((place) => place.id === open.id)) popup?.remove();
+		if (open && !places.some((place) => place.id === open.id)) closePopup();
 	});
 
 	function install(instance: Maplibre.Map, maplibregl: typeof Maplibre) {
@@ -95,12 +122,14 @@
 		instance.fitBounds(bounds, { padding: 40, duration: 0 });
 
 		popup = new maplibregl.Popup({ closeButton: false, maxWidth: '280px' });
-		popup.on('close', () => (selected = undefined));
+		popup.on('close', () => {
+			if (!swapping) selected = undefined;
+		});
 		instance.on('click', 'places', (event) => {
 			const feature = event.features?.[0];
 			const place = feature && places.find((p) => p.id === String(feature.properties.id));
 			if (!place) return;
-			open(place);
+			void open(place);
 			onselect?.(place);
 		});
 		instance.on('mouseenter', 'places', () => (instance.getCanvas().style.cursor = 'pointer'));
@@ -138,12 +167,7 @@
 			{#if selected}
 				<div class="popup-head">
 					<strong class="popup-name" dir="auto">{selected.name}</strong>
-					<button
-						class="btn-close"
-						type="button"
-						onclick={() => popup?.remove()}
-						aria-label="Close"
-					>
+					<button class="btn-close" type="button" onclick={closePopup} aria-label="Close">
 						<X size={16} strokeWidth={2.25} />
 					</button>
 				</div>
